@@ -80,6 +80,7 @@ test('incomplete or absent enhancement leaves the static figures readable', () =
 
 function setupHero({ missingPhoto = false, missingDescription = false } = {}) {
   let focused = null;
+  const events = new Map();
   function node(id, attributes = {}) {
     const listeners = new Map();
     return {
@@ -105,10 +106,22 @@ function setupHero({ missingPhoto = false, missingDescription = false } = {}) {
   const document = {
     querySelector: selector => selector === '[data-hero-reel]' ? reel : null,
     getElementById: id => missingPhoto && id === 'forest' ? null : photos.find(photo => photo.id === id),
+    addEventListener: (name, callback) => events.set(name, callback),
   };
   vm.runInNewContext(script, { document });
-  return { controls, description, photos, buttons, reel, focused: () => focused };
+  return { controls, description, photos, buttons, reel, events, focused: () => focused };
 }
+
+test('language changes refresh the selected hero caption without changing its scene or focus', () => {
+  const s = setupHero();
+  s.buttons[2].listeners.get('click')();
+  s.buttons[2].setAttribute('data-description', '阳光穿过树林，照亮林间小径');
+  s.events.get('clipknife:languagechange')();
+  assert.equal(s.description.textContent, '阳光穿过树林，照亮林间小径');
+  assert.equal(s.photos[2].dataset.position, 'front');
+  assert.equal(s.buttons[2].getAttribute('aria-pressed'), 'true');
+  assert.equal(s.focused(), null);
+});
 
 test('hero scene selection changes the front image and its description together', () => {
   const { controls, photos, buttons, description } = setupHero();

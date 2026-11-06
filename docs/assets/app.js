@@ -11,6 +11,14 @@
   const menuBtn = document.getElementById('menuBtn');
   const mobileMenu = document.getElementById('mobileMenu');
 
+  function updateMenuLabel() {
+    if (!menuBtn) return;
+    const label = menuBtn.getAttribute('aria-expanded') === 'true' ? '关闭菜单' : '打开菜单';
+    menuBtn.setAttribute('aria-label', window.ClipKnifeHomeI18n ? window.ClipKnifeHomeI18n.translate(label) : label);
+  }
+
+  document.addEventListener('clipknife:languagechange', updateMenuLabel);
+
   function toggleMenu(open) {
     if (!mobileMenu || !menuBtn) return;
     if (open) {
@@ -20,6 +28,7 @@
       mobileMenu.classList.add('hidden');
       menuBtn.setAttribute('aria-expanded', 'false');
     }
+    updateMenuLabel();
   }
 
   if (menuBtn && mobileMenu) {

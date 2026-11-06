@@ -11,24 +11,34 @@
   let ready = false;
   let inView = false;
   let observer;
+  let failed = false;
+  const translate = source => window.ClipKnifeHomeI18n ? window.ClipKnifeHomeI18n.translate(source) : source;
+
+  function updateLabels() {
+    start.textContent = translate(failed ? '重新加载演示 →' : '开始体验 →');
+    message.textContent = translate(failed ? '演示暂未加载成功，请重试，或展开独立体验页。'
+      : frame && !ready ? '正在准备示例素材…' : '示例素材已准备好，点击即可操作');
+    if (frame) frame.title = translate('素刀可交互示例：素材浏览、智能搜索与分组');
+  }
+  document.addEventListener('clipknife:languagechange', updateLabels);
 
   function fail() {
     if (ready) return;
     if (frame) frame.remove();
     frame = null;
     start.disabled = false;
-    start.textContent = '重新加载演示 →';
-    message.textContent = '演示暂未加载成功，请重试，或展开独立体验页。';
+    failed = true;
+    updateLabels();
     if (timeout) window.clearTimeout(timeout);
     timeout = null;
   }
   function load() {
     if (!wide.matches || frame) return;
     ready = false;
+    failed = false;
     start.disabled = true;
-    message.textContent = '正在准备示例素材…';
     frame = document.createElement('iframe');
-    frame.title = '素刀可交互示例：素材浏览、智能搜索与分组';
+    updateLabels();
     frame.src = 'demo/index.html?embed=1';
     frame.setAttribute('referrerpolicy', 'same-origin');
     frame.addEventListener('error', fail, { once: true });
@@ -40,6 +50,7 @@
     if (!frame || event.origin !== expectedOrigin || event.source !== frame.contentWindow
       || !event.data || event.data.type !== 'clipknife-demo-ready') return;
     ready = true;
+    updateLabels();
     host.setAttribute('data-ready', 'true');
     start.disabled = false;
     if (timeout) window.clearTimeout(timeout);
@@ -54,8 +65,10 @@
       if (frame) frame.remove();
       frame = null;
       ready = false;
+      failed = false;
       host.removeAttribute('data-ready');
       start.disabled = false;
+      updateLabels();
     }
   });
   if ('IntersectionObserver' in window) {

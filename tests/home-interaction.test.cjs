@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { fixture: languageFixture } = require('./helpers/home-language-fixture.cjs');
 
 const script = fs.readFileSync(path.join(__dirname, '..', 'docs', 'assets', 'app.js'), 'utf8');
 
@@ -22,6 +23,40 @@ function element(classes = []) {
     querySelectorAll: () => [],
   };
 }
+
+test('mobile menu keeps its open state and correct accessible label when switching languages', () => {
+  const language = languageFixture();
+  const menuBtn = element();
+  const mobileMenu = element(['hidden']);
+  const attributes = { 'aria-expanded': 'false' };
+  menuBtn.getAttribute = name => attributes[name];
+  menuBtn.setAttribute = (name, value) => { attributes[name] = value; };
+  const listeners = new Map();
+  const document = {
+    body: { style: {} },
+    getElementById: id => ({ menuBtn, mobileMenu })[id] || null,
+    querySelectorAll: () => [],
+    addEventListener(name, callback) {
+      if (!listeners.has(name)) listeners.set(name, []);
+      listeners.get(name).push(callback);
+    },
+  };
+  const window = { ClipKnifeHomeI18n: language.window.ClipKnifeHomeI18n };
+  vm.runInNewContext(script, { document, window, setTimeout });
+  menuBtn.listeners.get('click')();
+  assert.equal(attributes['aria-label'], '关闭菜单');
+  language.selectLanguage('en');
+  listeners.get('clipknife:languagechange').forEach(callback => callback());
+  assert.equal(mobileMenu.classList.contains('hidden'), false);
+  assert.equal(attributes['aria-expanded'], 'true');
+  assert.equal(attributes['aria-label'], 'Close menu');
+  listeners.get('keydown').forEach(callback => callback({ key: 'Escape' }));
+  assert.equal(mobileMenu.classList.contains('hidden'), true);
+  assert.equal(attributes['aria-label'], 'Open menu');
+  language.selectLanguage('zh-CN');
+  listeners.get('clipknife:languagechange').forEach(callback => callback());
+  assert.equal(attributes['aria-label'], '打开菜单');
+});
 
 test('homepage download navigation and modal work with ordinary page scrolling', () => {
   const modal = element(['hidden']);

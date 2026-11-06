@@ -3,12 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { fixture: languageFixture } = require('./helpers/home-language-fixture.cjs');
 const script = fs.readFileSync(path.join(__dirname, '../docs/assets/demo-host.js'), 'utf8');
 
-function fixture({ wide = true, observer = true, local = false } = {}) {
+function fixture({ wide = true, observer = true, local = false, i18n } = {}) {
   const timers = new Map();
   let timerId = 0;
   const events = new Map();
+  const documentEvents = new Map();
   function element() {
     const listeners = new Map();
     const attributes = new Map();
@@ -28,10 +30,12 @@ function fixture({ wide = true, observer = true, local = false } = {}) {
     disconnect() { intersection.active = false; }
   }
   const window = { location: { origin: local ? 'null' : 'https://clipknife.test', protocol: local ? 'file:' : 'https:' }, matchMedia: () => media,
+    ClipKnifeHomeI18n: i18n,
     addEventListener: (name, callback) => events.set(name, callback),
     setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
     clearTimeout: id => timers.delete(id), ...(observer ? { IntersectionObserver } : {}) };
   const document = {
+    addEventListener: (name, callback) => documentEvents.set(name, callback),
     querySelector: selector => ({ '[data-demo-host]': host, '[data-demo-live]': live, '[data-demo-start]': start, '[data-demo-message]': message })[selector],
     createElement: () => {
       const frame = { ...element(), contentWindow: {}, remove() { frames.splice(frames.indexOf(frame), 1); } };
@@ -40,6 +44,7 @@ function fixture({ wide = true, observer = true, local = false } = {}) {
   };
   vm.runInNewContext(script, { window, document, IntersectionObserver });
   return { host, start, message, frames, media, intersection, timers,
+    languageChanged: () => documentEvents.get('clipknife:languagechange')(),
     enter: () => intersection.emit([{ isIntersecting: true }]),
     click: () => start.listeners.get('click')(),
     emit: (name, event) => events.get(name)(event),
@@ -59,6 +64,33 @@ test('demo iframe loads lazily once and accepts only its own ready message', () 
   assert.equal(f.host.attributes.has('data-ready'), false);
   f.ready();
   assert.equal(f.host.attributes.get('data-ready'), 'true');
+  assert.equal(f.timers.size, 0);
+});
+
+test('demo loading and retry messages switch language without replacing the iframe or timeout', () => {
+  const language = languageFixture();
+  language.selectLanguage('en');
+  const f = fixture({ i18n: language.window.ClipKnifeHomeI18n });
+  f.click();
+  const frame = f.frames[0];
+  const timeout = [...f.timers.keys()][0];
+  assert.match(f.message.textContent, /Preparing/);
+  assert.match(frame.title, /in Chinese/);
+  language.selectLanguage('zh-CN'); f.languageChanged();
+  assert.match(f.message.textContent, /正在准备/);
+  assert.equal(f.frames[0], frame);
+  assert.equal([...f.timers.keys()][0], timeout);
+  [...f.timers.values()][0]();
+  language.selectLanguage('en'); f.languageChanged();
+  assert.match(f.start.textContent, /Reload demo/);
+  assert.match(f.message.textContent, /could not load/);
+  f.click();
+  assert.match(f.message.textContent, /Preparing/);
+  assert.match(f.start.textContent, /Start demo/);
+  f.ready();
+  language.selectLanguage('zh-CN'); f.languageChanged();
+  assert.equal(f.host.attributes.get('data-ready'), 'true');
+  assert.equal(f.frames.length, 1);
   assert.equal(f.timers.size, 0);
 });
 

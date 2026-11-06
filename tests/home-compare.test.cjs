@@ -3,10 +3,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { fixture: languageFixture, html } = require('./helpers/home-language-fixture.cjs');
 
 const script = fs.readFileSync(path.join(__dirname, '../docs/assets/compare.js'), 'utf8');
 
-function setup({ missing, invalidCard = false, playImpl } = {}) {
+function setup({ missing, invalidCard = false, playImpl, i18n } = {}) {
   let focused = null;
   function element(attributes = {}) {
     const listeners = new Map();
@@ -35,7 +36,10 @@ function setup({ missing, invalidCard = false, playImpl } = {}) {
   const cards = [
     { compareResult: 'traveler', keywords: '海边 海岸 日落 人物 行走 人 旅行 旅人', title: '人物沿着海岸行走', range: '00:10 — 00:18' },
     { compareResult: 'sunset', keywords: '海边 海岸 日落 海浪 夕阳 礁石 落日 海面 海水', title: '日落时海浪拍打礁石', range: '00:18 — 00:26' },
-  ].map((data, index) => Object.assign(element({ 'aria-pressed': String(index === 1) }), { dataset: data }));
+  ].map((data, index) => {
+    data.keywords = html.match(new RegExp('data-compare-result="' + data.compareResult + '" data-keywords="([^"]+)"'))[1];
+    return Object.assign(element({ 'aria-pressed': String(index === 1) }), { dataset: data });
+  });
   if (invalidCard) delete cards[0].dataset.range;
   const scene = element();
   scene.querySelector = selector => {
@@ -49,6 +53,7 @@ function setup({ missing, invalidCard = false, playImpl } = {}) {
   const links = [element(), element()];
   document.querySelectorAll = () => links;
   const window = element();
+  window.ClipKnifeHomeI18n = i18n;
   let observer;
   window.IntersectionObserver = class {
     constructor(callback) { this.callback = callback; this.observed = []; this.disconnected = false; observer = this; }
@@ -88,6 +93,62 @@ test('comparison starts with the selected clip accessible, without autoplay', ()
   assert.equal(s.filmstrip.dataset.selected, 'sunset');
   assert.equal(s.play.disabled, false);
   assert.equal(s.audio.playCount, 0);
+});
+
+test('English sample queries and language changes retain filtering, selected shot and input', async () => {
+  const language = languageFixture();
+  language.selectLanguage('en');
+  const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
+  await s.search('WAVES');
+  assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
+  assert.match(s.status.textContent, /1 sample result.*Waves breaking/);
+  language.selectLanguage('zh-CN');
+  await s.document.fire('clipknife:languagechange');
+  assert.equal(s.query.value, 'WAVES');
+  assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
+  assert.match(s.status.textContent, /示例匹配 1 项.*日落时海浪/);
+  language.selectLanguage('en');
+  await s.document.fire('clipknife:languagechange');
+  assert.match(s.filmstrip.getAttribute('aria-label'), /selected range 00:18/);
+  assert.equal(s.focused(), null);
+  await s.search('research');
+  assert.equal(s.empty.hidden, false, 'English keywords must not match inside unrelated words such as research');
+  await s.search('person');
+  assert.deepEqual(s.cards.map(card => card.hidden), [false, true]);
+  await s.search('unknown example');
+  language.selectLanguage('zh-CN');
+  await s.document.fire('clipknife:languagechange');
+  assert.equal(s.empty.hidden, false);
+  assert.equal(s.selection.hidden, true);
+  assert.match(s.status.textContent, /暂无匹配/);
+});
+
+test('audio labels follow the selected language during playback, failure and pending cancellation', async () => {
+  const language = languageFixture();
+  language.selectLanguage('en');
+  const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
+  await s.play.fire('click');
+  assert.equal(s.play.getAttribute('aria-label'), 'Pause sample narration');
+  language.selectLanguage('zh-CN');
+  await s.document.fire('clipknife:languagechange');
+  assert.equal(s.play.getAttribute('aria-label'), '暂停示例旁白');
+  assert.equal(s.audio.playCount, 1);
+  assert.equal(s.audio.pauseCount, 0);
+  await s.audio.fire('error');
+  language.selectLanguage('en');
+  await s.document.fire('clipknife:languagechange');
+  assert.match(s['audio-error'].textContent, /could not be played/);
+
+  let resolve;
+  const pending = setup({ i18n: language.window.ClipKnifeHomeI18n, playImpl: () => new Promise(done => { resolve = done; }) });
+  const starting = pending.play.fire('click');
+  language.selectLanguage('zh-CN');
+  await pending.document.fire('clipknife:languagechange');
+  assert.equal(pending.play.getAttribute('aria-label'), '取消播放示例旁白');
+  await pending.play.fire('click');
+  resolve(); await starting;
+  assert.equal(pending.player.dataset.state, 'idle');
+  assert.equal(pending['audio-error'].hidden, true);
 });
 
 test('picture selection and keyboard navigation keep focus, range and state together', async () => {

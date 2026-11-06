@@ -93,6 +93,10 @@
       </ul>
 
       <div class="hidden md:flex items-center gap-3">
+        <div class="home-language-switch" data-home-language-switch role="group" aria-label="语言 / Language" hidden>
+          <button type="button" data-home-language="zh-CN" lang="zh-CN" aria-pressed="true" aria-label="切换为中文">中文</button>
+          <button type="button" data-home-language="en" lang="en" aria-pressed="false" aria-label="Switch to English">EN</button>
+        </div>
         <a href="https://github.com/qianqianhaiou/ClipKnife" target="_blank" rel="noopener noreferrer"
           class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[#c5c8d0] transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f95106] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
           aria-label="View ClipKnife on GitHub" title="GitHub">
@@ -109,6 +113,10 @@
       </div>
 
       <div class="md:hidden flex items-center gap-2">
+        <div class="home-language-switch" data-home-language-switch role="group" aria-label="语言 / Language" hidden>
+          <button type="button" data-home-language="zh-CN" lang="zh-CN" aria-pressed="true" aria-label="切换为中文">中文</button>
+          <button type="button" data-home-language="en" lang="en" aria-pressed="false" aria-label="Switch to English">EN</button>
+        </div>
         <a href="https://github.com/qianqianhaiou/ClipKnife" target="_blank" rel="noopener noreferrer"
           class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[#c5c8d0] transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f95106] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
           aria-label="View ClipKnife on GitHub" title="GitHub">
@@ -142,6 +150,7 @@
         <li><a href="scenes/search-video-content/" class="block py-2 hover:text-white">按内容搜索</a></li>
         <li><a href="changelog/" class="block py-2 hover:text-white">更新日志</a></li>
         <li><a href="faq/" class="block py-2 hover:text-white">常见问题</a></li>
+        <li class="home-mobile-github"><a href="https://github.com/qianqianhaiou/ClipKnife" target="_blank" rel="noopener noreferrer" class="block py-2 hover:text-white">GitHub <span aria-hidden="true">↗</span></a></li>
         <li class="pt-2"><a href="#download"
             class="block w-full text-center px-5 py-2.5 rounded-full bg-[#f95106] hover:bg-[#d94605] text-white font-semibold">免费下载</a>
         </li>
@@ -441,11 +450,11 @@
             </form>
             <p id="comparisonSearchHelp" class="comparison-visually-hidden">此处在两项预设示例中匹配关键词，不运行 AI 检索。可以试试“人物”或“海浪”；更多素材见在线体验。</p>
             <div class="comparison-results" role="group" aria-label="选择示例分镜">
-              <button type="button" class="comparison-result" data-compare-result="traveler" data-keywords="海边 海岸 日落 人物 行走 人 旅行 旅人" data-title="人物沿着海岸行走" data-range="00:10 — 00:18" aria-label="选择人物沿着海岸行走的示例分镜" aria-pressed="false" disabled>
+              <button type="button" class="comparison-result" data-compare-result="traveler" data-keywords="海边 海岸 日落 人物 行走 人 旅行 旅人 coast sunset shore person people walk traveler traveller" data-title="人物沿着海岸行走" data-range="00:10 — 00:18" aria-label="选择人物沿着海岸行走的示例分镜" aria-pressed="false" disabled>
                 <img src="assets/demo/traveler.webp" width="1280" height="720" alt="日落时一位身着白衣的旅人沿着海岸行走，示例画面" loading="lazy" decoding="async" />
                 <span class="comparison-selected-mark" aria-hidden="true"><svg class="comparison-icon" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg></span>
               </button>
-              <button type="button" class="comparison-result" data-compare-result="sunset" data-keywords="海边 海岸 日落 海浪 夕阳 礁石 落日 海面 海水" data-title="日落时海浪拍打礁石" data-range="00:18 — 00:26" aria-label="选择日落时海浪拍打礁石的示例分镜" aria-pressed="true" disabled>
+              <button type="button" class="comparison-result" data-compare-result="sunset" data-keywords="海边 海岸 日落 海浪 夕阳 礁石 落日 海面 海水 coast sunset shore wave rock sea ocean" data-title="日落时海浪拍打礁石" data-range="00:18 — 00:26" aria-label="选择日落时海浪拍打礁石的示例分镜" aria-pressed="true" disabled>
                 <img src="assets/demo/sunset.webp" width="1280" height="720" alt="橙色落日照亮海面，海浪拍打岸边礁石，示例画面" loading="lazy" decoding="async" />
                 <span class="comparison-selected-mark" aria-hidden="true"><svg class="comparison-icon" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg></span>
               </button>
@@ -854,6 +863,7 @@
     </div>
   </footer>
 
+  <script src="assets/home-i18n.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/demo-host.js" defer></script>
   <script src="assets/home.js" defer></script>

@@ -26,6 +26,28 @@
 .home-page #mobileMenu { border-color:#292b30; }
 .home-page #mobileMenu ul { display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; padding-block:12px; }
 .home-page #mobileMenu a { min-height:44px; display:flex; align-items:center; }
+.home-language-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:3px; border:1px solid #292b30; border-radius:8px; background:#101113; }
+.home-language-switch button { min-width:36px; min-height:36px; padding:6px; border:1px solid transparent; border-radius:5px; color:#9ca0a9; font-size:12px; font-weight:600; line-height:20px; cursor:pointer; transition:color 140ms,background 140ms,border-color 140ms; }
+.home-language-switch button:hover { color:#edf0f4; background:#17181b; }
+.home-language-switch button[aria-pressed="true"] { color:#ffb695; background:#2b1b14; border-color:#a24b23; }
+.home-page:lang(en) .site-header nav > ul { gap:12px; }
+.home-page:lang(en) .hero-kicker,.home-page:lang(en) .hero-actions { flex-wrap:wrap; }
+.home-page:lang(en) .home-download-content > div > .flex { flex-wrap:wrap; }
+.home-page:lang(en) .home-contact a { text-align:center; }
+.home-page:lang(en) .comparison-product small { display:none; }
+.home-page:lang(en) .comparison-editor-link { flex-wrap:wrap; white-space:normal; }
+.home-page:lang(en) .comparison-editor-name { white-space:nowrap; }
+.home-page .home-mobile-github { display:none; }
+
+@media (max-width:600px) {
+  .home-page .site-header nav { padding-inline:16px; gap:8px; }
+  .home-page .site-header nav > a { font-size:14px; }
+  .home-page .site-header nav > a > img { width:24px; height:24px; }
+  .home-page .site-header nav > div > a[href*="github.com"] { display:none; }
+  .home-page .home-mobile-github { display:list-item; }
+  .home-language-switch button { min-width:32px; }
+  .home-page #mobileMenu { max-height:calc(100dvh - 64px); overflow-y:auto; }
+}
 
 /* One visual story: a calm text column and a stack of real sample frames. */
 .home-hero { padding:108px 0 36px; }

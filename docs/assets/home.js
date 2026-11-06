@@ -35,6 +35,10 @@
         selectScene(next, true);
       });
     });
+    document.addEventListener('clipknife:languagechange', () => {
+      const selected = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+      if (selected) description.textContent = selected.getAttribute('data-description');
+    });
     controls.hidden = false;
     reel.dataset.enhanced = 'true';
   }
