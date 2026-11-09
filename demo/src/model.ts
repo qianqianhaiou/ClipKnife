@@ -1,4 +1,5 @@
 import { allAssets, assets, folders } from "./data";
+import { translate } from "./copy";
 import type { DemoAsset, DemoState, LibraryFilter, MediaRef, SearchFilter, SearchResult } from "./types";
 
 export const STORAGE_KEY = "clipknife:website-demo:v1";
@@ -9,6 +10,7 @@ export const shotFor = (ref: MediaRef) => assetFor(ref)?.shots.find(shot => shot
 export const libraryAssets = (state: Pick<DemoState, "imported">) => state.imported ? allAssets : assets;
 export const inFolder = (asset: DemoAsset, folder: string) => !folder || asset.folder === folder || asset.folder.startsWith(`${folder}/`);
 export const normalized = (text: string) => text.normalize("NFKC").trim().toLocaleLowerCase("zh-CN");
+const bilingual = (text: string) => `${text} ${translate(text, "en")}`;
 
 export function initialState(): DemoState {
   return { version: 1, page: "library", libraryTab: "overview", imported: false,
@@ -22,26 +24,31 @@ export function initialState(): DemoState {
 export function filterLibrary(items: DemoAsset[], filter: LibraryFilter) {
   const query = normalized(filter.query);
   return items.filter(asset => (filter.kind === "all" || asset.kind === filter.kind) && inFolder(asset, filter.folder)
-    && (!query || normalized(`${asset.name} ${asset.tags.join(" ")}`).includes(query)));
+    && (!query || normalized(`${bilingual(asset.name)} ${asset.tags.map(bilingual).join(" ")}`).includes(query)));
 }
 const synonyms = [
-  ["海边", "海岸", "沙滩", "海湾", "海浪", "beach", "ocean", "sea"],
-  ["日落", "夕阳", "落日", "sunset"], ["雨夜", "雨后", "雨天", "下雨", "rain"],
-  ["街道", "街景", "街角", "城市", "street", "city"], ["咖啡", "拿铁", "coffee", "latte"],
+  ["海边", "海岸", "沙滩", "海湾", "海浪", "beach", "ocean", "sea", "coast", "coastal"],
+  ["日落", "夕阳", "落日", "sunset"], ["雨夜", "雨后", "雨天", "下雨", "rain", "rainy"],
+  ["街道", "街景", "街角", "城市", "street", "streets", "city"], ["咖啡", "拿铁", "coffee", "latte"],
   ["人物", "人像", "旅行者", "行走", "漫步", "走路", "person"], ["森林", "树林", "小径", "forest"],
   ["山脉", "雪山", "山野", "山脊", "远山", "mountain"], ["小狗", "狗", "宠物", "dog"],
   ["枫叶", "红叶", "秋天", "秋日", "autumn"], ["建筑", "美术馆", "architecture"], ["陶器", "花器", "静物", "ceramic"],
 ];
+function containsTerm(text: string, term: string) {
+  // Match English words, so "research" does not accidentally match "sea".
+  if (/[^a-z0-9\s-]/.test(term)) return text.includes(term);
+  return new RegExp(`(^|[^a-z0-9])${term}($|[^a-z0-9])`).test(text);
+}
 function scoreText(query: string, text: string) {
   const q = normalized(query);
-  const body = normalized(text);
+  const body = normalized(bilingual(text));
   if (!q) return 0;
-  let score = body.includes(q) ? 12 : 0;
+  let score = containsTerm(body, q) ? 12 : 0;
   for (const terms of synonyms) {
-    if (terms.some(term => q.includes(term)) && terms.some(term => body.includes(term))) score += 4;
+    if (terms.some(term => containsTerm(q, term)) && terms.some(term => containsTerm(body, term))) score += 4;
   }
   for (const token of q.split(/[\s，,。.!！?？]+/).filter(word => word.length >= 2)) {
-    if (body.includes(token)) score += 3;
+    if (containsTerm(body, token)) score += 3;
   }
   return score;
 }
@@ -52,7 +59,7 @@ export function searchAssets(items: DemoAsset[], query: string, filter: SearchFi
     && (filter.orientation === "all" || asset.kind !== "audio" && (filter.orientation === "portrait" ? asset.height > asset.width : asset.width >= asset.height))
     && (!reference || asset.kind !== "audio" && asset.id !== reference.id))
     .flatMap(asset => {
-      const matchText = `${asset.tags.join(" ")} ${asset.description}`;
+      const matchText = `${asset.tags.map(bilingual).join(" ")} ${bilingual(asset.description)}`;
       const score = reference ? asset.tags.filter(tag => reference.tags.includes(tag)).length * 4 : scoreText(query, matchText);
       if (!score) return [];
       const shot = asset.shots.reduce<DemoAsset["shots"][number] | undefined>((best, current) => {

@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, FolderPlus, Info, Pause, Play, RotateCcw, Search, VolumeX } from "lucide-react";
 import { cameraPosition, clampPlayhead, playbackFrame } from "../playback";
@@ -9,6 +10,7 @@ export function VideoPreview({ asset, initialShotId, suspended, onAdd, onSimilar
   asset: DemoAsset; initialShotId?: string; suspended: boolean;
   onAdd: (ref: MediaRef) => void; onSimilar: (id: string) => void;
 }) {
+  const t = useTranslation();
   const shots = asset.shots.length ? asset.shots : [{ id: `${asset.id}-still`, photo: asset.photo,
     start: 0, end: asset.duration, description: asset.description }];
   const initialTime = shots.find(shot => shot.id === initialShotId)?.start ?? 0;
@@ -80,42 +82,42 @@ export function VideoPreview({ asset, initialShotId, suspended, onAdd, onSimilar
                 onLoad={() => { setLoadedId(shot.id); setFailedId(null); }}
                 onError={() => { setFailedId(shot.id); setPlaying(false); }} />
             </div>
-            {ready && <button type="button" className={`video-stage-toggle${running ? " is-playing" : ""}`} aria-label={label} onClick={toggle}>
+            {ready && <button type="button" className={`video-stage-toggle${running ? " is-playing" : ""}`} aria-label={t(label)} onClick={toggle}>
               <span>{ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}</span>
             </button>}
-            {!ready && failedId !== shot.id && <span className="video-loading" role="status">正在准备画面…</span>}
+            {!ready && failedId !== shot.id && <span className="video-loading" role="status">{t("正在准备画面…")}</span>}
           </div>
-          <span className="video-mode"><span />动态演示</span>
+          <span className="video-mode"><span />{t("动态演示")}</span>
         </div>
         <div className="video-transport">
           <input className="video-progress" type="range" min={0} max={asset.duration} step={0.1} value={time}
-            aria-label="播放进度" aria-valuetext={`${timeLabel(time)} / ${timeLabel(asset.duration)}`}
+            aria-label={t("播放进度")} aria-valuetext={`${timeLabel(time)} / ${timeLabel(asset.duration)}`}
             style={{ background: `linear-gradient(to right, #f95106 ${asset.duration ? time / asset.duration * 100 : 0}%, #33373e 0)` }}
             onChange={event => seek(Number(event.target.value))} />
           <div className="preview-controls video-controls">
-            <button type="button" className="icon-button playback-toggle" aria-label={label} disabled={!ready || asset.duration <= 0} onClick={toggle}>
+            <button type="button" className="icon-button playback-toggle" aria-label={t(label)} disabled={!ready || asset.duration <= 0} onClick={toggle}>
               {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
             </button>
             <span className="video-clock">{timeLabel(time)} <span>/ {timeLabel(asset.duration)}</span></span>
-            <span className="video-silent"><VolumeX />无声演示</span>
+            <span className="video-silent"><VolumeX />{t("无声演示")}</span>
             <div className="video-shot-controls">
-              <button type="button" className="icon-button" disabled={index === 0} aria-label="上一分镜" onClick={() => changeShot(index - 1)}><ChevronLeft /></button>
-              <span>分镜 {index + 1} / {shots.length}</span>
-              <button type="button" className="icon-button" disabled={index === shots.length - 1} aria-label="下一分镜" onClick={() => changeShot(index + 1)}><ChevronRight /></button>
+              <button type="button" className="icon-button" disabled={index === 0} aria-label={t("上一分镜")} onClick={() => changeShot(index - 1)}><ChevronLeft /></button>
+              <span>{t("分镜 ")}{index + 1} / {shots.length}</span>
+              <button type="button" className="icon-button" disabled={index === shots.length - 1} aria-label={t("下一分镜")} onClick={() => changeShot(index + 1)}><ChevronRight /></button>
             </div>
           </div>
         </div>
-        <div className="preview-description"><span>画面描述</span><p>{shot.description}</p></div>
+        <div className="preview-description"><span>{t("画面描述")}</span><p>{t(shot.description)}</p></div>
       </div>
-      <aside className="preview-shots"><h3>视频分镜<span>{shots.length} 个</span></h3>{shots.map((item, i) => <button type="button" key={item.id}
+      <aside className="preview-shots"><h3>{t("视频分镜")}<span>{shots.length}{t(" 个")}</span></h3>{shots.map((item, i) => <button type="button" key={item.id}
         aria-pressed={shot.id === item.id} className={shot.id === item.id ? "selected" : ""} onClick={() => changeShot(i)}>
         <div className="shot-image"><Photo name={item.photo} alt={item.description} /><span>{String(i + 1).padStart(2, "0")}</span></div>
-        <strong>{timeLabel(item.start)} – {timeLabel(item.end)}</strong><p>{item.description}</p>
+        <strong>{timeLabel(item.start)} – {timeLabel(item.end)}</strong><p>{t(item.description)}</p>
       </button>)}</aside>
     </div>
-    <footer className="preview-footer"><span><Info />静帧动态演示 · 非原视频播放</span><div>
-      <button type="button" className="button" onClick={() => onSimilar(asset.id)}><Search />查找相似</button>
-      <button type="button" className="button primary" onClick={() => { setPlaying(false); onAdd({ assetId: asset.id, ...(asset.shots.length ? { shotId: shot.id } : {}) }); }}><FolderPlus />添加当前分镜到分组</button>
+    <footer className="preview-footer"><span><Info />{t("静帧动态演示 · 非原视频播放")}</span><div>
+      <button type="button" className="button" onClick={() => onSimilar(asset.id)}><Search />{t("查找相似")}</button>
+      <button type="button" className="button primary" onClick={() => { setPlaying(false); onAdd({ assetId: asset.id, ...(asset.shots.length ? { shotId: shot.id } : {}) }); }}><FolderPlus />{t("添加当前分镜到分组")}</button>
     </div></footer>
   </>;
 }

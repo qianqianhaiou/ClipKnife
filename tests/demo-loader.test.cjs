@@ -6,26 +6,33 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../docs/assets/demo/entry.js'), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = true, embed = false } = {}) {
+function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = true, embed = false, language = "zh-CN", storageDenied = false } = {}) {
   class HTMLScriptElement {}
   const entry = Object.assign(new HTMLScriptElement(), { src: url });
   const resources = [], mounted = [], errors = [], before = [];
   const retry = { hidden: true, addEventListener(_, callback) { this.click = callback; } };
-  const status = { textContent: '' };
+  const status = { textContent: "", dataset: { demoCopy: "loading" }, tagName: "P" };
+  const heading = { textContent: "", dataset: { demoCopy: "heading" }, tagName: "H1" };
+  const events = new Map();
+  const docEvents = new EventTarget();
   const media = { matches: wide, addEventListener(_, callback) { this.change = callback; } };
-  const location = { search: embed ? '?embed=1' : '', reload() { location.reloaded = true; } };
-  const window = { location, matchMedia(query) { media.query = query; return media; } };
+  const location = { protocol: new URL(url).protocol, origin: new URL(url).origin, search: (embed ? '?embed=1&' : '?') + 'lang=' + language, reload() { location.reloaded = true; } };
+  const window = { location, addEventListener: (name, callback) => events.set(name, callback), matchMedia(query) { media.query = query; return media; } };
+  window.parent = embed ? {} : window;
   const document = {
-    currentScript: entry, documentElement: { dataset: {} },
+    addEventListener: docEvents.addEventListener.bind(docEvents), removeEventListener: docEvents.removeEventListener.bind(docEvents), dispatchEvent: docEvents.dispatchEvent.bind(docEvents),
+    querySelectorAll: () => [status, heading],
+    currentScript: entry, documentElement: { dataset: {}, lang: "zh-CN" },
     head: { appendChild(node) { node.connected = true; resources.push(node); } },
     createElement(tag) { return { tagName: tag.toUpperCase(), remove() { this.connected = false; } }; },
     querySelector(selector) { return { '.fallback-retry': retry, '.fallback-loading': status,
       '.fallback-visual': { before(node) { before.push(node); } } }[selector]; },
   };
-  vm.runInNewContext(source, { window, document, HTMLScriptElement, URL, URLSearchParams,
+  vm.runInNewContext(source, { window, document, HTMLScriptElement, URL, URLSearchParams, Event,
+    localStorage: { getItem() { if (storageDenied) throw new Error("denied"); return null; } },
     console: { error(...args) { errors.push(args); } } });
   function expose(mountDemo = embed => mounted.push(embed)) { window.ClipKnifeDemo = { mountDemo }; }
-  return { document, window, media, resources, mounted, retry, status, before, errors, expose,
+  return { document, window, media, heading, languageChanged: value => events.get("message")({ source: window.parent, origin: location.origin, data: { type: "clipknife-demo-language", language: value } }), resources, mounted, retry, status, before, errors, expose,
     script: () => resources.find(node => node.tagName === 'SCRIPT'),
     style: () => resources.find(node => node.tagName === 'LINK') };
 }
@@ -93,4 +100,20 @@ test('published runtime is a standalone classic script exposing its mount functi
   assert.match(runtime, /var ClipKnifeDemo=/);
   assert.match(runtime, /\.mountDemo=/);
   assert.doesNotMatch(runtime, /import\(|import\.meta/);
+});
+
+test("English mobile and failed loading states update without loading or remounting React", async () => {
+  const mobile = fixture({ wide: false, embed: true, language: "en", storageDenied: true });
+  assert.equal(mobile.document.documentElement.lang, "en");
+  assert.match(mobile.heading.textContent, /inspiration/);
+  assert.equal(mobile.resources.length, 0);
+  mobile.languageChanged("zh-CN");
+  assert.match(mobile.heading.textContent, /灵感/);
+  assert.equal(mobile.resources.length, 0);
+  const failed = fixture({ embed: true, language: "en", storageDenied: true });
+  failed.script().onerror(); await settle();
+  assert.match(failed.status.textContent, /could not load/);
+  failed.languageChanged("zh-CN");
+  assert.match(failed.status.textContent, /重试/);
+  assert.equal(failed.resources.length, 2);
 });

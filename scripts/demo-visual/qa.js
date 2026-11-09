@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const scenario = new URLSearchParams(location.search).get('qa');
+  if (scenario.startsWith('language-')) localStorage.setItem('clipknife-home-language', 'en');
+  if (scenario === 'home-demo-language') Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Local QA language storage denial', 'SecurityError'); } });
   const errors = [];
   const interactions = [];
   if (scenario === 'storage-denied') {
@@ -37,13 +39,53 @@
   }
   async function search(query) {
     if (!$('.search-command')) await click('.desktop-nav-link:nth-child(2)');
-    await textInput('[aria-label="描述你想找的画面"]', query);
+    await textInput('.search-command input', query);
     await click('.search-submit');
     await until(() => $('.gallery-scroll[aria-busy="false"]'), 'search settled');
   }
   const state = () => JSON.parse(sessionStorage.getItem('clipknife:website-demo:v1'));
 
   async function run() {
+
+    if (scenario === 'home-demo-language') {
+      await click('[data-home-language="en"]');
+      $('#demo').scrollIntoView({ block: 'start' });
+      await until(() => $('[data-demo-host][data-ready="true"]'), 'English embedded ready');
+      const frame = $('[data-demo-live] iframe'), inside = frame.contentDocument;
+      const saved = () => frame.contentWindow.sessionStorage.getItem('clipknife:website-demo:v1');
+      check('English parent initializes the demo without localStorage', inside.documentElement.lang === 'en' && $('.desktop-nav', inside).textContent.includes('Smart search'));
+      check('standalone link carries language', $$('a[href^="demo/"]').every(link => new URL(link.href).searchParams.get('lang') === 'en'));
+      await click('[data-asset="coast-film"] .preview-button', inside);
+      await until(() => $('.video-preview', inside)?.dataset.playing === 'true', 'English embedded playback');
+      await click('.playback-toggle', inside);
+      const progress = $('.video-progress', inside), position = progress.value, session = saved();
+      await click('[data-home-language="zh-CN"]');
+      await until(() => inside.documentElement.lang === 'zh-CN', 'Chinese demo update');
+      check('open player controls switch to Chinese', $('.video-shot-controls', inside).textContent.includes('分镜') && $('.dialog-header', inside).textContent.includes('动态演示'));
+      await click('[data-home-language="en"]');
+      await until(() => inside.documentElement.lang === 'en', 'English demo update');
+      check('switching retains iframe, document, player and playhead', $('[data-demo-live] iframe') === frame && frame.contentDocument === inside && $('.video-progress', inside) === progress && progress.value === position);
+      check('switching preserves session and pause state', saved() === session && $('.video-preview', inside).dataset.playing === 'false');
+      check('English player has no untranslated visible copy', !/\p{Script=Han}/u.test(inside.body.innerText));
+      check('embedded English footer stays reachable', $('.preview-footer', inside).getBoundingClientRect().bottom <= frame.clientHeight + 1);
+      check('embedded page does not overflow horizontally', inside.documentElement.scrollWidth <= frame.clientWidth + 1);
+      return;
+    }
+    if (scenario === 'language-mobile') {
+      await pause(500);
+      check('English mobile fallback remains lightweight', !$('.demo-app') && !performance.getEntriesByType('resource').some(entry => /\/main\.js/.test(entry.name)));
+      check('mobile title, copy and alternative text are English', document.documentElement.lang === 'en' && !/\p{Script=Han}/u.test(document.title + document.body.innerText + $('.fallback-visual img').alt));
+      return;
+    }
+    if (scenario === 'language-error') {
+      await until(() => document.documentElement.dataset.demoError === 'true', 'English module failure');
+      check('English failure is actionable', $('.fallback-loading').textContent.includes('could not load') && !$('.fallback-retry').hidden && $('.fallback-retry').textContent === 'Reload demo');
+      check('English retry stays in viewport', $('.fallback-retry').getBoundingClientRect().bottom <= innerHeight);
+      const expected = errors.filter(error => error.includes('Demo module failed to load'));
+      check('English failure path observed', expected.length === 1);
+      errors.splice(errors.indexOf(expected[0]), 1);
+      return;
+    }
     if (scenario.startsWith('compare-') || scenario.startsWith('home-compare')) {
       const isHome = scenario.startsWith('home-compare');
       await until(() => $('.compare-table-scroll'), 'comparison content');
@@ -353,7 +395,7 @@
         // Chromium isolates local documents; never bypass origin protections.
         // App sends readiness only after React commits; its interactions run in
         // the separate file:// workflow scenario, within that document's origin.
-        check('local iframe targets an explicit HTML document', /\/demo\/index\.html\?embed=1$/.test(frame.src));
+        check('local iframe targets an explicit HTML document', /\/demo\/index\.html\?embed=1&lang=(?:zh-CN|en)$/.test(frame.src));
         await until(() => getComputedStyle($('[data-demo-live]')).opacity === '1', 'embedded fade-in complete');
         check('local iframe is visible after readiness', getComputedStyle($('[data-demo-live]')).opacity === '1');
         await pause(400); return;
@@ -413,6 +455,75 @@
       check('card animation disabled', getComputedStyle($('.media-card')).animationName === 'none');
       await click('[data-asset="coast-film"] .preview-button');
       check('dialog animation disabled', getComputedStyle($('.preview-dialog')).animationName === 'none');
+      return;
+    }
+
+
+    if (scenario.startsWith('language-')) {
+      const language = async value => {
+        localStorage.setItem('clipknife-home-language', value);
+        window.dispatchEvent(new StorageEvent('storage', { key: 'clipknife-home-language', newValue: value, storageArea: localStorage }));
+        await pause();
+      };
+      const englishPage = () => check('visible built-in UI and controls are translated', !/\p{Script=Han}/u.test(document.body.innerText + $$('[aria-label],img').map(node => node.getAttribute('aria-label') || node.alt).join(' ')));
+      englishPage();
+      if (scenario === 'language-library') return;
+      if (scenario === 'language-search') { await click('.desktop-nav-link:nth-child(2)'); englishPage(); return; }
+      if (scenario === 'language-detail') { await click('[data-asset="coast-film"] .tile-hit'); englishPage(); return; }
+      if (scenario === 'language-video') { await click('[data-asset="coast-film"] .preview-button'); await until(() => $('.video-preview')?.dataset.playing === 'true', 'English video'); await click('.playback-toggle'); englishPage(); return; }
+      if (scenario === 'language-image-error') {
+        await click('[data-asset="coast-film"] .preview-button');
+        await until(() => $('.video-preview')?.dataset.playing === 'true', 'image loaded');
+        $('.preview-stage img').dispatchEvent(new Event('error')); await pause();
+        check('English image error and retry are translated', $('.photo-error').textContent.includes('Image not loaded') && $('.photo-error button').getAttribute('aria-label').startsWith('Reload '));
+        check('failed frame pauses playback', $('.video-preview').dataset.playing === 'false');
+        await click('.photo-error button'); await until(() => !$('.photo-error'), 'English image retry');
+        englishPage(); return;
+      }
+      if (scenario === 'language-groups') { await click('[role="tab"]:nth-child(3)'); englishPage(); return; }
+      await search('Rainy city streets');
+      check('English sample search finds city video', $('[data-asset="street-film"]'));
+      if (scenario === 'language-advanced') {
+        await click('.advanced-button'); await key('ArrowDown', $('[aria-label="Orientation"]'));
+        await until(() => $('[role="option"]'), 'English Radix options'); englishPage(); return;
+      }
+      await click('.advanced-button');
+      await key('ArrowDown', $('[aria-label="Orientation"]'));
+      await until(() => $('[role="option"]'), 'English filter choices');
+      const portrait = $$('[role="option"]').find(node => node.textContent === 'Portrait');
+      portrait.focus(); await key('Enter', portrait);
+      check('English dropdown retains canonical filter values', state().search.orientation === 'portrait');
+      await click('.advanced-dialog .primary');
+      await click('.active-filters button:last-child');
+      await click('.desktop-nav-link:first-child');
+      await textInput('.library-query input', 'coast');
+      check('English filenames and tags filter the library', $$('.media-card').length > 0 && $$('.media-card').length < 24);
+      const before = sessionStorage.getItem('clipknife:website-demo:v1'), input = $('.library-query input');
+      await language('zh-CN'); await language('en');
+      check('language switch preserves input node, keyword and filter state', $('.library-query input') === input && input.value === 'coast' && sessionStorage.getItem('clipknife:website-demo:v1') === before);
+      await click('.library-query button');
+      await click('[data-asset="coast-film"] .preview-button');
+      await until(() => $('.video-preview')?.dataset.playing === 'true', 'English preview loaded');
+      await click('.playback-toggle');
+      await click('[aria-label="Next shot"]');
+      const progress = $('.video-progress'), position = progress.value;
+      await click('.preview-footer .primary');
+      await click('.group-picker button:first-child');
+      check('English feedback is translated', $('.toast').textContent.includes('Added to the group'));
+      const current = sessionStorage.getItem('clipknife:website-demo:v1');
+      await language('zh-CN'); await language('en');
+      check('nested dialogs preserve groups and paused playhead', $('.group-picker') && $('.video-progress') === progress && progress.value === position && sessionStorage.getItem('clipknife:website-demo:v1') === current);
+      englishPage();
+      await key('Escape'); check('Escape restores focus inside the English preview', document.activeElement === $('.preview-footer .primary'));
+      await key('Escape');
+      await click('[role="tab"]:nth-child(3)');
+      await click('.new-group-link'); await textInput('.group-form input', '我的旅行 Travel');
+      await click('.group-form button');
+      await language('zh-CN'); await language('en');
+      check('user group names survive both languages unchanged', $('.group-header h1').textContent === '我的旅行 Travel');
+      await click('.experience-bar button'); await click('.dialog-actions .primary');
+      check('reset keeps language choice', document.documentElement.lang === 'en' && $$('.media-card').length === 24);
+      englishPage();
       return;
     }
     if (scenario === 'library') return;

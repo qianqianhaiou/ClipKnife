@@ -36,8 +36,8 @@
     '开始体验': 'Start demo',
     '示例素材已准备好，点击即可操作': 'The sample library is ready. Click to explore.',
     '在电脑上打开官网，即可模拟使用素刀。': 'Open this site on a computer to try ClipKnife.',
-    '新版界面截图 · 示例素材': 'Product screenshots · Sample media · Chinese interface',
-    '在线演示支持搜索、预览和分组': 'Search, preview and group media in the demo (Chinese)',
+    '新版界面截图 · 示例素材': 'Product preview · Sample media',
+    '在线演示支持搜索、预览和分组': 'Search, preview and group media in the demo',
     '为创作者重新设计素材管理': 'Media management, built for creators',
     '不再依赖文件夹层级和文件名记忆，让 AI 理解你的画面内容。': 'Let AI understand your visuals, so you can find them without remembering folders or filenames.',
     '本机处理与数据边界': 'Local processing and privacy',
@@ -239,7 +239,7 @@
     '演示暂未加载成功，请重试，或展开独立体验页。': 'The demo could not load. Try again or open the standalone demo.',
     '正在准备示例素材…': 'Preparing the sample library…',
     '开始体验 →': 'Start demo →',
-    '素刀可交互示例：素材浏览、智能搜索与分组': 'Interactive ClipKnife demo in Chinese: media browsing, smart search and grouping',
+    '素刀可交互示例：素材浏览、智能搜索与分组': 'Interactive ClipKnife demo: media browsing, smart search and grouping',
   };
   const storageKey = 'clipknife-home-language';
   let language = 'zh-CN';

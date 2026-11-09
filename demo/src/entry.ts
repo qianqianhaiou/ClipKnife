@@ -1,4 +1,6 @@
 import "./fallback.css";
+import { initializeLanguage, subscribeLanguage } from "./language";
+import { updateFallback } from "./fallback";
 
 type DemoRuntime = { mountDemo: (embed: boolean) => void };
 declare global { interface Window { ClipKnifeDemo?: DemoRuntime } }
@@ -42,6 +44,9 @@ const wide = window.matchMedia(embed ? "(min-width: 960px)" : "(min-width: 1024p
 document.documentElement.dataset.embed = String(embed);
 let started = false;
 let failed = false;
+initializeLanguage();
+updateFallback(failed);
+subscribeLanguage(() => updateFallback(failed));
 const retry = document.querySelector<HTMLButtonElement>(".fallback-retry");
 retry?.addEventListener("click", () => window.location.reload());
 
@@ -55,7 +60,7 @@ async function mount() {
     failed = true;
     document.documentElement.dataset.demoError = "true";
     const status = document.querySelector<HTMLElement>(".fallback-loading");
-    if (status) status.textContent = "演示暂未加载成功，请重试。";
+    updateFallback(failed);
     if (retry) retry.hidden = false;
     const visual = document.querySelector(".fallback-visual");
     if (visual && status) visual.before(status);

@@ -10,6 +10,14 @@
 
 视频预览支持播放、暂停、拖动进度、切换分镜和结束后重播；添加到分组使用当前画面的分镜。图片未加载时等待，失败、切到后台或打开分组弹窗时暂停，关闭预览时清理播放循环。系统选择减少动画时默认暂停，手动播放只推进时间和切换静帧，关闭缩放、平移和淡入。其他动效用于结果、弹窗与控件反馈。宽屏详情使用侧栏，窄桌面使用弹窗。移动端展示实拍演示截图及电脑体验提示，不加载 React。无 JavaScript 时保留静态内容和下载入口。
 
+## 中英文
+
+演示跟随首页的中文 / EN 选择。初次加载优先读取 URL 中的有效 `lang=zh-CN|en`，再读取首页共用的 `clipknife-home-language` 偏好；默认中文。首页只向当前 iframe 发送语言消息，演示校验父窗口身份及来源后更新 React 文案，不重载页面。独立入口携带当前语言，并监听其他标签页的首页偏好变化。存储不可用时仍支持 URL 和父页同步。
+
+导航、示例文件名与描述、标签、内置分组、搜索提示、弹窗、播放器、无障碍标签及静态加载/失败提示均支持两种语言。搜索同时识别中英文示例文案；访客输入的关键词、自建分组名、筛选、分组关系及播放进度不因切换语言而改写。示例数据仍使用稳定 ID 与原有会话格式。
+
+`src/messages.ts` 保存界面与示例英文文案，`src/fallback.ts` 保持独立轻量入口；调整文案时同时更新对应翻译，运行翻译覆盖与渲染测试。
+
 ## 开发与构建
 
 需要 Node.js 22.12+ 和 pnpm 10。在 `demo/` 执行：
@@ -58,6 +66,8 @@ python scripts/demo-visual/serve.py
 ```
 
 更多场景：`library`、`detail`、`search-landing`、`search`、`preview`、`nested`、`advanced`、`groups`、`empty`、`image-error`、`storage-denied`、`corrupt-session`、`session`。首页使用 `-Page '' -Scenario home` 或 `home-mobile`；文档页使用 `-Page manual/ -Scenario document`。
+
+语言场景：`language-workflow` 检查英文检索、下拉、嵌套弹窗、跨语言状态保持及自建分组；`home-demo-language -Page ''` 检查首页存储被禁用时的 iframe 初始语言、实时同步与播放进度。另有 `language-library`、`language-search`、`language-detail`、`language-video`、`language-groups`、`language-advanced`、`language-image-error`、`language-mobile` 与 `language-error`（故障服务）用于目视与错误恢复核对。
 
 视频场景：`video-playback` 覆盖播放、暂停、拖动、自动切镜、当前分镜入组、后台暂停、结束与重播；`video-portrait` 检查竖幅；`video-reduced -ReducedMotion` 检查减少动态效果；`video-snapshot` 停在第一分镜中段用于目视检查。以上场景同时支持 HTTP 和 `-LocalFile`。
 
