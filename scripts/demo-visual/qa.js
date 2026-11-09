@@ -46,6 +46,39 @@
   const state = () => JSON.parse(sessionStorage.getItem('clipknife:website-demo:v1'));
 
   async function run() {
+    if (scenario.startsWith('pricing-')) {
+      await until(() => window.ClipKnifeHomeI18n, 'homepage language controls');
+      const english = scenario.endsWith('-en');
+      const language = english ? 'en' : 'zh-CN';
+      const languageButton = $$('[data-home-language="' + language + '"]').find(button => button.getClientRects().length);
+      check('requested language control is visible', languageButton);
+      languageButton.click();
+      await pause();
+      const amount = english ? 'US$15' : '99 元人民币';
+      check('all purchase prices match the selected language', ['.hero-pricing', '#pricing', '#faq', '.home-release-note'].every(selector => $(selector).textContent.includes(amount)));
+      check('current free offer is distinct from the struck-through regular price', $('.home-pricing-price').textContent === (english ? 'Free for now' : '限时免费') && $('#pricing s').textContent === amount && getComputedStyle($('#pricing s')).textDecorationLine.includes('line-through'));
+      const schema = JSON.parse($('script[type="application/ld+json"]').textContent);
+      check('beta offer remains free in the matching currency', schema.offers.price === '0' && schema.offers.priceCurrency === (english ? 'USD' : 'CNY'));
+      await click('.hero-pricing a[href="#pricing"]');
+      await pause(650);
+      const pricingTop = $('#pricing').getBoundingClientRect().top;
+      const headerBottom = $('.site-header').getBoundingClientRect().bottom;
+      check('hero pricing link reaches its section below the fixed header', pricingTop >= headerBottom && pricingTop <= headerBottom + 32);
+      await click('#pricing a[href="#download"]');
+      await pause(650);
+      check('pricing download link reaches existing downloads', $('#download').getBoundingClientRect().top >= 60 && $('#download').getBoundingClientRect().top < innerHeight);
+      await click('#faq details:first-child summary');
+      check('pricing FAQ expands with the matching price', $('#faq details:first-child').open && $('#faq details:first-child').textContent.includes(amount));
+      const cost = $('.home-pricing-cost').getBoundingClientRect();
+      const trial = $('.home-pricing-trial').getBoundingClientRect();
+      check('pricing columns adapt to the viewport', innerWidth <= 767 ? trial.top >= cost.bottom : trial.left >= cost.right);
+      check('pricing text fits its containers', $$('.hero-pricing, .home-pricing-panel, .home-pricing-price, .home-pricing-description, .home-pricing-actions, .home-release-note').every(node => node.scrollWidth <= node.clientWidth + 1));
+      document.activeElement.blur();
+      const top = scenario.includes('-hero-') ? 0 : $('#pricing').getBoundingClientRect().top + scrollY - 84;
+      scrollTo({ top, behavior: 'instant' });
+      await pause(300);
+      return;
+    }
 
     if (scenario === 'home-demo-language') {
       await click('[data-home-language="en"]');

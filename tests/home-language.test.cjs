@@ -49,6 +49,35 @@ test('switching translates every homepage text and accessibility label and updat
   assert.match(f.document.getElementById('faq').textContent, /license remains valid/);
 });
 
+test('purchase pricing follows the selected language while the current beta offer remains free', () => {
+  const f = fixture();
+  const assertPricing = (page, amount, currency, otherAmount) => {
+    for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
+      const content = page.document.querySelector(selector).textContent;
+      assert.ok(content.includes(amount), `Missing ${currency} price in ${selector}`);
+      assert.ok(!content.includes(otherAmount), `Wrong currency price in ${selector}`);
+    }
+    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, currency === 'USD' ? 'Free for now' : '限时免费');
+    const originalPrice = page.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
+    assert.equal(originalPrice.textContent, amount, 'The regular purchase price is struck through next to the current offer');
+    const schema = JSON.parse(page.document.querySelector('script[type="application/ld+json"]').textContent);
+    assert.equal(schema.offers.price, '0', 'The beta offer must stay free in both languages');
+    assert.equal(schema.offers.priceCurrency, currency);
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      const description = page.document.querySelector(selector).getAttribute('content');
+      assert.equal(description, schema.description);
+      assert.ok(description.replace(/\s+/g, '').includes(amount.replace(/\s+/g, '')));
+      assert.ok(!description.includes(otherAmount));
+    }
+  };
+  assertPricing(f, '99 元人民币', 'CNY', 'US$15');
+  f.selectLanguage('en');
+  assertPricing(f, 'US$15', 'USD', '99');
+  assertPricing(fixture({ storage: f.storage }), 'US$15', 'USD', '99');
+  f.selectLanguage('zh-CN', 1);
+  assertPricing(f, '99 元人民币', 'CNY', 'US$15');
+});
+
 test('mobile and desktop choices persist on reload, and Chinese copy restores exactly', () => {
   const f = fixture();
   const originals = f.texts.map(node => node.nodeValue);
