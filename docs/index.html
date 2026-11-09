@@ -78,7 +78,7 @@
 
   <!-- Navbar -->
   <header class="site-header fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#161718]">
-    <nav class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="主导航">
+    <nav class="home-shell h-16 flex items-center justify-between" aria-label="主导航">
       <a href="#" class="flex items-center gap-2 font-bold text-xl tracking-tight" aria-label="ClipKnife 首页">
         <img src="assets/icon.png" alt="" class="w-8 h-8 rounded-lg" width="512" height="512" />
         <span class="text-[#f95106]">素刀-ClipKnife</span>
@@ -171,8 +171,10 @@
             <p class="hero-kicker"><span>本地素材管理</span><span>自然语言检索</span></p>
             <h1 id="heroTitle">用一句话，<span class="hero-title-phrase">找回你散落在</span><br /><span class="hero-title-accent">硬盘里的每一帧灵感</span></h1>
             <p class="hero-description">素刀是 Windows 本地素材管理与自然语言检索工具。统一管理图片、视频与音频，用画面描述找到素材和分镜。</p>
-            <p class="hero-requirements">本机核心检索可用 CPU · Windows x64 · 16GB 内存起</p>
-            <p class="hero-guide-links"><a href="requirements/">查看系统要求</a><a href="privacy/">了解联网与隐私</a></p>
+            <div class="hero-download-details">
+              <p class="hero-requirements">本机核心检索可用 CPU · Windows x64 · 16GB 内存起</p>
+              <p class="hero-guide-links"><a href="requirements/">查看系统要求</a><a href="privacy/">了解联网与隐私</a></p>
+            </div>
             <div class="hero-actions">
               <a class="home-button home-button-primary" href="#download">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -233,7 +235,7 @@
 
     <!-- Value props -->
     <section class="home-values home-section" aria-labelledby="valuesTitle">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="home-shell">
         <div class="text-center max-w-3xl mx-auto mb-16 reveal">
           <h2 id="valuesTitle" class="text-3xl md:text-4xl font-bold mb-4">为创作者重新设计素材管理</h2>
           <p class="text-[#9ca0a9] text-lg">不再依赖文件夹层级和文件名记忆，让 AI 理解你的画面内容。</p>
@@ -304,7 +306,7 @@
     </section>
     <!-- Features -->
     <section id="features" class="home-section home-features" aria-labelledby="featuresTitle">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="home-shell">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 reveal">
           <div class="max-w-2xl">
             <h2 id="featuresTitle" class="text-3xl md:text-4xl font-bold mb-4">一条完整的工作流</h2>
@@ -541,7 +543,7 @@
 
     <!-- Local creative tools -->
     <section id="creation" class="home-section home-toolbox" aria-labelledby="toolboxTitle">
-      <div class="max-w-7xl mx-auto px-6 home-toolbox-layout">
+      <div class="home-shell home-toolbox-layout">
         <div class="home-toolbox-heading reveal">
           <h2 id="toolboxTitle" class="text-3xl md:text-4xl font-bold mb-4">创作工具，<br class="toolbox-title-break" />按需使用。</h2>
           <p class="text-[#9ca0a9] text-lg">配音、图片清晰化与视频增强集中在一处，按需安装，在本机处理。</p>
@@ -570,7 +572,7 @@
 
     <!-- Workflow -->
     <section id="workflow" class="home-section home-workflow" aria-labelledby="workflowTitle">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="home-shell">
         <div class="text-center max-w-3xl mx-auto mb-16 reveal">
           <h2 id="workflowTitle" class="text-3xl md:text-4xl font-bold mb-4">四步开始检索你的素材</h2>
           <p class="text-[#9ca0a9] text-lg">无需复杂的导入流程，像添加文件夹一样简单。</p>
@@ -607,7 +609,7 @@
 
     <!-- Audience -->
     <section id="audience" class="home-section home-audience" aria-labelledby="audienceTitle">
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="home-shell">
         <div class="text-center max-w-3xl mx-auto mb-16 reveal">
           <h2 id="audienceTitle" class="text-3xl md:text-4xl font-bold mb-4">适合这样的你</h2>
           <p class="text-[#9ca0a9] text-lg">任何被海量本地素材困扰的创作者，都值得拥有更直觉的检索方式。</p>
@@ -891,7 +893,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-white/10 py-12 bg-[#0a0a0a]">
-    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="home-shell flex flex-col md:flex-row items-center justify-between gap-6">
       <a href="#" class="flex items-center gap-2 font-bold text-lg" aria-label="ClipKnife 首页">
         <img src="assets/icon.png" alt="" class="w-6 h-6 rounded-md" width="512" height="512" />
         <span class="text-[#f95106]">素刀</span>

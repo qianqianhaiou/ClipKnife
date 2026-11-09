@@ -147,7 +147,6 @@
 
 /* Homepage B reference: scene on the left, five benefits, three product rows. */
 .home-page .comparison-section { padding-block:40px 44px; }
-.home-page .comparison-section .home-shell { max-width:1424px; }
 .comparison-section [hidden] { display:none!important; }
 .comparison-section :is(a,button,input,[tabindex]):focus-visible { outline:2px solid #f95106; outline-offset:4px; }
 .comparison-visually-hidden { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip-path:inset(50%); white-space:nowrap; border:0!important; }

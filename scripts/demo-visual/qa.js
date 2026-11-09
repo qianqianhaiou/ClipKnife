@@ -5,6 +5,7 @@
   if (scenario === 'home-demo-language') Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Local QA language storage denial', 'SecurityError'); } });
   const errors = [];
   const interactions = [];
+  const layoutMetrics = {};
   if (scenario === 'storage-denied') {
     Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Local QA storage denial', 'SecurityError'); } });
   }
@@ -46,6 +47,43 @@
   const state = () => JSON.parse(sessionStorage.getItem('clipknife:website-demo:v1'));
 
   async function run() {
+    if (scenario.startsWith('layout-')) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      await until(() => $$('link[rel="stylesheet"]').every(link => link.sheet) && window.ClipKnifeHomeI18n, 'homepage styles and language controls');
+      const language = scenario.endsWith('-en') ? 'en' : 'zh-CN';
+      const languageButton = $$('[data-home-language="' + language + '"]').find(node => node.getClientRects().length);
+      languageButton.click();
+      await document.fonts.ready;
+      await pause(1000);
+      const viewport = document.documentElement.clientWidth;
+      const expectedWidth = Math.min(1440, viewport - (innerWidth <= 767 ? 40 : 48));
+      const shells = $$('.home-shell, .home-section > .max-w-7xl, .site-header > nav, footer > div');
+      layoutMetrics.shells = shells.map(node => {
+        const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+        return { tag: node.tagName, width: box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), left: box.left + parseFloat(style.paddingLeft) };
+      });
+      const guides = $('.hero-guide-links'), actions = $('.hero-actions');
+      layoutMetrics.expectedWidth = expectedWidth;
+      layoutMetrics.guideActionGap = actions.getBoundingClientRect().top - guides.getBoundingClientRect().bottom;
+      layoutMetrics.linkHeights = $$('a', guides).map(node => node.getBoundingClientRect().height);
+      check('homepage sections share the requested content width', layoutMetrics.shells.length >= 10 && layoutMetrics.shells.every(box => Math.abs(box.width - expectedWidth) <= 1));
+      check('header, hero, sections and footer share the same alignment', layoutMetrics.shells.every(box => Math.abs(box.left - (viewport - expectedWidth) / 2) <= 1));
+      check('helper links have space before the primary actions', layoutMetrics.guideActionGap >= 20);
+      check('helper links have usable targets and uncut labels', $$('a', guides).every(node => node.getBoundingClientRect().height >= 32 && node.scrollWidth <= node.clientWidth + 1));
+      check('primary actions stay visible in the first viewport', actions.getBoundingClientRect().bottom < innerHeight);
+      for (const link of $$('a', guides)) { link.focus({ preventScroll: true }); check('helper link accepts keyboard focus', document.activeElement === link); }
+      document.activeElement.blur();
+      const images = $$('.hero-visual img');
+      await until(() => images.every(img => img.complete && img.naturalWidth > 0), 'hero images ready');
+      check('header controls fit without overlapping', (() => {
+        const nav = $('.site-header > nav');
+        const children = [...nav.children].filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect());
+        return children.every((box, index) => index === 0 || box.left >= children[index - 1].right - 1);
+      })());
+      window.scrollTo({ top: scenario.includes('footer') ? document.documentElement.scrollHeight - innerHeight : 0, behavior: 'instant' });
+      await pause(250);
+      return;
+    }
     if (scenario.startsWith('geo-')) {
       document.documentElement.style.scrollBehavior = 'auto';
       await until(() => $$('link[rel="stylesheet"]').every(link => link.sheet), 'local stylesheets loaded');
@@ -768,7 +806,7 @@
     await pause(500);
     const overflow = document.documentElement.scrollWidth > innerWidth + 1;
     interactions.push({ name: 'no horizontal page overflow', passed: !overflow });
-    const report = { scenario, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, errors, interactions,
+    const report = { ...(scenario.startsWith('layout-') ? { layout: layoutMetrics } : {}), scenario, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, errors, interactions,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       imageCount: $$('img').length, imageFailures: $$('img').filter(img => img.complete && !img.naturalWidth).map(img => img.getAttribute('src')) };
     // Wry 0.55's IPC URI parser rejects file URLs. The isolated file host reads

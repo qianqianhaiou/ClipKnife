@@ -1,7 +1,7 @@
 /* Homepage: compact composition, real product imagery, restrained black and orange. */
 .home-page { --color-bg:#000000; --color-surface:#101113; background:#000; color:#edf0f4; font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; }
 .home-page [hidden] { display:none!important; }
-.home-shell { width:100%; max-width:1280px; margin-inline:auto; padding-inline:24px; }
+.home-page .home-shell { width:min(1440px,calc(100% - 48px)); margin-inline:auto; padding-inline:0; }
 .home-page .home-section { padding-block:56px; }
 .home-page section[id] { scroll-margin-top:84px; }
 .home-page :is(a,button,summary):focus-visible { outline:2px solid #f95106; outline-offset:4px; }
@@ -40,7 +40,7 @@
 .home-page .home-mobile-github { display:none; }
 
 @media (max-width:600px) {
-  .home-page .site-header nav { padding-inline:16px; gap:8px; }
+  .home-page .site-header nav { gap:8px; }
   .home-page .site-header nav > a { font-size:14px; }
   .home-page .site-header nav > a > img { width:24px; height:24px; }
   .home-page .site-header nav > div > a[href*="github.com"] { display:none; }
@@ -61,6 +61,12 @@
 .home-page #heroTitle span { display:inline-block; }
 .home-page #heroTitle .hero-title-accent { color:#f95106; }
 .hero-description { max-width:380px; margin:24px 0 28px; color:#9ca0a9; font-size:15px; line-height:1.9; }
+.hero-download-details { margin:0 0 24px; }
+.hero-requirements { margin:0; color:#9ca0a9; font-size:13px; line-height:1.8; }
+.hero-guide-links { display:flex; flex-wrap:wrap; gap:8px 12px; margin:10px 0 0; }
+.hero-guide-links a { display:inline-flex; align-items:center; min-height:36px; padding:6px 12px; border:1px solid #292b30; border-radius:6px; background:#101113; color:#c5c8d0; font-size:13px; line-height:20px; text-decoration:none; transition:color 140ms,background 140ms,border-color 140ms; }
+.hero-guide-links a:hover { color:#edf0f4; border-color:#555b65; background:#17181b; }
+.hero-guide-links a:active { background:#0b0c0e; }
 .hero-actions { display:flex; align-items:center; gap:24px; }
 .hero-pricing { margin-top:18px; color:#9ca0a9; font-size:12px; line-height:1.85; }
 .hero-pricing p { display:flex; flex-wrap:wrap; gap:2px 12px; margin:0; }
@@ -265,7 +271,7 @@
   .home-page .home-audience { padding-top:0; }
 }
 @media (max-width:767px) {
-  .home-shell,.home-page .home-section > .max-w-7xl { padding-inline:20px; }
+  .home-page .home-shell { width:calc(100% - 40px); }
   .home-page .site-demo-heading { padding-top:12px; margin-bottom:8px; }
   .home-page .site-demo-heading h2 { font-size:13px; }
   .home-page .site-demo-caption { font-size:11px; }
@@ -318,7 +324,7 @@
   .home-contact { display:block; padding-top:20px; }
   .home-page .home-contact h2 { max-width:none; font-size:13px; }
   .home-page .home-contact > div { width:240px; max-width:100%; }
-  .home-page footer > div { grid-template-columns:1fr; gap:14px; padding-inline:20px; }
+  .home-page footer > div { grid-template-columns:1fr; gap:14px; }
   .home-page footer nav ul { justify-content:start; gap:8px 18px; }
 }
 @media (max-width:1199px) {
@@ -364,7 +370,3 @@
 @media (prefers-reduced-motion:reduce) {
   .home-page *,.home-page *::before,.home-page *::after { animation:none!important; transition:none!important; }
 }
-
-.home-page .hero-requirements { margin-top:16px; color:#aaa; font-size:13px; line-height:1.8; }
-.home-page .hero-guide-links { display:flex; flex-wrap:wrap; gap:18px; margin-top:8px; color:#dedede; font-size:13px; }
-.home-page .hero-guide-links a { text-decoration:underline; text-underline-offset:4px; }
