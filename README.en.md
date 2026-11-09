@@ -27,7 +27,7 @@ ClipKnife is not a full video editor. It does not provide cloud synchronization 
 2. Start with a small folder and confirm that its files are accessible before adding more sources.
 3. Wait for scanning and indexing. Images enter the visual index; videos are divided into shots with representative frames linked to source time ranges. Initial indexing time depends on the media and hardware.
 4. Search using a description or an image. For spoken-content search, enable the relevant transcription option and let its index finish first.
-5. Play the matching shot to confirm it, then open the original file, export clips or organize results into a project. Check the documented versions and target timeline before sending media to Jianying or Premiere Pro.
+5. Play the matching shot to confirm it, then open the original file, export clips or organize results into a group. Check the documented versions and target timeline before sending media to Jianying or Premiere Pro.
 
 ## Features and limits
 
@@ -37,7 +37,7 @@ ClipKnife is not a full video editor. It does not provide cloud synchronization 
 | Visual search | Find local images and video shots using natural language or an image | Requires a completed index; it does not examine every video frame or guarantee a match |
 | Speech search | Search transcribed speech with corresponding time ranges | Audio and video transcription are separate options, both disabled by default; first use downloads components |
 | Video shots | Preview shots, edit their tags and export selected or all clips | The shot editor supports tag editing only: no notes, manual boundary changes, merging, splitting or deleting shots |
-| Project management | Organize found media and shots into a working collection | Not a cloud collaboration project; shared-library results cannot be added directly to a local project |
+| Group management (formerly Project management) | Organize found media and shots into a working collection | Not a cloud collaboration project; shared-library results cannot be added directly to a local group |
 | Creative assistant | Organize media, generate text or voice-over, and create or edit Jianying drafts | Requires a configured model service; inspect and export the final video in Jianying, not directly from the assistant |
 | Toolbox | Text-to-speech, image upscaling, video enhancement and batch video shot export | Install the required tools/components; automatic batch shot export is separate from manual shot editing |
 | LAN sharing | Read-only search and use of media published by another computer on a trusted LAN | Disabled by default; the host must stay running with a valid license and accessible media; this is not cloud sync |
@@ -46,7 +46,7 @@ ClipKnife is not a full video editor. It does not provide cloud synchronization 
 
 ## System requirements
 
-The current public download targets **Windows 10 (version 1809 or later) or Windows 11, both x64**, with **at least 16GB RAM**. There are no macOS or Linux installers. Refer to the official download page for current requirements.
+The current public download targets **Windows 10 22H2 or Windows 11, both x64**, with **at least 16GB RAM**. There are no macOS or Linux installers. Refer to the official download page for current requirements.
 
 - **Core local search can run on a CPU**; compatible GPUs can accelerate it. This does not mean every optional feature supports CPU execution.
 - **Local visual description** requires a compatible NVIDIA GPU with at least 4GB VRAM, with 6GB recommended, and has no CPU inference. The current CUDA 13 components require compute capability 7.5 or newer and a Windows driver of at least 580.88. Older incompatible cards cannot run this local vision component. These NVIDIA requirements do not apply to CPU or AMD core-search components in already released versions.
@@ -69,7 +69,7 @@ See the [manual](https://clipknife.cn/manual/) for detailed controls and data-tr
 
 ## Download, pricing and feedback
 
-ClipKnife is currently free during its public beta. Future pricing and licensing follow the official website. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
+ClipKnife has a one-time purchase price of CNY 99. Access is currently free for a limited time during the public beta, with automatic activation and no code to obtain or enter. Initial activation and license verification require internet access. The current public version is 2.8.2. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
 
 Report problems through [GitHub Issues](https://github.com/qianqianhaiou/ClipKnife/issues). Include the app and Windows versions, relevant hardware, reproduction steps, expected and actual behavior, and redacted diagnostics where useful.
 

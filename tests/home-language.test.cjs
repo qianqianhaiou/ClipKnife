@@ -57,7 +57,7 @@ test('purchase pricing follows the selected language while the current beta offe
       assert.ok(content.includes(amount), `Missing ${currency} price in ${selector}`);
       assert.ok(!content.includes(otherAmount), `Wrong currency price in ${selector}`);
     }
-    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, currency === 'USD' ? 'Free for now' : '限时免费');
+    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, amount === 'CNY 99' ? 'Free for now' : '限时免费');
     const originalPrice = page.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
     assert.equal(originalPrice.textContent, amount, 'The regular purchase price is struck through next to the current offer');
     const schema = JSON.parse(page.document.querySelector('script[type="application/ld+json"]').textContent);
@@ -72,8 +72,8 @@ test('purchase pricing follows the selected language while the current beta offe
   };
   assertPricing(f, '99 元人民币', 'CNY', 'US$15');
   f.selectLanguage('en');
-  assertPricing(f, 'US$15', 'USD', '99');
-  assertPricing(fixture({ storage: f.storage }), 'US$15', 'USD', '99');
+  assertPricing(f, 'CNY 99', 'CNY', 'US$15');
+  assertPricing(fixture({ storage: f.storage }), 'CNY 99', 'CNY', 'US$15');
   f.selectLanguage('zh-CN', 1);
   assertPricing(f, '99 元人民币', 'CNY', 'US$15');
 });

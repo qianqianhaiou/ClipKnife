@@ -121,7 +121,7 @@ test('CRLF-only checkout differences are not stale and never trigger rewriting',
 const writeArgs = (auditFile, date = '2020-01-02') => ['--write', '--date', date, '--source-audit', auditFile];
 function writeAudit(fixture, transform = (audit) => audit) {
   const audit = {
-    approved_version: '2.6.0',
+    approved_version: require('../manual/site-facts.json').version,
     rows: fixture.pages.map(({ page, source }) => ({ page, source, local_sha256: hash(fs.readFileSync(path.join(fixture.root, source))) })),
   };
   const file = path.join(fixture.root, 'audit.json');
@@ -154,7 +154,7 @@ test('write rejects unaudited bytes and malformed or non-exact two-page audits b
     ['previous approval is not current approval', (a) => ({ ...a, approved_version: '2.3.0' })],
     ['missing version', (a) => ({ rows: a.rows })],
     ['null audit', () => null],
-    ['missing rows', () => ({ approved_version: '2.6.0' })],
+    ['missing rows', () => ({ approved_version: require('../manual/site-facts.json').version })],
     ['missing row', (a) => ({ ...a, rows: a.rows.slice(0, 1) })],
     ['duplicate row', (a) => ({ ...a, rows: [a.rows[0], a.rows[0]] })],
     ['extra row', (a) => ({ ...a, rows: [...a.rows, a.rows[0]] })],
@@ -307,7 +307,7 @@ test('real FAQ and manual templates render in memory with their complete head an
 test('CLI executes check/write/check and rejects bad arguments in an isolated repository', (t) => {
   const fixture = createFixture(t);
   const root = path.join(__dirname, '..');
-  for (const file of ['scripts/prerender-guides.cjs', 'scripts/prerender-docs.cjs', 'docs/assets/docs.js']) {
+  for (const file of ['scripts/prerender-guides.cjs', 'scripts/prerender-docs.cjs', 'docs/assets/docs.js', 'docs/assets/image-dimensions.json', 'manual/site-facts.json']) {
     const target = path.join(fixture.root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(root, file), target);

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如何管理分散在多块硬盘的素材 — 素刀素材源</title>
+  <meta name="description" content="将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/scenes/manage-multiple-drives/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="如何管理分散在多块硬盘的素材 — 素刀素材源" />
+  <meta property="og:description" content="将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。" />
+  <meta property="og:url" content="https://clipknife.cn/scenes/manage-multiple-drives/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/scenes/manage-multiple-drives/#page",
+      "url": "https://clipknife.cn/scenes/manage-multiple-drives/",
+      "name": "多个硬盘和文件夹里的素材，怎么放到一起搜索？",
+      "headline": "多个硬盘和文件夹里的素材，怎么放到一起搜索？",
+      "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-09",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/scenes/manage-multiple-drives/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用场景",
+          "item": "https://clipknife.cn/scenes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "管理多块硬盘",
+          "item": "https://clipknife.cn/scenes/manage-multiple-drives/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%85%88%E5%88%86%E6%B8%85%E7%B4%A0%E6%9D%90%E4%B8%8E%E5%BA%94%E7%94%A8%E6%95%B0%E6%8D%AE">先分清素材与应用数据</a>
+<a class="toc-link toc-level-2" href="#%E6%8E%A8%E8%8D%90%E7%9A%84%E5%BB%BA%E5%BA%93%E9%A1%BA%E5%BA%8F">推荐的建库顺序</a>
+<a class="toc-link toc-level-2" href="#%E5%A4%96%E6%8E%A5%E7%9B%98%E6%96%AD%E5%BC%80%E4%BC%9A%E6%80%8E%E6%A0%B7">外接盘断开会怎样</a>
+<a class="toc-link toc-level-2" href="#%E6%95%B4%E7%90%86%E4%B8%8E%E7%A7%BB%E9%99%A4%E7%9A%84%E8%BE%B9%E7%95%8C">整理与移除的边界</a>
+<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 管理多块硬盘</p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/scenes/manage-multiple-drives.md" data-doc-prerendered="true" data-doc-source-sha256="5fde29d0bc8974f1e36de93fd3056ee85edfe93effe157d2909dc980870821c4">
+<h1 id="多个硬盘和文件夹里的素材怎么放到一起搜索">多个硬盘和文件夹里的素材，怎么放到一起搜索？</h1>
+<p>素刀可以把多个本地文件夹、盘符和外接硬盘加入素材源，从统一素材库检索图片、视频和音频。原文件保留在原位置，索引、缩略图与模型需要额外的数据存储空间。</p>
+<h2 id="先分清素材与应用数据">先分清素材与应用数据</h2>
+<p>素材源是扫描和监听的范围；应用数据目录用于保存模型、索引与缓存。把一个目录加入素材库，不等于复制一份原始素材，也不等于创建备份。</p>
+<p>如果是多台电脑共用 NAS 或共享目录，参考<a href="../share-media-on-lan/">局域网共享检索</a>；本页说明一台 Windows 电脑上可访问的多个素材位置。</p>
+<h2 id="推荐的建库顺序">推荐的建库顺序</h2>
+<ol>
+<li>先选择一个较小且可访问的文件夹，确认扫描、索引和预览正常。</li>
+<li>逐步添加其他目录或外接盘，检查路径、重复范围和可用空间。</li>
+<li>添加整个盘符前查看排除规则，避免把系统目录、开发缓存和应用自身数据目录纳入扫描。</li>
+<li>等待后台任务处理，使用目录和素材类型筛选定位需要的内容。</li>
+<li>索引完成后用<a href="../search-video-content/">画面描述</a>或<a href="../find-similar-images/">参考图片</a>检索；语音内容需要单独准备转写索引。</li>
+</ol>
+<figure class="doc-image"><img src="../../assets/screenshots/material-library.webp" alt="素刀素材库中的目录与素材浏览示意" width="1440" height="900" loading="lazy" data-placeholder="../../assets/screenshots/material-library.webp"><figcaption>素刀素材库中的目录与素材浏览示意</figcaption></figure>
+<p>截图为示例素材，不代表你的素材数量或索引进度。</p>
+<h2 id="外接盘断开会怎样">外接盘断开会怎样</h2>
+<p>搜索记录不代表原文件始终在线。磁盘断开、盘符改变、文件移动或权限不足时，原文件可能无法打开；应恢复可访问路径并查看素材源与任务状态。不要为了恢复路径而清空数据库或删除素材。</p>
+<p>文件夹素材源可跟踪范围内的变化。独立添加的单个文件属于一次性导入，汇总在“单独添加的文件”，不会持续扫描同目录；需要更新时重新选择文件添加。</p>
+<h2 id="整理与移除的边界">整理与移除的边界</h2>
+<p>把素材加入分组不会移动原文件；同一素材可以属于多个分组。移出分组只改变成员关系。从素材库移除会保留原文件，并清理相应索引和关联记录；移除后不会因监听、重扫或重启自动回到素材库，主动重新添加可以恢复入库。</p>
+<p>需要删除磁盘原文件时，在系统文件管理器中操作。操作前区分素材原文件、应用索引和导出副本，避免把移除记录理解为磁盘备份或文件删除。</p>
+<h2 id="资料与下一步">资料与下一步</h2>
+<p>操作依据：<a href="../../manual/#3.-添加和管理素材源">素材源管理</a>、<a href="../../faq/#外接硬盘断开后会怎样">外接盘常见问题</a>。首次建库耗时取决于素材规模、格式和设备，不承诺固定速度。</p>
+<p><a href="../../requirements/">检查系统要求</a> · <a href="../../download/">下载素刀</a> · <a href="../">全部场景</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">联网与隐私</a><a href="../../about/">关于素刀</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

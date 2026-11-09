@@ -1,0 +1,32 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+
+function readFacts(root = path.resolve(__dirname, '..')) {
+  const facts = JSON.parse(fs.readFileSync(path.join(root, 'manual/site-facts.json'), 'utf8'));
+  if (!/^\d+\.\d+\.\d+$/.test(facts.version)) throw new Error('Invalid public version');
+  for (const key of ['releaseDate', 'reviewedAt']) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(facts[key]) || !Number.isFinite(Date.parse(facts[key])) || new Date(facts[key]).toISOString().slice(0, 10) !== facts[key]) throw new Error(`Invalid ${key}`);
+  }
+  if (facts.siteUrl !== 'https://clipknife.cn') throw new Error('Unexpected canonical origin');
+  const download = new URL(facts.downloadUrl);
+  if (download.protocol !== 'https:' || download.username || download.password || !decodeURIComponent(download.pathname).endsWith(`_${facts.version}_x64-setup.exe`)) throw new Error('Download must identify the public version over HTTPS');
+  if (facts.pricing.currency !== 'CNY' || facts.pricing.billing !== 'one-time' || facts.pricing.stage !== 'public-beta' || facts.pricing.currentPrice !== 0 || !Number.isFinite(facts.pricing.regularPrice) || facts.pricing.regularPrice <= 0) throw new Error('Review the public pricing contract before changing the offer');
+  if (!Number.isInteger(facts.minimumMemoryGB) || facts.minimumMemoryGB < 1 || typeof facts.description !== 'string' || !facts.description.trim()) throw new Error('Invalid public requirements or description');
+  return facts;
+}
+
+function applicationSchema(facts) {
+  return {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    '@id': `${facts.siteUrl}/#software`, name: facts.name, alternateName: 'ClipKnife',
+    url: `${facts.siteUrl}/`, description: facts.description,
+    applicationCategory: 'MultimediaApplication', operatingSystem: facts.operatingSystem,
+    memoryRequirements: `${facts.minimumMemoryGB} GB RAM or more`,
+    softwareVersion: facts.version, downloadUrl: facts.downloadUrl,
+    offers: { '@type': 'Offer', price: String(facts.pricing.currentPrice), priceCurrency: facts.pricing.currency, url: `${facts.siteUrl}/download/` },
+    author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
+  };
+}
+
+module.exports = { readFacts, applicationSchema };

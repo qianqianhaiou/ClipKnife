@@ -188,7 +188,7 @@ function run(args) {
   console.log(JSON.stringify({ checked_pages: plans.length, updated_pages: changed.map((plan) => plan.page), source_markdown_modified: false, excluded_pages: ['docs/manual/index.html', 'docs/faq/index.html'] }, null, 2));
 }
 
-module.exports = { renderPage, renderGuidePage, run };
+module.exports = { renderPage, renderGuidePage, renderDocument, run };
 if (require.main === module) {
   try { run(process.argv.slice(2)); }
   catch (error) { console.error(error.message); process.exitCode = 1; }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如何搜索视频里说过的一句话 — 素刀语音检索</title>
+  <meta name="description" content="在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/scenes/search-video-dialogue/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="如何搜索视频里说过的一句话 — 素刀语音检索" />
+  <meta property="og:description" content="在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。" />
+  <meta property="og:url" content="https://clipknife.cn/scenes/search-video-dialogue/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/scenes/search-video-dialogue/#page",
+      "url": "https://clipknife.cn/scenes/search-video-dialogue/",
+      "name": "记得一句台词，怎么找到本地视频里的那一段？",
+      "headline": "记得一句台词，怎么找到本地视频里的那一段？",
+      "description": "在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-09",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/scenes/search-video-dialogue/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用场景",
+          "item": "https://clipknife.cn/scenes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "搜索说话内容",
+          "item": "https://clipknife.cn/scenes/search-video-dialogue/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%85%88%E7%A1%AE%E8%AE%A4%E6%89%8B%E9%87%8C%E7%9A%84%E7%BA%BF%E7%B4%A2">先确认手里的线索</a>
+<a class="toc-link toc-level-2" href="#%E5%A6%82%E4%BD%95%E5%87%86%E5%A4%87%E8%AF%AD%E9%9F%B3%E7%B4%A2%E5%BC%95">如何准备语音索引</a>
+<a class="toc-link toc-level-2" href="#%E5%B7%B2%E6%9C%89-srt-%E5%AD%97%E5%B9%95%E6%97%B6%E6%80%8E%E4%B9%88%E5%A4%84%E7%90%86">已有 SRT 字幕时怎么处理</a>
+<a class="toc-link toc-level-2" href="#%E6%B2%A1%E6%9C%89%E7%BB%93%E6%9E%9C%E6%97%B6%E6%A3%80%E6%9F%A5%E4%BB%80%E4%B9%88">没有结果时检查什么</a>
+<a class="toc-link toc-level-2" href="#%E6%89%BE%E5%88%B0%E4%B9%8B%E5%90%8E">找到之后</a>
+<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 搜索说话内容</p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/scenes/search-video-dialogue.md" data-doc-prerendered="true" data-doc-source-sha256="26b4d8ad53e8965f35e6353700a6283dcb2f275a7754ef2471ccb81fb3322d53">
+<h1 id="记得一句台词怎么找到本地视频里的那一段">记得一句台词，怎么找到本地视频里的那一段？</h1>
+<p>素刀可以在完成语音转写后，按说话内容搜索本地音频和视频，并回到对应时间范围核对原片。画面搜索与语音搜索使用不同的索引：只完成画面建库，不代表已经能搜索台词。</p>
+<h2 id="先确认手里的线索">先确认手里的线索</h2>
+<p>如果记得人物、场景或物体，使用<a href="../search-video-content/">按画面搜索</a>；如果记得说过的话，先准备语音索引。示例查询“下周再确认拍摄时间”仅说明输入方式，不代表检索效果测试。</p>
+<p>语音识别可能受噪声、口音、多人重叠说话和背景音乐影响。它不等于搜索画面中的所有文字，也不保证逐字识别正确。</p>
+<h2 id="如何准备语音索引">如何准备语音索引</h2>
+<ol>
+<li>把视频或音频加入素材库，确认原文件可访问。</li>
+<li>在语音转写设置中开启对应类型的开关。音频和视频分别控制，默认关闭。</li>
+<li>首次启用时检查下载量、磁盘与设备要求，确认安装所需模型；下载、校验或自检失败时先处理错误。</li>
+<li>对历史素材使用“补建缺失转写”，然后在任务中心等待相关任务完成。该操作不会无条件重做已有有效转写。</li>
+<li>在智能搜索中输入关键词或记得的说话内容，打开结果并核对前后语境。</li>
+</ol>
+<h2 id="已有-srt-字幕时怎么处理">已有 SRT 字幕时怎么处理</h2>
+<p>同目录、文件名主干相同的有效 SRT 可以为视频分镜提供文字。例如 clip.mp4 对应 clip.srt。有效字幕成功归入分镜并完成索引后可以直接使用，避免重复转写；字幕无效或尚未成功索引时，不应将它当成已经可搜索。</p>
+<p>名称带额外语言后缀的字幕、其他字幕格式和内嵌字幕不能一概按同名 SRT 处理。具体匹配与重新扫描条件见<a href="../../manual/#9.-音频与语音检索">语音操作手册</a>。</p>
+<h2 id="没有结果时检查什么">没有结果时检查什么</h2>
+<ul>
+<li>确认开启的是视频转写还是音频转写，以及对应任务是否成功。</li>
+<li>缩短关键词，检查转写文本是否包含所需词语；画面存在不代表语音里出现过它。</li>
+<li>核对目录与媒体类型筛选，恢复离线磁盘或失效的原文件路径。</li>
+<li>对照<a href="../../requirements/">硬件与组件要求</a>，不要把基础图像搜索的 CPU 支持直接套用于所有时间戳模式。</li>
+</ul>
+<h2 id="找到之后">找到之后</h2>
+<p>先试听或播放原片，再导出所需片段，或按配套条件<a href="../send-shots-to-editors/">送入剪映与 PR</a>。时间范围用于定位，最终剪辑前仍需检查实际起止位置。</p>
+<p>安装后的转写与语音索引在本机运行。首次激活、许可验证和模型下载需要联网；其他可选功能的数据范围见<a href="../../privacy/">隐私说明</a>。</p>
+<h2 id="资料与下一步">资料与下一步</h2>
+<p>操作依据：<a href="../../manual/#9.-音频与语音检索">使用手册</a>、<a href="../../faq/#可以搜索视频里的说话内容吗">转写常见问题</a>。</p>
+<p><a href="../../download/">下载素刀 Windows 版</a> · <a href="../">查看全部使用场景</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">联网与隐私</a><a href="../../about/">关于素刀</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

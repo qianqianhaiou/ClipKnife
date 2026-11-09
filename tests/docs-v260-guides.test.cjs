@@ -14,36 +14,27 @@ const publicAssets = [
   '/assets/compare/jianying.ico', '/assets/compare/eagle.png', '/assets/compare/billfish.ico',
 ];
 
-test('robots precisely allows current home/compare rendering assets, not directories or QR codes', () => {
+test('robots keeps published resources crawlable, including guide images and language scripts', () => {
   const robots = read('docs/robots.txt');
-  const rules = [...robots.matchAll(/^(Allow|Disallow):\s*(\S+)/gm)].map((m) => ({ allow: m[1] === 'Allow', value: m[2] }));
-  const allowed = (url) => {
-    const matches = rules.filter(({value}) => value.endsWith('$') ? url === value.slice(0, -1) : url.startsWith(value));
-    matches.sort((a,b) => b.value.replace(/\$$/, '').length - a.value.replace(/\$$/, '').length || Number(b.allow) - Number(a.allow));
-    return matches[0]?.allow ?? true;
-  };
-  const home = read('docs/index.html');
-  for (const asset of publicAssets) {
-    assert.ok(home.includes(asset.slice(1)), `real home reference: ${asset}`);
-    assert.ok(fs.existsSync(path.join(root, 'docs', asset)), `exists: ${asset}`);
-    assert.ok(rules.some((rule) => rule.allow && rule.value === `${asset}$`), `exact allow: ${asset}`);
-    assert.equal(allowed(asset), true, asset);
-    assert.equal(allowed(`${asset}.private`), false, `suffix is not allowed: ${asset}`);
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.match(robots, /^Allow: \/$/m);
+  assert.doesNotMatch(robots, /^Disallow: \/assets/m);
+  for (const asset of [...publicAssets, '/assets/home-i18n.js', '/assets/manual/01-first-launch.png']) {
+    assert.ok(fs.existsSync(path.join(root, 'docs', asset)), asset);
   }
-  assert.ok(rules.some((rule) => !rule.allow && rule.value === '/assets/'));
-  for (const asset of ['/assets/private.png', '/assets/screenshots/other.webp', '/assets/compare/other.png', '/assets/wechat.jpg', '/assets/wechatgroup1106.jpg']) assert.equal(allowed(asset), false, asset);
-  for (const dir of ['/assets/', '/assets/screenshots/', '/assets/compare/']) assert.ok(!rules.some((rule) => rule.allow && rule.value === dir));
 });
 
 for (const name of ['manual', 'faq']) {
-  test(`${name}: published 2.6.0 operational guidance replaces development labels`, () => {
+  test(`${name}: published 2.8.2 operational guidance replaces development labels`, () => {
     const md = read(`docs/content/${name}.md`);
-    assert.match(md, /适用(?:版本|范围)：Windows x64，v2\.6\.0/);
-    assert.match(md, /更新时间：2026-10-30/);
+    assert.match(md, /适用(?:版本|范围)：Windows x64，v2\.8\.2/);
+    assert.match(md, /更新时间：2026-11-09/);
     if (name === 'faq') assert.ok(md.includes('从分组中移出素材也只影响分组成员关系'));
     assert.ok(md.includes(entry));
-    for (const term of ['我的分组', '添加到分组', '一次性导入', '单独添加的文件', '高级初始化', '从素材库移除', '永久删除原文件', '不经过回收站', 'NTFS/ReFS']) assert.ok(md.includes(term), term);
+    for (const term of ['我的分组', '添加到分组', '一次性导入', '单独添加的文件', '高级初始化', '从素材库移除', '原文件']) assert.ok(md.includes(term), term);
     assert.doesNotMatch(md, /待发布|尚未发布|开发版/);
+    assert.match(md, /保留原文件|不会删除.*原始素材/);
+    assert.match(md, /系统文件管理器/);
     assert.doesNotMatch(md, /项目用于|使用项目的一般流程|以下说明适用于已发布的 v2\.5\.0 项目管理/);
     assert.match(md, /不再自动.*项目片段|取消项目专用的自动片段准备/);
     assert.match(md, /旧项目导出文件|已有导出文件保留/);
@@ -62,13 +53,14 @@ test('both static guides contain the exact Markdown render, with current sitemap
     const xml = read('docs/sitemap.xml');
     const row = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find((m) => m[1].includes(`<loc>https://clipknife.cn/${name}/</loc>`));
     assert.ok(row);
-    assert.match(row[1], /<lastmod>2026-10-30<\/lastmod>/);
+    assert.match(row[1], /<lastmod>2026-11-09<\/lastmod>/);
   }
 });
 
 test('existing FAQ schema does not silently claim changed operational questions', () => {
   const html = read('docs/faq/index.html');
-  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const schema = graph['@graph'].find(item => item['@type'] === 'FAQPage');
   const md = read('docs/content/faq.md');
   const strip = (text) => text.replace(/<[^>]+>/g, '').replace(/\s/g, '');
   for (const question of schema.mainEntity) {

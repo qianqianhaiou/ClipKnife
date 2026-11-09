@@ -1,0 +1,114 @@
+[
+  {
+    "route": "manual",
+    "label": "使用手册",
+    "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
+    "description": "素刀 2.8.2 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
+    "source": "docs/content/manual.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "faq",
+    "label": "常见问题",
+    "title": "素刀常见问题 — 价格、激活、配置、搜索与隐私",
+    "description": "查阅素刀当前版本的价格、自动激活、系统配置、素材索引、搜索无结果和数据传输说明。按功能核对组件与兼容条件，定位常见问题。",
+    "source": "docs/content/faq.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "download",
+    "label": "下载与安装",
+    "title": "素刀 2.8.2 下载 — Windows x64 安装、价格与激活",
+    "description": "下载素刀 2.8.2 Windows x64 安装包。买断价 99 元人民币，当前公测免费体验并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "source": "docs/content/download.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "requirements",
+    "label": "系统与硬件要求",
+    "title": "素刀系统要求 — CPU、显卡、内存和可选组件",
+    "description": "素刀支持 Windows 10 22H2 / Windows 11 x64，至少 16GB 内存。分别核对基础 CPU 检索、语音、本地视觉、CUDA 与 Vulkan 工具的条件。",
+    "source": "docs/content/requirements.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "privacy",
+    "label": "联网与隐私",
+    "title": "素刀隐私与联网说明 — 本机、局域网和外部模型",
+    "description": "了解素刀本机建库、激活与许可验证、局域网共享、外部模型及诊断的数据范围。核心本地处理与可选数据传输分别说明，便于启用前判断。",
+    "source": "docs/content/privacy.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "about",
+    "label": "关于素刀",
+    "title": "关于素刀 ClipKnife — 产品定位、作者与官方渠道",
+    "description": "素刀是 Windows 本地素材管理与自然语言检索工具。了解产品适用任务、作者、官方文档与反馈渠道，以及当前能力和兼容性说明的维护方式。",
+    "source": "docs/content/about.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes",
+    "label": "使用场景",
+    "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
+    "description": "按实际任务了解素刀：搜索视频画面和说话内容、查找相似图片、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
+    "source": "docs/content/scenes/index.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/search-video-dialogue",
+    "label": "搜索说话内容",
+    "title": "如何搜索视频里说过的一句话 — 素刀语音检索",
+    "description": "在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。",
+    "source": "docs/content/scenes/search-video-dialogue.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/find-similar-images",
+    "label": "查找相似图片",
+    "title": "如何在本地素材库查找相似图片 — 素刀以图搜图",
+    "description": "用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。",
+    "source": "docs/content/scenes/find-similar-images.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/manage-multiple-drives",
+    "label": "管理多块硬盘",
+    "title": "如何管理分散在多块硬盘的素材 — 素刀素材源",
+    "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
+    "source": "docs/content/scenes/manage-multiple-drives.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/share-media-on-lan",
+    "label": "局域网共享素材",
+    "title": "如何在局域网共享和搜索素材 — 素刀 Windows 主机",
+    "description": "在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。",
+    "source": "docs/content/scenes/share-media-on-lan.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/send-shots-to-editors",
+    "label": "发送素材到剪辑软件",
+    "title": "如何将找到的素材发送到剪映或 Premiere — 素刀",
+    "description": "从素刀找到候选分镜或素材后，送到剪映或 Premiere 的目标时间线。核对草稿服务、素刀连接插件、已验证版本、片段范围和失败处理。",
+    "source": "docs/content/scenes/send-shots-to-editors.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "scenes/organize-media-by-person",
+    "label": "按人物整理素材",
+    "title": "如何按人物整理本地图片与视频 — 素刀人物索引",
+    "description": "在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。",
+    "source": "docs/content/scenes/organize-media-by-person.md",
+    "reviewedAt": "2026-11-09"
+  },
+  {
+    "route": "changelog/v2.8.2",
+    "label": "v2.8.2 发布记录",
+    "title": "素刀 v2.8.2 — Windows 安装包与当前使用条件",
+    "description": "素刀 v2.8.2 Windows x64 安装包发布记录，包含下载入口、系统要求、当前公测价格与自动激活说明，并链接当前手册和兼容性资料。",
+    "source": "docs/content/changelog/v2.8.2.md",
+    "reviewedAt": "2026-11-09"
+  }
+]

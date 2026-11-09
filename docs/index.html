@@ -10,7 +10,8 @@
     ]);
 
     if (redirectHosts.has(window.location.hostname.toLowerCase())) {
-      window.location.replace("https://clipknife.cn/");
+      const legacyPath = window.location.hostname.toLowerCase() === "qianqianhaiou.github.io" ? window.location.pathname.replace(/^\/ClipKnife(?:\/|$)/i, "/") : window.location.pathname;
+      window.location.replace("https://clipknife.cn" + legacyPath + window.location.search + window.location.hash);
     }
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +20,7 @@
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="apple-touch-icon" href="assets/icon.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/utilities.css" />
   <link rel="stylesheet" href="assets/styles.css" />
   <link rel="stylesheet" href="assets/demo-host.css" />
   <link rel="stylesheet" href="assets/home.css" />
@@ -40,30 +41,33 @@
   <meta name="twitter:title" content="素刀 — 本地素材管理与自然语言检索工具" />
   <meta name="twitter:description" content="素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。买断价99元人民币，当前限时免费体验，应用自动激活，无需手动获取或输入激活码；激活、许可验证与组件下载需联网。首次索引需等待。" />
   <meta name="twitter:image" content="https://clipknife.cn/assets/icon.png" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "素刀 ClipKnife",
-    "alternateName": "ClipKnife",
-    "url": "https://clipknife.cn",
-    "description": "素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。买断价99元人民币，当前限时免费体验，应用自动激活，无需手动获取或输入激活码；激活、许可验证与组件下载需联网。首次索引需等待。",
-    "applicationCategory": "UtilityApplication",
-    "operatingSystem": "Windows",
-    "memoryRequirements": "16 GB RAM or more",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "CNY"
-    },
-    "author": {
-      "@type": "Person",
-      "name": "qianqianhaiou",
-      "url": "https://github.com/qianqianhaiou"
-    },
-    "softwareVersion": "2.6.0"
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://clipknife.cn/#software",
+  "name": "素刀 ClipKnife",
+  "alternateName": "ClipKnife",
+  "url": "https://clipknife.cn/",
+  "description": "素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。买断价99元人民币，当前限时免费体验，应用自动激活，无需手动获取或输入激活码；激活、许可验证与组件下载需联网。首次索引需等待。",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows 10 22H2 / Windows 11 (x64)",
+  "memoryRequirements": "16 GB RAM or more",
+  "softwareVersion": "2.8.2",
+  "downloadUrl": "https://atomgit.com/gcw_DvNLXsnW/ClipKnife/releases/download/v2.0.0/%E7%B4%A0%E5%88%80_2.8.2_x64-setup.exe",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY",
+    "url": "https://clipknife.cn/download/"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://clipknife.cn/#author",
+    "name": "qianqianhaiou",
+    "url": "https://github.com/qianqianhaiou"
   }
-  </script>
+}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://clipknife.cn/#website","url":"https://clipknife.cn/","name":"素刀 ClipKnife","inLanguage":"zh-CN","publisher":{"@id":"https://clipknife.cn/#author"}},{"@type":"Person","@id":"https://clipknife.cn/#author","name":"qianqianhaiou","url":"https://github.com/qianqianhaiou"}]}</script>
 </head>
 
 <body class="home-page bg-black text-slate-100 antialiased overflow-x-hidden">
@@ -76,7 +80,7 @@
   <header class="site-header fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#161718]">
     <nav class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="主导航">
       <a href="#" class="flex items-center gap-2 font-bold text-xl tracking-tight" aria-label="ClipKnife 首页">
-        <img src="assets/icon.png" alt="" class="w-8 h-8 rounded-lg" />
+        <img src="assets/icon.png" alt="" class="w-8 h-8 rounded-lg" width="512" height="512" />
         <span class="text-[#f95106]">素刀-ClipKnife</span>
       </a>
 
@@ -87,7 +91,7 @@
         <li><a href="#creation" class="hover:text-white transition-colors">创作工具</a></li>
         <li><a href="#workflow" class="hover:text-white transition-colors">使用流程</a></li>
         <li><a href="manual/" class="hover:text-white transition-colors">使用手册</a></li>
-        <li><a href="scenes/search-video-content/" class="hover:text-white transition-colors">按内容搜索</a></li>
+        <li><a href="scenes/" class="hover:text-white transition-colors">使用场景</a></li>
         <li><a href="changelog/" class="hover:text-white transition-colors">更新日志</a></li>
         <li><a href="faq/" class="hover:text-white transition-colors">常见问题</a></li>
       </ul>
@@ -147,7 +151,7 @@
         <li><a href="#creation" class="block py-2 hover:text-white">创作工具</a></li>
         <li><a href="#workflow" class="block py-2 hover:text-white">使用流程</a></li>
         <li><a href="manual/" class="block py-2 hover:text-white">使用手册</a></li>
-        <li><a href="scenes/search-video-content/" class="block py-2 hover:text-white">按内容搜索</a></li>
+        <li><a href="scenes/" class="block py-2 hover:text-white">使用场景</a></li>
         <li><a href="changelog/" class="block py-2 hover:text-white">更新日志</a></li>
         <li><a href="faq/" class="block py-2 hover:text-white">常见问题</a></li>
         <li class="home-mobile-github"><a href="https://github.com/qianqianhaiou/ClipKnife" target="_blank" rel="noopener noreferrer" class="block py-2 hover:text-white">GitHub <span aria-hidden="true">↗</span></a></li>
@@ -166,7 +170,9 @@
           <div class="hero-copy">
             <p class="hero-kicker"><span>本地素材管理</span><span>自然语言检索</span></p>
             <h1 id="heroTitle">用一句话，<span class="hero-title-phrase">找回你散落在</span><br /><span class="hero-title-accent">硬盘里的每一帧灵感</span></h1>
-            <p class="hero-description">统一管理散落在硬盘里的图片、视频与音频。用画面描述，找到需要的素材和分镜。</p>
+            <p class="hero-description">素刀是 Windows 本地素材管理与自然语言检索工具。统一管理图片、视频与音频，用画面描述找到素材和分镜。</p>
+            <p class="hero-requirements">本机核心检索可用 CPU · Windows x64 · 16GB 内存起</p>
+            <p class="hero-guide-links"><a href="requirements/">查看系统要求</a><a href="privacy/">了解联网与隐私</a></p>
             <div class="hero-actions">
               <a class="home-button home-button-primary" href="#download">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -469,10 +475,10 @@
               <p class="comparison-range">选中分镜 <span data-compare-range>00:18 — 00:26</span></p>
               <div class="comparison-clip-row">
                 <div class="comparison-filmstrip" data-compare-filmstrip data-selected="sunset" role="img" aria-label="示例分镜时间条，当前选中 00:18 至 00:26">
-                  <div class="comparison-film-frames" aria-hidden="true"><img src="assets/demo/traveler-thumb.webp" width="320" height="180" alt="" loading="lazy" /><img src="assets/demo/sunset-thumb.webp" width="320" height="180" alt="" loading="lazy" /><img src="assets/demo/traveler-thumb.webp" width="320" height="180" alt="" loading="lazy" /><img src="assets/demo/sunset-thumb.webp" width="320" height="180" alt="" loading="lazy" /><img src="assets/demo/traveler-thumb.webp" width="320" height="180" alt="" loading="lazy" /><img src="assets/demo/sunset-thumb.webp" width="320" height="180" alt="" loading="lazy" /></div>
+                  <div class="comparison-film-frames" aria-hidden="true"><img src="assets/demo/traveler-thumb.webp" alt="" loading="lazy" width="480" height="270" /><img src="assets/demo/sunset-thumb.webp" alt="" loading="lazy" width="480" height="270" /><img src="assets/demo/traveler-thumb.webp" alt="" loading="lazy" width="480" height="270" /><img src="assets/demo/sunset-thumb.webp" alt="" loading="lazy" width="480" height="270" /><img src="assets/demo/traveler-thumb.webp" alt="" loading="lazy" width="480" height="270" /><img src="assets/demo/sunset-thumb.webp" alt="" loading="lazy" width="480" height="270" /></div>
                   <span class="comparison-film-range" aria-hidden="true"></span>
                 </div>
-                <a class="comparison-editor-link" href="changelog/v2.4.0/#一键添加到剪辑软件" aria-label="查看分镜添加到剪映和 Premiere 的使用条件"><span>选中分镜</span><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="arrow"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span class="comparison-editor-name"><img src="assets/compare/jianying.ico" width="28" height="28" alt="" loading="lazy" />剪映</span><span aria-hidden="true">/</span><span class="comparison-editor-name"><span class="comparison-pr-mark" aria-hidden="true">Pr</span>PR</span></a>
+                <a class="comparison-editor-link" href="changelog/v2.4.0/#一键添加到剪辑软件" aria-label="查看分镜添加到剪映和 Premiere 的使用条件"><span>选中分镜</span><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="arrow"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><span class="comparison-editor-name"><img src="assets/compare/jianying.ico" alt="" loading="lazy" width="48" height="48" />剪映</span><span aria-hidden="true">/</span><span class="comparison-editor-name"><span class="comparison-pr-mark" aria-hidden="true">Pr</span>PR</span></a>
               </div>
             </div>
             <div class="comparison-audio" data-compare-player data-state="idle">
@@ -501,7 +507,7 @@
             <thead><tr><th scope="col">产品</th><th scope="col"><span class="comparison-column-label"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>画面搜索</span></th><th scope="col"><span class="comparison-column-label"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="target"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>分镜定位</span></th><th scope="col"><span class="comparison-column-label"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="audio"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>语音检索</span></th><th scope="col"><span class="comparison-column-label"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="person"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>人物归组</span></th><th scope="col"><span class="comparison-column-label"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="scissors"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>剪辑衔接</span></th></tr></thead>
             <tbody>
               <tr class="compare-product-own">
-                <th scope="row"><span class="comparison-product"><img src="assets/icon.png" width="28" height="28" alt="" loading="lazy" /><span>素刀 <small>ClipKnife</small></span></span></th>
+                <th scope="row"><span class="comparison-product"><img src="assets/icon.png" alt="" loading="lazy" width="512" height="512" /><span>素刀 <small>ClipKnife</small></span></span></th>
                 <td><span class="comparison-support"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg>无需先打标签</span></td>
                 <td><span class="comparison-support"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg>结果带起止时间</span></td>
                 <td><span class="comparison-support"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg>按说话内容定位</span></td>
@@ -509,13 +515,13 @@
                 <td><span class="comparison-support"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="check"><path d="M20 6 9 17l-5-5"/></svg>衔接剪映 / PR</span></td>
               </tr>
               <tr>
-                <th scope="row"><span class="comparison-product"><img src="assets/compare/eagle.png" width="28" height="28" alt="" loading="lazy" /><span>Eagle</span></span></th>
+                <th scope="row"><span class="comparison-product"><img src="assets/compare/eagle.png" alt="" loading="lazy" width="32" height="32" /><span>Eagle</span></span></th>
                 <td><a href="compare/eagle/#source-eagle-search" aria-label="Eagle AI Search 的文字搜索依赖已有文字，查看说明">依赖已有文字</a></td>
                 <td>官网未提及</td><td>官网未提及</td><td>官网未提及</td>
                 <td><a href="compare/eagle/#source-eagle-video-editor" aria-label="Eagle 可通过视频与音频剪辑器插件手动选区导出，查看说明">插件选段导出</a></td>
               </tr>
               <tr>
-                <th scope="row"><span class="comparison-product"><img src="assets/compare/billfish.ico" width="28" height="28" alt="" loading="lazy" /><span>Billfish</span></span></th>
+                <th scope="row"><span class="comparison-product"><img src="assets/compare/billfish.ico" alt="" loading="lazy" width="16" height="16" /><span>Billfish</span></span></th>
                 <td><a href="compare/billfish/#source-billfish-home" aria-label="Billfish 官网展示图像内容搜索与以图搜图，但交付版本与使用条件未提及，查看说明">交付范围未提及</a></td>
                 <td>官网未提及</td><td>官网未提及</td><td>官网未提及</td><td>官网未提及</td>
               </tr>
@@ -525,10 +531,10 @@
         <div class="comparison-footnotes">
           <p id="homeCompareScope"><svg class="comparison-icon" aria-hidden="true" viewBox="0 0 24 24" data-comparison-icon="info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>官网未提及：所引官方资料未说明该完整流程，不等于不支持。</span></p>
           <p>需建立索引；转写、人物按需启用；剪辑需配套环境。</p>
-          <p>核对日期 <time datetime="2026-10-30">2026.10.30</time></p>
+          <p>资料核对 <time datetime="2026-10-30">2026.10.30</time> · 素刀条目更新 2026.11.09</p>
           <nav class="comparison-links" aria-label="查看对比详情与来源"><a href="compare/eagle/">vs Eagle <span aria-hidden="true">›</span></a><a href="compare/billfish/">vs Billfish <span aria-hidden="true">›</span></a></nav>
         </div>
-        <p class="comparison-review-date">素刀 v2.6.0 / Eagle 4.0.0 Build23 与所列插件 / Billfish 公开资料。<a href="compare/eagle/#conditions">查看使用条件</a></p>
+        <p class="comparison-review-date">素刀 v2.8.2 / Eagle 4.0.0 Build23 与所列插件 / Billfish 公开资料。<a href="compare/eagle/#conditions">查看使用条件</a></p>
       </div>
     </section>
 
@@ -802,7 +808,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" x2="12" y1="15" y2="3" />
                   </svg>
-                  V2版本下载（公测中）
+                  下载 2.8.2（公测中）
                 </a>
 
                 <button id="otherDownloadBtn" type="button"
@@ -837,8 +843,8 @@
           <div class="home-contact">
             <h2 class="text-xl md:text-xl font-bold mb-4">有问题可以联系作者，或加入交流群</h2>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-              <a href="assets/wechat.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechat.jpg" alt="素刀作者微信二维码" loading="lazy" decoding="async"><span>联系作者 ↗</span></a>
-              <a href="assets/wechatgroup1106.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechatgroup1106.jpg" alt="素刀用户交流群二维码" loading="lazy" decoding="async"><span>加入交流群 ↗</span></a>
+              <a href="assets/wechat.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechat.jpg" alt="素刀作者微信二维码" loading="lazy" decoding="async" width="999" height="1272" /><span>联系作者 ↗</span></a>
+              <a href="assets/wechatgroup1106.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechatgroup1106.jpg" alt="素刀用户交流群二维码" loading="lazy" decoding="async" width="1215" height="1557" /><span>加入交流群 ↗</span></a>
             </div>
           </div>
         </div>
@@ -887,7 +893,7 @@
   <footer class="border-t border-white/10 py-12 bg-[#0a0a0a]">
     <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
       <a href="#" class="flex items-center gap-2 font-bold text-lg" aria-label="ClipKnife 首页">
-        <img src="assets/icon.png" alt="" class="w-6 h-6 rounded-md" />
+        <img src="assets/icon.png" alt="" class="w-6 h-6 rounded-md" width="512" height="512" />
         <span class="text-[#f95106]">素刀</span>
       </a>
       <nav aria-label="页脚导航">
@@ -898,10 +904,13 @@
           <li><a href="compare/eagle/" class="hover:text-white transition-colors">vs Eagle</a></li>
           <li><a href="compare/billfish/" class="hover:text-white transition-colors">vs Billfish</a></li>
           <li><a href="manual/" class="hover:text-white transition-colors">使用手册</a></li>
-          <li><a href="scenes/search-video-content/" class="hover:text-white transition-colors">按内容搜索</a></li>
+          <li><a href="scenes/" class="hover:text-white transition-colors">使用场景</a></li>
           <li><a href="changelog/" class="hover:text-white transition-colors">更新日志</a></li>
           <li><a href="faq/" class="hover:text-white transition-colors">FAQ</a></li>
-          <li><a href="#download" class="hover:text-white transition-colors">下载</a></li>
+          <li><a href="download/" class="hover:text-white transition-colors">下载与安装</a></li>
+          <li><a href="requirements/" class="hover:text-white transition-colors">系统要求</a></li>
+          <li><a href="privacy/" class="hover:text-white transition-colors">联网与隐私</a></li>
+          <li><a href="about/" class="hover:text-white transition-colors">关于素刀</a></li>
         </ul>
       </nav>
       <p class="text-sm text-[#7c818c]">&copy; <span id="year"></span> 素刀，创作者的生产力工具，素材界的瑞士军刀。</p>

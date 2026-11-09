@@ -364,3 +364,7 @@
 @media (prefers-reduced-motion:reduce) {
   .home-page *,.home-page *::before,.home-page *::after { animation:none!important; transition:none!important; }
 }
+
+.home-page .hero-requirements { margin-top:16px; color:#aaa; font-size:13px; line-height:1.8; }
+.home-page .hero-guide-links { display:flex; flex-wrap:wrap; gap:18px; margin-top:8px; color:#dedede; font-size:13px; }
+.home-page .hero-guide-links a { text-decoration:underline; text-underline-offset:4px; }

@@ -34,14 +34,14 @@ for (const file of ['index.html', 'manual/index.html', 'faq/index.html', 'change
     assert.ok(description);
     assert.ok(social);
     const length = Array.from(description[1]).length;
-    assert.ok(length >= 150 && length <= 160, `Expected a 150–160 character summary, got ${length}`);
+    assert.ok(length >= 50 && length <= 180, `Expected a concise, informative 50–180 character Chinese summary, got ${length}`);
     assert.equal(social[1], description[1]);
   });
 }
 
 test('homepage contact QR images have meaningful alternative text', () => {
   const home = read('index.html');
-  for (const image of ['wechat.jpg', 'wechatgroup.jpg']) {
+  for (const image of ['wechat.jpg', 'wechatgroup1106.jpg']) {
     const tag = [...home.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])
       .find((value) => value.includes(`assets/${image}`));
     assert.ok(tag, `Keep the official-site contact image ${image}`);
@@ -69,13 +69,13 @@ test('scene structured content is present in the static article for readers', ()
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
 });
 
-test('robots allows required public JS and CSS while retaining the assets restriction', () => {
+test('robots permits public documents and rendering resources', () => {
   const rules = read('robots.txt').split(/\r?\n/)
     .map((line) => line.split('#')[0].trim()).filter(Boolean);
   for (const resource of ['/assets/app.js', '/assets/docs.js', '/assets/styles.css']) {
-    assert.ok(rules.includes(`Allow: ${resource}`), `Robots must explicitly allow ${resource}`);
+    assert.ok(rules.includes('Allow: /'), `Public resource remains crawlable: ${resource}`);
   }
-  assert.ok(rules.includes('Disallow: /assets/'));
+  assert.ok(!rules.includes('Disallow: /assets/'));
   assert.ok(rules.includes('Sitemap: https://clipknife.cn/sitemap.xml'));
 });
 

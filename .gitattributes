@@ -9,3 +9,16 @@
 /docs/assets/demo-host.* text eol=lf
 /scripts/demo-visual/** text eol=lf
 /tests/demo-*.test.cjs text eol=lf
+
+# Reviewed Markdown hashes and generated site files must survive Windows and CI checkouts.
+*.md text eol=lf
+*.html text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+/.gitattributes text eol=lf
+/tests/docs-site.test.ps1 text eol=lf

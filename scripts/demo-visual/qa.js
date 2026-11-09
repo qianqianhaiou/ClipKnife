@@ -46,6 +46,41 @@
   const state = () => JSON.parse(sessionStorage.getItem('clipknife:website-demo:v1'));
 
   async function run() {
+    if (scenario.startsWith('geo-')) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      await until(() => $$('link[rel="stylesheet"]').every(link => link.sheet), 'local stylesheets loaded');
+      check('exactly one visible main heading', $$('h1').length === 1 && $('h1').getBoundingClientRect().height > 0);
+      if ($('[data-doc-src]')) {
+        check('document is already statically rendered', $('[data-doc-src]').dataset.docPrerendered === 'true');
+        check('descriptive SEO title survives enhancement', document.title === $('meta[property="og:title"]').content);
+        const link = $('#docToc a');
+        if (link) {
+          link.click(); await pause(150);
+          check('directory anchor reaches its section', Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+      if (scenario === 'geo-home-en') {
+        await until(() => window.ClipKnifeHomeI18n, 'language module');
+        const button = $$('[data-home-language="en"]').find(node => node.getClientRects().length);
+        button.click(); await pause();
+        check('English pricing retains CNY 99', $('.hero-pricing').textContent.includes('CNY 99'));
+        check('free offer uses CNY in English', JSON.parse($('script[type="application/ld+json"]').textContent).offers.priceCurrency === 'CNY');
+      }
+      const images = $$('img').filter(img => !img.closest('[hidden], .hidden'));
+      images.forEach(img => { img.loading = 'eager'; });
+      await until(() => images.every(img => img.complete), 'visible document images settle');
+      check('visible document images load', images.every(img => img.naturalWidth > 0));
+      check('images reserve layout space', images.every(img => img.hasAttribute('width') && img.hasAttribute('height')));
+      check('all runtime rendering resources are local', performance.getEntriesByType('resource').filter(entry => /\.(?:js|css)(?:\?|$)/.test(entry.name)).every(entry => new URL(entry.name).origin === location.origin));
+      const focus = $('.skip-link') || $('main a');
+      if (focus) { focus.focus(); check('keyboard target accepts focus', document.activeElement === focus); focus.blur(); }
+      const captureTop = scenario === 'geo-bottom' ? document.documentElement.scrollHeight - innerHeight : 0;
+      window.scrollTo({ top: captureTop, behavior: 'instant' });
+      await until(() => Math.abs(scrollY - captureTop) <= 1, 'capture scroll position settles');
+      await pause(350);
+      return;
+    }
     if (scenario.startsWith('pricing-')) {
       await until(() => window.ClipKnifeHomeI18n, 'homepage language controls');
       const english = scenario.endsWith('-en');
@@ -54,11 +89,11 @@
       check('requested language control is visible', languageButton);
       languageButton.click();
       await pause();
-      const amount = english ? 'US$15' : '99 元人民币';
+      const amount = english ? 'CNY 99' : '99 元人民币';
       check('all purchase prices match the selected language', ['.hero-pricing', '#pricing', '#faq', '.home-release-note'].every(selector => $(selector).textContent.includes(amount)));
       check('current free offer is distinct from the struck-through regular price', $('.home-pricing-price').textContent === (english ? 'Free for now' : '限时免费') && $('#pricing s').textContent === amount && getComputedStyle($('#pricing s')).textDecorationLine.includes('line-through'));
       const schema = JSON.parse($('script[type="application/ld+json"]').textContent);
-      check('beta offer remains free in the matching currency', schema.offers.price === '0' && schema.offers.priceCurrency === (english ? 'USD' : 'CNY'));
+      check('beta offer remains free in the matching currency', schema.offers.price === '0' && schema.offers.priceCurrency === 'CNY');
       await click('.hero-pricing a[href="#pricing"]');
       await pause(650);
       const pricingTop = $('#pricing').getBoundingClientRect().top;

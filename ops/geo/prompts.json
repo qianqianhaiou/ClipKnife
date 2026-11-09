@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "language": "zh-CN",
+  "preparedAt": "2026-11-09",
+  "platforms": [
+    "豆包",
+    "DeepSeek",
+    "Kimi",
+    "腾讯元宝"
+  ],
+  "prompts": [
+    {
+      "id": "visual-1",
+      "topic": "visual",
+      "prompt": "几千个视频记不住文件名，怎样按画面找镜头？",
+      "expectedLanding": "/scenes/search-video-content/"
+    },
+    {
+      "id": "visual-2",
+      "topic": "visual",
+      "prompt": "Windows 本地视频素材能用一句话搜索吗？",
+      "expectedLanding": "/scenes/search-video-content/"
+    },
+    {
+      "id": "visual-3",
+      "topic": "visual",
+      "prompt": "怎样在素材库找出海边日落的视频片段？",
+      "expectedLanding": "/scenes/search-video-content/"
+    },
+    {
+      "id": "visual-4",
+      "topic": "visual",
+      "prompt": "按内容检索视频和逐帧理解视频有什么区别？",
+      "expectedLanding": "/scenes/search-video-content/"
+    },
+    {
+      "id": "dialogue-1",
+      "topic": "dialogue",
+      "prompt": "怎样找回视频里说过的一句话？",
+      "expectedLanding": "/scenes/search-video-dialogue/"
+    },
+    {
+      "id": "dialogue-2",
+      "topic": "dialogue",
+      "prompt": "录音和视频素材能按台词搜索吗？",
+      "expectedLanding": "/scenes/search-video-dialogue/"
+    },
+    {
+      "id": "dialogue-3",
+      "topic": "dialogue",
+      "prompt": "视频语音检索没有结果要检查什么？",
+      "expectedLanding": "/scenes/search-video-dialogue/"
+    },
+    {
+      "id": "dialogue-4",
+      "topic": "dialogue",
+      "prompt": "用字幕找片段前需要做哪些准备？",
+      "expectedLanding": "/scenes/search-video-dialogue/"
+    },
+    {
+      "id": "similar-1",
+      "topic": "similar",
+      "prompt": "怎样用参考图找本地相似素材？",
+      "expectedLanding": "/scenes/find-similar-images/"
+    },
+    {
+      "id": "similar-2",
+      "topic": "similar",
+      "prompt": "有没有能查相似视频画面的 Windows 工具？",
+      "expectedLanding": "/scenes/find-similar-images/"
+    },
+    {
+      "id": "similar-3",
+      "topic": "similar",
+      "prompt": "本地以图搜图和重复文件清理有什么区别？",
+      "expectedLanding": "/scenes/find-similar-images/"
+    },
+    {
+      "id": "similar-4",
+      "topic": "similar",
+      "prompt": "参考图搜索视频分镜需要先建什么索引？",
+      "expectedLanding": "/scenes/find-similar-images/"
+    },
+    {
+      "id": "drives-1",
+      "topic": "drives",
+      "prompt": "多块外接硬盘里的视频怎样统一管理？",
+      "expectedLanding": "/scenes/manage-multiple-drives/"
+    },
+    {
+      "id": "drives-2",
+      "topic": "drives",
+      "prompt": "素材库能不移动原文件就统一检索吗？",
+      "expectedLanding": "/scenes/manage-multiple-drives/"
+    },
+    {
+      "id": "drives-3",
+      "topic": "drives",
+      "prompt": "外接盘断开后素材搜索不了怎么办？",
+      "expectedLanding": "/scenes/manage-multiple-drives/"
+    },
+    {
+      "id": "drives-4",
+      "topic": "drives",
+      "prompt": "素材源、分组和应用数据目录有什么区别？",
+      "expectedLanding": "/scenes/manage-multiple-drives/"
+    },
+    {
+      "id": "lan-1",
+      "topic": "lan",
+      "prompt": "工作室怎样在局域网共享素材检索？",
+      "expectedLanding": "/scenes/share-media-on-lan/"
+    },
+    {
+      "id": "lan-2",
+      "topic": "lan",
+      "prompt": "NAS 上的视频如何让 Windows 电脑建立索引？",
+      "expectedLanding": "/scenes/share-media-on-lan/"
+    },
+    {
+      "id": "lan-3",
+      "topic": "lan",
+      "prompt": "多台电脑共享素材会上传到公网吗？",
+      "expectedLanding": "/scenes/share-media-on-lan/"
+    },
+    {
+      "id": "lan-4",
+      "topic": "lan",
+      "prompt": "局域网素材共享开启前需要检查什么？",
+      "expectedLanding": "/scenes/share-media-on-lan/"
+    },
+    {
+      "id": "editing-1",
+      "topic": "editing",
+      "prompt": "搜到视频镜头后怎样送到剪映？",
+      "expectedLanding": "/scenes/send-shots-to-editors/"
+    },
+    {
+      "id": "editing-2",
+      "topic": "editing",
+      "prompt": "本地素材检索结果如何发送到 Premiere？",
+      "expectedLanding": "/scenes/send-shots-to-editors/"
+    },
+    {
+      "id": "editing-3",
+      "topic": "editing",
+      "prompt": "素材管理软件连接剪辑软件需要哪些条件？",
+      "expectedLanding": "/scenes/send-shots-to-editors/"
+    },
+    {
+      "id": "editing-4",
+      "topic": "editing",
+      "prompt": "把视频分镜加到剪辑时间线时如何核对范围？",
+      "expectedLanding": "/scenes/send-shots-to-editors/"
+    },
+    {
+      "id": "people-1",
+      "topic": "people",
+      "prompt": "怎样按人物整理本地图片与视频？",
+      "expectedLanding": "/scenes/organize-media-by-person/"
+    },
+    {
+      "id": "people-2",
+      "topic": "people",
+      "prompt": "人物索引分错了应该怎么办？",
+      "expectedLanding": "/scenes/organize-media-by-person/"
+    },
+    {
+      "id": "people-3",
+      "topic": "people",
+      "prompt": "按人物检索会移动原始素材吗？",
+      "expectedLanding": "/scenes/organize-media-by-person/"
+    },
+    {
+      "id": "people-4",
+      "topic": "people",
+      "prompt": "人物归组与人脸身份认证有什么区别？",
+      "expectedLanding": "/scenes/organize-media-by-person/"
+    },
+    {
+      "id": "brand-1",
+      "topic": "brand",
+      "prompt": "素刀是什么软件，适合哪些任务？",
+      "expectedLanding": "/about/"
+    },
+    {
+      "id": "brand-2",
+      "topic": "brand",
+      "prompt": "素刀当前版本怎样下载？",
+      "expectedLanding": "/download/"
+    },
+    {
+      "id": "brand-3",
+      "topic": "brand",
+      "prompt": "素刀多少钱，是订阅制吗？",
+      "expectedLanding": "/download/"
+    },
+    {
+      "id": "brand-4",
+      "topic": "brand",
+      "prompt": "素刀公测需要手动获取激活码吗？",
+      "expectedLanding": "/download/"
+    },
+    {
+      "id": "brand-5",
+      "topic": "brand",
+      "prompt": "素刀是否完全离线？",
+      "expectedLanding": "/privacy/"
+    },
+    {
+      "id": "brand-6",
+      "topic": "brand",
+      "prompt": "素刀会上传原始视频吗？",
+      "expectedLanding": "/privacy/"
+    },
+    {
+      "id": "brand-7",
+      "topic": "brand",
+      "prompt": "素刀需要什么 Windows 版本和内存？",
+      "expectedLanding": "/requirements/"
+    },
+    {
+      "id": "brand-8",
+      "topic": "brand",
+      "prompt": "素刀和 Eagle、Billfish 的区别是什么？",
+      "expectedLanding": "/compare/eagle/"
+    }
+  ]
+}

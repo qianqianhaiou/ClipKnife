@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如何在本地素材库查找相似图片 — 素刀以图搜图</title>
+  <meta name="description" content="用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/scenes/find-similar-images/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="如何在本地素材库查找相似图片 — 素刀以图搜图" />
+  <meta property="og:description" content="用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。" />
+  <meta property="og:url" content="https://clipknife.cn/scenes/find-similar-images/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/scenes/find-similar-images/#page",
+      "url": "https://clipknife.cn/scenes/find-similar-images/",
+      "name": "如何用一张参考图，寻找本地相似图片和视频镜头？",
+      "headline": "如何用一张参考图，寻找本地相似图片和视频镜头？",
+      "description": "用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-09",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/scenes/find-similar-images/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用场景",
+          "item": "https://clipknife.cn/scenes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "查找相似图片",
+          "item": "https://clipknife.cn/scenes/find-similar-images/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%93%AA%E7%A7%8D%E7%BA%BF%E7%B4%A2%E6%9B%B4%E9%80%82%E5%90%88%E4%BB%A5%E5%9B%BE%E6%90%9C%E5%9B%BE">哪种线索更适合以图搜图</a>
+<a class="toc-link toc-level-2" href="#%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4">操作步骤</a>
+<a class="toc-link toc-level-2" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%89%BE%E4%B8%8D%E5%88%B0%E9%A2%84%E6%9C%9F%E7%94%BB%E9%9D%A2">为什么找不到预期画面</a>
+<a class="toc-link toc-level-2" href="#%E5%9B%BE%E7%89%87%E4%BC%9A%E5%8F%91%E9%80%81%E5%88%B0%E5%93%AA%E9%87%8C">图片会发送到哪里</a>
+<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 查找相似图片</p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/scenes/find-similar-images.md" data-doc-prerendered="true" data-doc-source-sha256="74b4fc6fb886b93c46645a96ad9bf586ea62124719fba2863571832b5f3acbbe">
+<h1 id="如何用一张参考图寻找本地相似图片和视频镜头">如何用一张参考图，寻找本地相似图片和视频镜头？</h1>
+<p>素刀的以图搜图可以把参考图片与已经建立视觉索引的本地素材进行匹配，返回图片和视频分镜候选。适合记得画面、手里有截图，却不知道文件名的情况。</p>
+<h2 id="哪种线索更适合以图搜图">哪种线索更适合以图搜图</h2>
+<p>可以使用产品照片、场景参考图或从原片截取的画面作为线索。示例包括寻找相近构图的海边镜头、同类物体或颜色氛围；这些是用法示例，不是命中率保证。</p>
+<p>相似画面不一定属于同一个人物或同一件物品。需要按人物整理时，参考<a href="../organize-media-by-person/">人物归组流程</a>；需要查找台词时，使用<a href="../search-video-dialogue/">语音检索</a>。</p>
+<h2 id="操作步骤">操作步骤</h2>
+<ol>
+<li>添加本地图片或视频素材，并等待所需视觉索引完成。</li>
+<li>在智能搜索中使用以图搜图入口，选择参考图片；也可以从已有素材继续查找相近画面。</li>
+<li>结合图片、视频等类型及素材目录范围缩小结果。</li>
+<li>查看候选图片或分镜代表画面，打开原文件核对真实内容。</li>
+<li>将确认的素材加入分组，或按需导出视频片段。</li>
+</ol>
+<figure class="doc-image"><img src="../../assets/screenshots/smart-search.webp" alt="素刀智能搜索中的示例素材与筛选入口" width="1440" height="900" loading="lazy" data-placeholder="../../assets/screenshots/smart-search.webp"><figcaption>素刀智能搜索中的示例素材与筛选入口</figcaption></figure>
+<p>截图用于说明交互，素材、命中结果与状态均为示例。</p>
+<h2 id="为什么找不到预期画面">为什么找不到预期画面</h2>
+<p>视频视觉搜索基于分镜采样画面，短暂出现的物体、细节或复杂情节可能未被代表帧覆盖。参考图中的主体过小、遮挡明显或与原片差别很大，也可能影响候选结果。</p>
+<p>先确认索引完成、路径在线和筛选范围正确，再换一张主体更清楚的参考图，或使用<a href="../search-video-content/">画面描述搜索</a>补充线索。素刀不提供“相似即相同”的判断保证。</p>
+<h2 id="图片会发送到哪里">图片会发送到哪里</h2>
+<p>本机素材库的核心检索在本机处理。选择共享库以图搜图时，主动选择的查询图片会发送到你指定的局域网共享端；外部视觉模型有独立的启用条件和数据范围。见<a href="../../privacy/">联网与隐私说明</a>。</p>
+<h2 id="资料与下一步">资料与下一步</h2>
+<p>操作依据：<a href="../../manual/#7.-使用以图搜图">以图搜图手册</a>、<a href="../../faq/#以图搜图不能用怎么办">搜索排查</a>。</p>
+<p><a href="../../download/">下载素刀 Windows 版</a> · <a href="../">查看全部使用场景</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">联网与隐私</a><a href="../../about/">关于素刀</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

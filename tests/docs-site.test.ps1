@@ -193,11 +193,17 @@ Assert-TextContains 'docs/index.html' 'assets/demo-host.js'
 Assert-TextContains 'docs/index.html' 'assets/home.js'
 Assert-FileExists 'docs/assets/home.js'
 Assert-TextContains 'docs/sitemap.xml' 'https://clipknife.cn/demo/'
-Assert-TextContains 'docs/robots.txt' 'Allow: /assets/demo/'
+Assert-TextContains 'docs/robots.txt' 'Allow: /'
 
-& node --test 'tests/docs-compare.test.cjs' 'tests/home-compare.test.cjs' 'tests/docs-anchor.test.cjs' 'tests/docs-changelog.test.cjs' 'tests/home-interaction.test.cjs' 'tests/home-showcase.test.cjs' 'tests/home-language.test.cjs' 'tests/demo-host.test.cjs' 'tests/demo-site.test.cjs' 'tests/demo-loader.test.cjs'
+& node --test 'tests/*.test.cjs'
 if ($LASTEXITCODE -ne 0) {
   throw "Documentation tests failed with exit code $LASTEXITCODE"
 }
 
+foreach ($check in @('scripts/image-metadata.cjs', 'scripts/build-site.cjs', 'scripts/prerender-docs.cjs', 'scripts/prerender-guides.cjs')) {
+  & node $check --check
+  if ($LASTEXITCODE -ne 0) { throw "Static generation check failed: $check" }
+}
+& node scripts/check-site.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Site integrity check failed' }
 Write-Host 'docs-site validation passed'

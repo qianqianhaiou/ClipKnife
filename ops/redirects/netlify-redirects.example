@@ -1,0 +1,3 @@
+# Apply only to the legacy Netlify site's _redirects file after confirming the target.
+https://clipknife.netlify.app/* https://clipknife.cn/:splat 301!
+http://clipknife.netlify.app/* https://clipknife.cn/:splat 301!

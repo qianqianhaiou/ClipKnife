@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如何按人物整理本地图片与视频 — 素刀人物索引</title>
+  <meta name="description" content="在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/scenes/organize-media-by-person/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="如何按人物整理本地图片与视频 — 素刀人物索引" />
+  <meta property="og:description" content="在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。" />
+  <meta property="og:url" content="https://clipknife.cn/scenes/organize-media-by-person/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/scenes/organize-media-by-person/#page",
+      "url": "https://clipknife.cn/scenes/organize-media-by-person/",
+      "name": "如何把本地图片和视频里同一个人的素材归到一起？",
+      "headline": "如何把本地图片和视频里同一个人的素材归到一起？",
+      "description": "在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-09",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/scenes/organize-media-by-person/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用场景",
+          "item": "https://clipknife.cn/scenes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "按人物整理素材",
+          "item": "https://clipknife.cn/scenes/organize-media-by-person/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E4%BA%BA%E7%89%A9%E5%BD%92%E7%BB%84%E9%80%82%E5%90%88%E4%BB%80%E4%B9%88%E4%BB%BB%E5%8A%A1">人物归组适合什么任务</a>
+<a class="toc-link toc-level-2" href="#%E5%A6%82%E4%BD%95%E5%BC%80%E5%A7%8B">如何开始</a>
+<a class="toc-link toc-level-2" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E9%94%99%E5%88%86%E6%88%96%E6%BC%8F%E5%88%86">为什么会错分或漏分</a>
+<a class="toc-link toc-level-2" href="#%E6%95%B4%E7%90%86%E4%BC%9A%E7%A7%BB%E5%8A%A8%E6%88%96%E5%88%A0%E9%99%A4%E5%8E%9F%E6%96%87%E4%BB%B6%E5%90%97">整理会移动或删除原文件吗</a>
+<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 按人物整理素材</p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/scenes/organize-media-by-person.md" data-doc-prerendered="true" data-doc-source-sha256="a0d69cf1d6ec7fafd29cb1cfc8eccb6ddbbde20d3fb8d71a7e21128cdc5fc15c">
+<h1 id="如何把本地图片和视频里同一个人的素材归到一起">如何把本地图片和视频里同一个人的素材归到一起？</h1>
+<p>素刀在启用人物索引后，可以在本机分析图片和视频分镜中的人脸并形成候选人物组，支持命名、合并和手动整理。自动归组可能有错分或漏分，需要结合原图和原片确认。</p>
+<h2 id="人物归组适合什么任务">人物归组适合什么任务</h2>
+<p>例如整理同一位受访者的历史镜头，或寻找同一个人在不同拍摄日期出现的素材。它不是身份认证，也不承诺识别每张侧脸、遮挡或远景中的人物。</p>
+<p>如果只有一张一般场景参考图，可先尝试<a href="../find-similar-images/">以图搜图</a>；如果只记得说话内容，使用<a href="../search-video-dialogue/">语音检索</a>。</p>
+<h2 id="如何开始">如何开始</h2>
+<ol>
+<li>把需要整理的本地图片和视频加入素材库，先完成对应扫描与索引。</li>
+<li>在人物相关设置中启用人物索引，检查所需组件和设备状态。</li>
+<li>等待相关任务完成，进入人物视图检查候选分组。</li>
+<li>对确认的人物命名，检查相似候选，再按实际情况合并或手动整理。</li>
+<li>打开组内原始素材核对，需要用于创作时再加入自己的工作分组。</li>
+</ol>
+<p>人物索引与普通画面搜索是不同的处理范围。只完成视觉索引，不应将人物组为空理解为素材丢失。</p>
+<h2 id="为什么会错分或漏分">为什么会错分或漏分</h2>
+<p>光线、角度、遮挡、画面尺寸和视频采样都会影响可用线索。视频中的人物只短暂出现时，分镜代表画面可能没有覆盖到；不同人物也可能因为相似外观被归入同一候选组。</p>
+<p>先检查任务状态与原片，再修正候选。不要把模型给出的组名或相似度当成真实身份的证明。</p>
+<h2 id="整理会移动或删除原文件吗">整理会移动或删除原文件吗</h2>
+<p>命名、归组以及把素材加入工作分组用于整理应用内记录，不等于移动硬盘上的原文件。移出工作分组只改变成员关系；从素材库移除、清理派生缓存和系统文件管理器中的删除操作应分别理解。</p>
+<p>人物处理在本机运行；可选共享、外部模型及产品联网有独立边界。请参阅<a href="../../privacy/">联网与隐私</a>。</p>
+<h2 id="资料与下一步">资料与下一步</h2>
+<p>能力依据：<a href="../../">当前产品说明</a>、<a href="../../manual/#10.-分组管理与旧项目迁移">分组操作手册</a>、<a href="../../changelog/v2.6.0/">相关版本记录</a>。</p>
+<p><a href="../../requirements/">查看系统要求</a> · <a href="../../download/">下载素刀</a> · <a href="../">全部场景</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">联网与隐私</a><a href="../../about/">关于素刀</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

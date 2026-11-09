@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如何在局域网共享和搜索素材 — 素刀 Windows 主机</title>
+  <meta name="description" content="在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/scenes/share-media-on-lan/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="如何在局域网共享和搜索素材 — 素刀 Windows 主机" />
+  <meta property="og:description" content="在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。" />
+  <meta property="og:url" content="https://clipknife.cn/scenes/share-media-on-lan/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/scenes/share-media-on-lan/#page",
+      "url": "https://clipknife.cn/scenes/share-media-on-lan/",
+      "name": "NAS 或两台电脑的素材，如何在局域网里共享搜索？",
+      "headline": "NAS 或两台电脑的素材，如何在局域网里共享搜索？",
+      "description": "在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-11-09",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/scenes/share-media-on-lan/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用场景",
+          "item": "https://clipknife.cn/scenes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "局域网共享素材",
+          "item": "https://clipknife.cn/scenes/share-media-on-lan/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E8%B0%81%E6%9D%A5%E4%BF%9D%E5%AD%98%E5%8E%9F%E6%96%87%E4%BB%B6%E5%92%8C%E7%B4%A2%E5%BC%95">谁来保存原文件和索引</a>
+<a class="toc-link toc-level-2" href="#%E5%BB%BA%E7%AB%8B%E5%85%B1%E4%BA%AB%E8%BF%9E%E6%8E%A5">建立共享连接</a>
+<a class="toc-link toc-level-2" href="#%E5%85%B1%E4%BA%AB%E8%BF%87%E7%A8%8B%E4%B8%AD%E4%BC%9A%E4%BC%A0%E8%BE%93%E4%BB%80%E4%B9%88">共享过程中会传输什么</a>
+<a class="toc-link toc-level-2" href="#%E5%93%AA%E4%BA%9B%E6%93%8D%E4%BD%9C%E6%9C%89%E8%BE%B9%E7%95%8C">哪些操作有边界</a>
+<a class="toc-link toc-level-2" href="#%E6%97%A0%E6%B3%95%E8%AE%BF%E9%97%AE%E6%97%B6%E7%9A%84%E6%A3%80%E6%9F%A5%E9%A1%BA%E5%BA%8F">无法访问时的检查顺序</a>
+<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 局域网共享素材</p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/scenes/share-media-on-lan.md" data-doc-prerendered="true" data-doc-source-sha256="3e6aa10863f5058e1908881000a439139760d48d89f6d87ca6d216f5df5cb490">
+<h1 id="nas-或两台电脑的素材如何在局域网里共享搜索">NAS 或两台电脑的素材，如何在局域网里共享搜索？</h1>
+<p>素刀的局域网共享允许一台 Windows 电脑发布已建立索引的素材，另一台电脑只读搜索和使用这些素材。共享默认关闭，适合可信局域网；它不等于云同步或多人在线剪辑。</p>
+<h2 id="谁来保存原文件和索引">谁来保存原文件和索引</h2>
+<p>共享端需要运行素刀、保持有效许可，并能访问选中的素材源。NAS 本身不是素刀服务：通常由一台 Windows 电脑访问 NAS 上的素材并建库，再向其他电脑提供共享搜索。</p>
+<p>接收端连接的是共享端发布的素材范围。预览和按需下载依赖共享端及原文件在线，不承诺断网后完整使用所有共享内容。</p>
+<h2 id="建立共享连接">建立共享连接</h2>
+<ol>
+<li>在共享端先完成素材源配置与索引，确认本机能够搜索和打开素材。</li>
+<li>在局域网共享设置中启用共享，只发布明确需要共享的素材源。</li>
+<li>在另一台电脑添加连接，按应用提示配对并核对可访问的范围。</li>
+<li>完成保存后再在素材源列表确认连接状态；“测试配对成功”不等于连接已保存。</li>
+<li>在共享库中搜索并预览，确需原文件时再按应用操作下载。</li>
+</ol>
+<p>具体入口、映射规则和升级后重新配对说明见<a href="../../manual/#在局域网内共享-nas-或各自电脑上的素材">局域网操作手册</a>。</p>
+<h2 id="共享过程中会传输什么">共享过程中会传输什么</h2>
+<p>搜索词会发送给选定的共享端；共享库以图搜图会发送主动选择的查询图片。共享端可向已授权设备提供结果、分镜、字幕、缩略图、预览和按需原文件，不经素刀公网服务中转。</p>
+<p>当前共享使用 HTTP 明文，连接配置和凭据在本机保存，仅用于可信局域网。不要将共享端口暴露到公网。可以关闭共享或撤销设备连接；完整边界见<a href="../../privacy/">隐私说明</a>。</p>
+<h2 id="哪些操作有边界">哪些操作有边界</h2>
+<p>共享结果采用只读访问，不能直接当成本机分组、远程标签编辑或远程分镜导出流程使用。需要进入本机工作流时，应先按实际可用操作取得本地文件并核对用途。</p>
+<p>“清理下载副本”只清理素刀保存的该共享库副本，不删除 NAS、共享端原文件或其他共享库副本。移除连接与清理下载副本是两种操作。</p>
+<h2 id="无法访问时的检查顺序">无法访问时的检查顺序</h2>
+<p>先确认两台设备在预期网络、共享端正在运行且许可有效，再检查已保存连接、发布范围、磁盘访问权限和原文件在线状态。共享双方升级后可能需要重新配对；不要通过开放公网端口解决局域网配置问题。</p>
+<h2 id="资料与下一步">资料与下一步</h2>
+<p>操作依据：<a href="../../faq/#nas-素材是否需要每台电脑重复建库">共享 FAQ</a>、<a href="../../manual/#3.-添加和管理素材源">素材源手册</a>。</p>
+<p><a href="../../download/">下载素刀 Windows 版</a> · <a href="../manage-multiple-drives/">多硬盘管理</a> · <a href="../">全部场景</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">联网与隐私</a><a href="../../about/">关于素刀</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

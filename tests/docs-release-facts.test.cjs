@@ -32,7 +32,8 @@ test('video-detail editing is limited to tags and remains distinct from clip exp
 
 test('functional FAQ schema answers match their complete source sections', () => {
   const html = read('faq/index.html');
-  const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const data = graph['@graph'].find(item => item['@type'] === 'FAQPage');
   const source = read('content/faq.md').replace(/\r\n/g, '\n');
   for (const title of ['支持哪些素材类型？', '视频搜索是搜索整个视频吗？', '素刀的本地 AI 需要什么样的硬件？']) {
     const question = data.mainEntity.find(q => q.name === title);
@@ -46,7 +47,7 @@ test('functional FAQ schema answers match their complete source sections', () =>
 
 test('search scene provides reproducible steps and labels query examples without invented measurements', () => {
   const html = read('scenes/search-video-content/index.html');
-  assert.ok(html.includes('适用版本：v2.3.0'));
+  assert.ok(html.includes('适用版本：v2.8.2'));
   assert.ok(html.includes('描述方式示例，不是检索成功率测试'));
   assert.ok(html.includes('<ol>'));
   assert.ok(html.includes('先用一个素材目录走完搜索流程'));

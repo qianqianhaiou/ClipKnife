@@ -5,6 +5,21 @@
   // Source-text keys let us translate text nodes without rebuilding links, icons or controls.
   // The homepage coverage test catches new or changed copy that needs a translation.
   const english = {
+    '资料核对': 'Source review',
+    '· 素刀条目更新 2026.11.09': '· ClipKnife entry updated 2026.11.09',
+    '下载体验，自动激活': 'Download and activate automatically',
+    '首次激活需联网。': 'Initial activation requires internet access.',
+    "使用场景": "Use cases",
+    "素刀是 Windows 本地素材管理与自然语言检索工具。统一管理图片、视频与音频，用画面描述找到素材和分镜。": "ClipKnife is a local media manager with natural language search for Windows. Organize images, videos and audio, and find media and shots by describing them.",
+    "本机核心检索可用 CPU · Windows x64 · 16GB 内存起": "Core local search supports CPU · Windows x64 · 16GB RAM minimum",
+    "查看系统要求": "View system requirements",
+    "了解联网与隐私": "Network and privacy details",
+    "下载 2.8.2（公测中）": "Download 2.8.2 (public beta)",
+    "下载与安装": "Download and install",
+    "系统要求": "System requirements",
+    "联网与隐私": "Network and privacy",
+    "关于素刀": "About ClipKnife",
+
     '素刀 — 本地素材管理与自然语言检索工具': 'ClipKnife — Local media management and natural language search',
     '跳转到主要内容': 'Skip to main content',
     '素刀-ClipKnife': 'ClipKnife',
@@ -25,7 +40,7 @@
     '买断制': 'One-time purchase',
     '无需手动获取或输入激活码': 'No need to obtain or enter an activation code',
     '价格说明': 'Pricing',
-    '99 元人民币': 'US$15',
+    '99 元人民币': 'CNY 99',
     '买断制 · 一次付费': 'One-time purchase',
     '下载体验，无需手动激活': 'Try it with automatic activation',
     '公测期间，应用会自动完成激活，无需自行获取或输入激活码。': 'During the public beta, the app activates automatically. You do not need to obtain or enter an activation code.',
@@ -135,7 +150,7 @@
     '官网未提及：所引官方资料未说明该完整流程，不等于不支持。': 'Not documented: the cited official sources do not describe the full workflow. This does not mean it is unsupported.',
     '需建立索引；转写、人物按需启用；剪辑需配套环境。': 'Indexing is required. Enable transcription and person indexing as needed. Editor integration requires a compatible setup.',
     '核对日期': 'Reviewed ',
-    '素刀 v2.6.0 / Eagle 4.0.0 Build23 与所列插件 / Billfish 公开资料。': 'ClipKnife v2.6.0 / Eagle 4.0.0 Build23 with the listed plugins / Billfish public documentation. ',
+    '素刀 v2.8.2 / Eagle 4.0.0 Build23 与所列插件 / Billfish 公开资料。': 'ClipKnife v2.8.2 / Eagle 4.0.0 Build23 with the listed plugins / Billfish public documentation. ',
     '查看使用条件': 'See requirements',
     '创作工具，': 'Creative tools, ',
     '按需使用。': 'when you need them.',
@@ -170,7 +185,7 @@
     '团队共享素材盘时，成员可以用自然语言快速共享与复用历史素材。': 'With a shared media drive, team members can find and reuse past assets using natural language.',
     '关于价格、隐私、格式与使用方式的快速解答。': 'Quick answers about pricing, privacy, formats and getting started.',
     '素刀如何收费？现在需要激活码吗？': 'How much does ClipKnife cost? Do I need an activation code now?',
-    '素刀采用 99 元人民币买断制。当前公测阶段限时免费体验，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs US$15 as a one-time purchase. Free access is available for a limited time during the public beta. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
+    '素刀采用 99 元人民币买断制。当前公测阶段限时免费体验，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs CNY 99 as a one-time purchase. Free access is available for a limited time during the public beta. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
     '素刀 需要联网吗？': 'Does ClipKnife need an internet connection?',
     '本机建库、索引、搜索、分镜与抽帧在本机完成。首次激活、许可验证、组件下载和更新检查等需要联网；完成所需组件安装并保持有效许可后，核心本机处理不依赖云端推理。可选局域网共享使用局域网；创作助手和外部视觉模型需要访问你配置的模型服务。': 'Library creation, indexing, search, shot detection and frame extraction run locally. Initial activation, license verification, component downloads and update checks require internet access. Once the required components are installed and your license remains valid, core local processing does not rely on cloud inference. Optional LAN sharing uses your local network; the creative assistant and external vision models connect to the model services you configure.',
     '支持哪些图片和视频格式？': 'Which image and video formats are supported?',
@@ -196,7 +211,7 @@
     '流程': 'Workflow',
     '下载': 'Download',
     '素刀，创作者的生产力工具，素材界的瑞士军刀。': 'ClipKnife. A versatile media toolkit for creators.',
-    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。买断价99元人民币，当前限时免费体验，应用自动激活，无需手动获取或输入激活码；激活、许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is US$15. Free access is available for a limited time during the public beta, with automatic activation and no need to obtain or enter a code. Activation, license verification and component downloads require internet access. Initial indexing takes time.',
+    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。买断价99元人民币，当前限时免费体验，应用自动激活，无需手动获取或输入激活码；激活、许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is CNY 99. Free access is available for a limited time during the public beta, with automatic activation and no need to obtain or enter a code. Activation, license verification and component downloads require internet access. Initial indexing takes time.',
     '主导航': 'Main navigation',
     'ClipKnife 首页': 'ClipKnife home',
     '打开菜单': 'Open menu',
@@ -321,7 +336,7 @@
     if (structuredData && originalSchema) {
       structuredData.textContent = JSON.stringify({ ...originalSchema,
         name: translate(originalSchema.name), description: translate(originalSchema.description), inLanguage: language,
-        offers: { ...originalSchema.offers, priceCurrency: language === 'en' ? 'USD' : 'CNY' },
+        offers: { ...originalSchema.offers, priceCurrency: 'CNY' },
       }, null, 2);
     }
     // Only replace our sample query. Never overwrite something the visitor typed.

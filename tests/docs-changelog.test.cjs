@@ -63,7 +63,7 @@ for (const version of publishedVersions) {
 }
 
 test('the release index lists the newest published versions first', () => {
-  assert.deepEqual(releaseItems.slice(0, 11).map((item) => item[1]), ['v2.7.0/', 'v2.6.0/', 'v2.5.0/', 'v2.4.4/', 'v2.4.0/', 'v2.3.0/', 'v2.2.1/', 'v2.2.0/', 'v2.1.0/', 'v2.0.1/', 'v2.0.0/']);
-  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.7\.0/);
-  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.7\.0/);
+  assert.deepEqual(releaseItems.slice(0, 12).map((item) => item[1]), ['v2.8.2/', 'v2.7.0/', 'v2.6.0/', 'v2.5.0/', 'v2.4.4/', 'v2.4.0/', 'v2.3.0/', 'v2.2.1/', 'v2.2.0/', 'v2.1.0/', 'v2.0.1/', 'v2.0.0/']);
+  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.8\.2/);
+  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.8\.2/);
 });

@@ -1,0 +1,182 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { readFacts, applicationSchema } = require('./site-facts.cjs');
+const { renderDocument, renderPage } = require('./prerender-docs.cjs');
+const { renderMarkdown } = require('../docs/assets/docs.js');
+const escape = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plain = (value) => value.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+const json = (value) => JSON.stringify(value, null, 2).replace(/</g, '\\u003c');
+const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+function files(root, directory) {
+  return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en')).flatMap((entry) => {
+    const file = `${directory}/${entry.name}`;
+    return entry.isDirectory() ? files(root, file) : [file];
+  });
+}
+function faqEntities(markdown) {
+  const html = renderMarkdown(markdown).html;
+  return [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2\b|$)/g)]
+    .filter((match) => /[？?]/.test(plain(match[1])))
+    .map((match) => ({ '@type': 'Question', name: plain(match[1]), acceptedAnswer: {
+      '@type': 'Answer', text: plain(match[2]).replace(/\s+/g, ' ').trim(),
+    } }));
+}
+function template(page, facts, markdown) {
+  const prefix = '../'.repeat(page.route.split('/').length);
+  const url = `${facts.siteUrl}/${page.route}/`;
+  const title = renderMarkdown(markdown).toc.find((entry) => entry.level === 1)?.text;
+  if (!title) throw new Error(`Missing title: ${page.source}`);
+  const isScene = page.route.startsWith('scenes/');
+  const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
+  const schema = {
+    '@context': 'https://schema.org', '@graph': [
+      { '@type': type, '@id': `${url}#page`, url, name: title, ...(type === 'Article' ? { headline: title } : {}),
+        description: page.description, inLanguage: 'zh-CN', dateModified: page.reviewedAt,
+        author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
+        isPartOf: { '@id': `${facts.siteUrl}/#website` }, mainEntityOfPage: url,
+        ...(page.route === 'faq' ? { mainEntity: faqEntities(markdown) } : {}),
+        ...(page.route === 'download' ? { mainEntity: { '@id': `${facts.siteUrl}/#software` } } : {}),
+      },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: `${facts.siteUrl}/` },
+        ...(isScene ? [{ '@type': 'ListItem', position: 2, name: '使用场景', item: `${facts.siteUrl}/scenes/` }] : []),
+        { '@type': 'ListItem', position: isScene ? 3 : 2, name: page.label, item: url },
+      ] },
+      ...(page.route === 'download' ? [applicationSchema(facts)] : []),
+    ],
+  };
+  const nav = [['scenes', '使用场景'], ['manual', '使用手册'], ['faq', '常见问题'], ['changelog', '更新日志'], ['download', '下载']]
+    .map(([route, label]) => `<a href="${prefix}${route}/"${page.route === route ? ' aria-current="page"' : ''}>${label}</a>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escape(page.title)}</title>
+  <meta name="description" content="${escape(page.description)}" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="${url}" />
+  <link rel="icon" type="image/png" href="${prefix}assets/icon.png" />
+  <link rel="stylesheet" href="${prefix}assets/utilities.css" />
+  <link rel="stylesheet" href="${prefix}assets/styles.css" />
+  <meta property="og:type" content="${type === 'Article' ? 'article' : 'website'}" />
+  <meta property="og:title" content="${escape(page.title)}" />
+  <meta property="og:description" content="${escape(page.description)}" />
+  <meta property="og:url" content="${url}" />
+  <meta property="og:image" content="${facts.siteUrl}/assets/icon.png" />
+  <script type="application/ld+json">${json(schema)}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="${prefix}" class="doc-brand" aria-label="返回素刀首页"><img src="${prefix}assets/icon.png" alt="" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航">${nav}</nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="${prefix}">首页</a> / ${isScene ? `<a href="${prefix}scenes/">使用场景</a> / ` : ''}${escape(page.label)}</p>
+      <p class="doc-review">适用版本 ${facts.version} · 核对日期 <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="${prefix}${page.source.slice('docs/'.length)}"></div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="${prefix}download/">下载与价格</a><a href="${prefix}requirements/">系统要求</a><a href="${prefix}privacy/">联网与隐私</a><a href="${prefix}about/">关于素刀</a>
+    <a href="${facts.repositoryUrl}/issues">反馈问题</a>
+  </footer>
+  <script src="${prefix}assets/docs.js"></script>
+</body>
+</html>
+`;
+}
+function normalizeAssets(html, file, dimensions) {
+  const directory = path.posix.dirname(file.slice('docs/'.length));
+  const prefix = directory === '.' ? '' : '../'.repeat(directory.split('/').length);
+  html = html.replace(/\s*<link\b[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/g, '');
+  html = html.replace(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/g, `<link rel="stylesheet" href="${prefix}assets/utilities.css" />`);
+  return html.replace(/<img\b[^>]*>/g, (tag) => {
+    const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
+    if (!src || /^(?:[a-z]+:|\/\/)/i.test(src)) return tag;
+    const key = path.posix.normalize(path.posix.join(directory, src));
+    const size = dimensions[key];
+    if (!size) throw new Error(`Missing image metadata: ${file}: ${src}`);
+    if (Number(tag.match(/\bwidth="(\d+)"/)?.[1]) === size.width && Number(tag.match(/\bheight="(\d+)"/)?.[1]) === size.height) return tag;
+    return tag.replace(/\s+(?:width|height)="[^"]*"/g, '').replace(/\s*\/?>(?=$)/, ` width="${size.width}" height="${size.height}" />`);
+  });
+}
+function run(mode, root = path.resolve(__dirname, '..')) {
+  if (!['--write', '--check'].includes(mode)) throw new Error('Use --write or --check');
+  const inputs = new Map();
+  const read = (file) => { const bytes = fs.readFileSync(path.join(root, file)); inputs.set(file, bytes); return bytes.toString('utf8'); };
+  read('manual/site-facts.json');
+  const facts = readFacts(root);
+  const pages = JSON.parse(read('manual/site-pages.json'));
+  const audit = JSON.parse(read('manual/content-review.json'));
+  const dimensions = JSON.parse(read('docs/assets/image-dimensions.json'));
+  if (audit.approved_version !== facts.version || !audit.sources || typeof audit.sources !== 'object') throw new Error('Content review must match the public version');
+  const source = (file) => {
+    if (!/^docs\/content\/(?:[a-z0-9.-]+\/)*[a-z0-9.-]+\.md$/.test(file)) throw new Error(`Invalid source path: ${file}`);
+    const content = read(file);
+    if (audit.sources[file] !== hash(inputs.get(file))) throw new Error(`Unreviewed or changed source: ${file}`);
+    return content;
+  };
+  const output = new Map();
+  const contentChanges = new Set(['docs/index.html', 'docs/changelog/index.html', 'docs/scenes/search-video-content/index.html']);
+  const routes = new Set();
+  for (const page of pages) {
+    if (!/^[a-z0-9.-]+(?:\/[a-z0-9.-]+)*$/.test(page.route) || page.route.includes('..') || routes.has(page.route)) throw new Error('Invalid or duplicate page route');
+    routes.add(page.route);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(page.reviewedAt) || page.reviewedAt !== facts.reviewedAt) throw new Error('Page review date must match facts');
+    const markdown = source(page.source);
+    output.set(`docs/${page.route}/index.html`, renderDocument(template(page, facts, markdown), markdown, `${facts.siteUrl}/${page.route}/`));
+    contentChanges.add(`docs/${page.route}/index.html`);
+  }
+  for (const file of files(root, 'docs').filter((file) => file.endsWith('.html'))) {
+    const original = read(file);
+    if (output.has(file)) continue;
+    const version = file.match(/^docs\/changelog\/(v\d+\.\d+\.\d+)\/index.html$/)?.[1];
+    const rendered = version ? renderPage(original, source(`docs/content/changelog/${version}.md`), `${facts.siteUrl}/changelog/${version}/`) : original;
+    if (version && original.match(/data-doc-source-sha256="([^"]+)"/)?.[1] !== rendered.match(/data-doc-source-sha256="([^"]+)"/)?.[1]) contentChanges.add(file);
+    output.set(file, rendered);
+  }
+  let home = output.get('docs/index.html');
+  home = home.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${json(applicationSchema(facts))}</script>`);
+  home = home.replace(/(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*/g, `$1${escape(facts.description)}`);
+  output.set('docs/index.html', home);
+  for (const [file, html] of output) output.set(file, normalizeAssets(html, file, dimensions));
+  let sitemap = read('docs/sitemap.xml');
+  const locations = new Set();
+  sitemap = sitemap.replace(/<url>([\s\S]*?)<\/url>/g, (entry, body) => {
+    const url = body.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    if (!url || locations.has(url) || !url.startsWith(`${facts.siteUrl}/`)) throw new Error('Invalid sitemap entry');
+    locations.add(url);
+    const file = 'docs' + new URL(url).pathname + 'index.html';
+    if (!output.has(file)) throw new Error(`Sitemap page missing: ${url}`);
+    const original = inputs.get(file)?.toString('utf8');
+    return contentChanges.has(file) && output.get(file) !== original ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${facts.reviewedAt}</lastmod>`) : entry;
+  });
+  for (const [file] of output) {
+    const url = facts.siteUrl + '/' + file.slice('docs/'.length).replace(/index\.html$/, '');
+    if (!locations.has(url)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc><lastmod>${facts.reviewedAt}</lastmod></url>\n</urlset>`);
+  }
+  output.set('docs/sitemap.xml', sitemap);
+  const changed = [...output].filter(([file, content]) => inputs.get(file)?.toString('utf8') !== content);
+  if (mode === '--check' && changed.length) throw new Error(`Stale site output: ${changed.map(([file]) => file).join(', ')}`);
+  // No output is written until all reviewed sources and existing pages have been rechecked.
+  for (const [file, bytes] of inputs) if (!fs.readFileSync(path.join(root, file)).equals(bytes)) throw new Error(`Input changed during generation: ${file}`);
+  if (mode === '--write') for (const [file, content] of changed) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), content);
+  }
+  return { pages: output.size - 1, changed: changed.length };
+}
+module.exports = { run, faqEntities, normalizeAssets };
+if (require.main === module) {
+  try {
+    if (process.argv.length !== 3) throw new Error('Use --write or --check');
+    console.log(JSON.stringify(run(process.argv[2])));
+  } catch (error) { console.error(error.message); process.exitCode = 1; }
+}

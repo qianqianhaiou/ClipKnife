@@ -17,7 +17,7 @@ test('homepage schema follows its actual installer and records this metadata upd
   assert.equal(app.softwareVersion, versions[0]);
   const entry = read('docs/sitemap.xml').match(/<url>\s*<loc>https:\/\/clipknife.cn\/<\/loc>([\s\S]*?)<\/url>/);
   assert.ok(entry);
-  assert.ok(entry[1].includes('<lastmod>2026-10-30</lastmod>'));
+  assert.ok(entry[1].includes('<lastmod>2026-11-09</lastmod>'));
 });
 
 test('root changelog preserves the published v2.4.0 facts and scoped CUDA migration', () => {
@@ -56,12 +56,12 @@ test('search-to-edit guidance scopes v2.4.0 delivery and its compatibility bound
     '结果未确认', '先检查剪辑软件中的时间线', '避免重复添加',
   ]) assert.ok(text.includes(required), `Missing delivery boundary: ${required}`);
   assert.ok(section[1].includes('href="../../changelog/v2.4.0/"'));
-  assert.match(html, /适用版本：v2\.3\.0/);
+  assert.match(html, /适用版本：v2\.8\.2/);
   assert.match(html, /新增的“从检索到剪辑”一节适用 v2\.4\.0/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const article = schema['@graph'].find(node => node['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-10-03');
-  assert.equal(article.dateModified, '2026-10-23');
+  assert.equal(article.dateModified, require('../manual/site-facts.json').reviewedAt);
   const entry = read('docs/sitemap.xml').match(/<url>\s*<loc>https:\/\/clipknife.cn\/scenes\/search-video-content\/<\/loc>([\s\S]*?)<\/url>/);
   assert.ok(entry);
   assert.ok(entry[1].includes(`<lastmod>${article.dateModified}</lastmod>`));

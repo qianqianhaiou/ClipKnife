@@ -1,0 +1,4 @@
+# Include these directives in the existing www.clipknife.cn HTTP and HTTPS server blocks.
+# Keep the existing TLS configuration; this example does not provision certificates.
+server_name www.clipknife.cn;
+return 301 https://clipknife.cn$request_uri;

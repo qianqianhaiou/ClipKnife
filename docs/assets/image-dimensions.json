@@ -1,0 +1,314 @@
+{
+  "assets/compare/billfish.ico": {
+    "width": 16,
+    "height": 16
+  },
+  "assets/compare/eagle.png": {
+    "width": 32,
+    "height": 32
+  },
+  "assets/compare/jianying.ico": {
+    "width": 48,
+    "height": 48
+  },
+  "assets/demo/architecture-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/architecture.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/atlas-stage.webp": {
+    "width": 1440,
+    "height": 735
+  },
+  "assets/demo/ceramic-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/ceramic.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/city-thumb.webp": {
+    "width": 480,
+    "height": 320
+  },
+  "assets/demo/city.webp": {
+    "width": 1280,
+    "height": 853
+  },
+  "assets/demo/coast-thumb.webp": {
+    "width": 480,
+    "height": 320
+  },
+  "assets/demo/coast.webp": {
+    "width": 1280,
+    "height": 853
+  },
+  "assets/demo/coffee-thumb.webp": {
+    "width": 480,
+    "height": 320
+  },
+  "assets/demo/coffee.webp": {
+    "width": 1280,
+    "height": 853
+  },
+  "assets/demo/dog-thumb.webp": {
+    "width": 480,
+    "height": 320
+  },
+  "assets/demo/dog.webp": {
+    "width": 1280,
+    "height": 853
+  },
+  "assets/demo/forest-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/forest.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/maple-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/maple.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/mountain-thumb.webp": {
+    "width": 480,
+    "height": 320
+  },
+  "assets/demo/mountain.webp": {
+    "width": 1280,
+    "height": 853
+  },
+  "assets/demo/preview.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets/demo/street-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/street.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/sunset-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/sunset.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo/traveler-thumb.webp": {
+    "width": 480,
+    "height": 270
+  },
+  "assets/demo/traveler.webp": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets/demo.gif": {
+    "width": 426,
+    "height": 240
+  },
+  "assets/faq/deepseek-help1.png": {
+    "width": 1912,
+    "height": 1033
+  },
+  "assets/faq/deepseek-help2.png": {
+    "width": 1912,
+    "height": 996
+  },
+  "assets/faq/deepseek-help3.png": {
+    "width": 1912,
+    "height": 996
+  },
+  "assets/faq/deepseek-help4.png": {
+    "width": 1400,
+    "height": 900
+  },
+  "assets/icon.png": {
+    "width": 512,
+    "height": 512
+  },
+  "assets/manual/01-first-launch.png": {
+    "width": 1400,
+    "height": 926
+  },
+  "assets/manual/02-add-source.png": {
+    "width": 1400,
+    "height": 932
+  },
+  "assets/manual/03-library.png": {
+    "width": 1400,
+    "height": 929
+  },
+  "assets/manual/04-smart-search.png": {
+    "width": 1400,
+    "height": 929
+  },
+  "assets/manual/05-video-scenes.png": {
+    "width": 1400,
+    "height": 929
+  },
+  "assets/manual/06-task-center.png": {
+    "width": 1400,
+    "height": 929
+  },
+  "assets/manual/07-settings-diagnostics.png": {
+    "width": 1402,
+    "height": 932
+  },
+  "assets/manual/08-diagnostics.png": {
+    "width": 1400,
+    "height": 930
+  },
+  "assets/manual/09-system-update.png": {
+    "width": 1400,
+    "height": 928
+  },
+  "assets/manual/10-creative-assistant.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/11-creative-assistant-settings.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/12-toolbox.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/13-toolbox-tts.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/14-toolbox-image-enhance.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/15-toolbox-video-enhance.png": {
+    "width": 1920,
+    "height": 1032
+  },
+  "assets/manual/audio-search.png": {
+    "width": 1400,
+    "height": 930
+  },
+  "assets/manual/jianying-setting1.png": {
+    "width": 972,
+    "height": 649
+  },
+  "assets/manual/jianying-setting2.png": {
+    "width": 969,
+    "height": 715
+  },
+  "assets/manual/jianying.png": {
+    "width": 1400,
+    "height": 822
+  },
+  "assets/manual/project-manage.png": {
+    "width": 1400,
+    "height": 930
+  },
+  "assets/manual/similar-search.png": {
+    "width": 1402,
+    "height": 932
+  },
+  "assets/manual/smart-search.png": {
+    "width": 1400,
+    "height": 933
+  },
+  "assets/manual/smart-search2.png": {
+    "width": 1402,
+    "height": 932
+  },
+  "assets/manual/video-detail.png": {
+    "width": 1402,
+    "height": 932
+  },
+  "assets/qqgroup.jpg": {
+    "width": 999,
+    "height": 1272
+  },
+  "assets/screenshots/creative-tools.webp": {
+    "width": 1440,
+    "height": 1080
+  },
+  "assets/screenshots/material-library.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets/screenshots/smart-search.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets/screenshots/video-storyboard.webp": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets/site/effects/01-toolbox-overview-effect.png": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/01-toolbox-overview-effect.webp": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/02-media-library-effect.png": {
+    "width": 1620,
+    "height": 971
+  },
+  "assets/site/effects/02-media-library-effect.webp": {
+    "width": 1620,
+    "height": 971
+  },
+  "assets/site/effects/03-video-scene-splitting-effect.png": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/03-video-scene-splitting-effect.webp": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/04-semantic-search-results-effect.png": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/04-semantic-search-results-effect.webp": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/05-creative-assistant-effect.png": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/site/effects/05-creative-assistant-effect.webp": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets/wechat.jpg": {
+    "width": 999,
+    "height": 1272
+  },
+  "assets/wechatgroup.jpg": {
+    "width": 1215,
+    "height": 1557
+  },
+  "assets/wechatgroup1030.jpg": {
+    "width": 1215,
+    "height": 1557
+  },
+  "assets/wechatgroup1106.jpg": {
+    "width": 1215,
+    "height": 1557
+  }
+}

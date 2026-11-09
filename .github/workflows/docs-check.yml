@@ -1,0 +1,19 @@
+name: Website checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate facts, generated pages, links and regressions
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/docs-site.test.ps1

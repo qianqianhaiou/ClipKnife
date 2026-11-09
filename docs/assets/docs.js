@@ -2,6 +2,12 @@
   'use strict';
 
   const headingCounts = new Map();
+  const imageDimensions = typeof module !== 'undefined' && module.exports && typeof require === 'function'
+    ? require('./image-dimensions.json') : {};
+  const legacyAnchors = {
+    '一次性导入与单个素材移除': '一次性导入与单个素材移除（v2.6.0）',
+    '从素材库移除会删除原文件吗还能在软件中删除原始素材吗': '从素材库移除与永久删除原文件有什么区别'
+  };
 
   function escapeHtml(value) {
     return value
@@ -55,7 +61,27 @@
     const state = { listType: '' };
     const lines = markdown.replace(/\r\n/g, '\n').split('\n');
 
-    lines.forEach(function (line) {
+    const tableRows = new Set();
+    lines.forEach(function (line, index) {
+      if (tableRows.has(index)) return;
+      const cells = (value) => value.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+      if (line.trim().startsWith('|') && /^\|?\s*:?-{3,}:?\s*\|/.test((lines[index + 1] || '').trim())) {
+        const headers = cells(line);
+        const separators = cells(lines[index + 1]);
+        if (headers.length === separators.length && separators.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+          closeList(state, html);
+          tableRows.add(index + 1);
+          html.push('<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr>' + headers.map((cell) => '<th scope="col">' + renderInline(cell) + '</th>').join('') + '</tr></thead><tbody>');
+          for (let row = index + 2; row < lines.length && lines[row].trim().startsWith('|'); row++) {
+            const values = cells(lines[row]);
+            if (values.length !== headers.length) break;
+            tableRows.add(row);
+            html.push('<tr>' + values.map((cell) => '<td>' + renderInline(cell) + '</td>').join('') + '</tr>');
+          }
+          html.push('</tbody></table>');
+          return;
+        }
+      }
       const trimmed = line.trim();
 
       if (!trimmed) {
@@ -69,6 +95,7 @@
         const level = heading[1].length;
         const text = heading[2].trim();
         const id = slugify(text);
+        if (legacyAnchors[id]) html.push(`<span class="anchor-alias" aria-hidden="true" id="${escapeHtml(legacyAnchors[id])}"></span>`);
         html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(text)}</h${level}>`);
         toc.push({ level, text, id });
         return;
@@ -83,7 +110,9 @@
           html.push(`<p>${alt}</p>`);
           return;
         }
-        html.push(`<figure class="doc-image"><img src="${src}" alt="${alt}" loading="lazy" data-placeholder="${src}"><figcaption>${alt}</figcaption></figure>`);
+        const size = imageDimensions[image[2].replace(/^(?:\.\.\/)+/, '').replace(/^\//, '')];
+        const dimensions = size ? ` width="${size.width}" height="${size.height}"` : '';
+        html.push(`<figure class="doc-image"><img src="${src}" alt="${alt}"${dimensions} loading="lazy" data-placeholder="${src}"><figcaption>${alt}</figcaption></figure>`);
         return;
       }
 
@@ -144,7 +173,7 @@
         img.hidden = true;
         const placeholder = document.createElement('div');
         placeholder.className = 'doc-image-placeholder';
-        placeholder.textContent = `请放置图片：${img.getAttribute('data-placeholder')}`;
+        placeholder.textContent = '图片暂时无法加载，请刷新页面或稍后重试。';
         figure.insertBefore(placeholder, figure.firstChild);
       });
     });
@@ -152,7 +181,7 @@
 
   function setTitleFromContent(root) {
     const title = root.querySelector('h1');
-    if (title) {
+    if (title && !document.title) {
       document.title = `${title.textContent} - ClipKnife`;
     }
   }
