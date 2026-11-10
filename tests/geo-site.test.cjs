@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 44 canonical pages are reachable and their local links, anchors and schema resolve', () => {
+test('all 45 canonical pages, including checkout, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 44);
-  assert.equal(result.reachable, 44);
+  assert.equal(result.pages, 45);
+  assert.equal(result.reachable, 45);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 44, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 45, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 

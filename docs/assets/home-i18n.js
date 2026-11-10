@@ -45,6 +45,8 @@
     '下载体验，无需手动激活': 'Try it with automatic activation',
     '公测期间，应用会自动完成激活，无需自行获取或输入激活码。': 'During the public beta, the app activates automatically. You do not need to obtain or enter an activation code.',
     '免费下载体验': 'Download and try for free',
+    '购买买断授权': 'Buy a perpetual license',
+    '联网自动激活，无需手动获取或输入激活码。': 'Activation is automatic online. You do not need to obtain or enter an activation code.',
     '首次激活与许可验证仍需联网。': 'Initial activation and license verification still require internet access.',
     '本地素材管理': 'Local media library',
     '自然语言检索': 'Natural language search',

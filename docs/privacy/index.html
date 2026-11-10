@@ -70,6 +70,7 @@
   <main id="main-content" class="doc-shell">
     <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E6%A0%B8%E5%BF%83%E7%B4%A0%E6%9D%90%E5%A4%84%E7%90%86">核心素材处理</a>
 <a class="toc-link toc-level-2" href="#%E4%BA%A7%E5%93%81%E8%81%94%E7%BD%91%E6%9C%8D%E5%8A%A1">产品联网服务</a>
+<a class="toc-link toc-level-2" href="#%E5%AE%98%E7%BD%91%E8%B4%AD%E4%B9%B0%E4%B8%8E%E8%AE%A2%E5%8D%95%E5%87%AD%E8%AF%81">官网购买与订单凭证</a>
 <a class="toc-link toc-level-2" href="#%E5%B1%80%E5%9F%9F%E7%BD%91%E5%85%B1%E4%BA%AB">局域网共享</a>
 <a class="toc-link toc-level-2" href="#%E5%A4%96%E9%83%A8%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%A4%96%E9%83%A8%E7%B4%A0%E6%9D%90">外部模型与外部素材</a>
 <a class="toc-link toc-level-2" href="#%E8%AF%8A%E6%96%AD%E4%B8%8E%E9%97%AE%E9%A2%98%E5%8F%8D%E9%A6%88">诊断与问题反馈</a>
@@ -78,7 +79,7 @@
       <p class="doc-kicker"><a href="../">首页</a> / 联网与隐私</p>
       <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="cf7d2a90bec04c76f297e3aace08a447486df79a6ce27a011e25e16bfa5d420a">
+      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="bdff51a5aa7e2e73823c5141a561e8d11eece7228d8f2d6a6dcd04a721f02b3b">
 <h1 id="素刀的本机处理联网与数据传输说明">素刀的本机处理、联网与数据传输说明</h1>
 <p>素刀采用本地优先方式：核心建库和检索在用户电脑上运行。首次激活、许可验证与组件下载需要联网；局域网共享、外部模型和外部素材服务按启用的功能传输数据。</p>
 <p>本页说明当前公开版本 2.8.2 的产品边界，便于下载和启用功能前判断。它不替代外部供应商的隐私政策或对你所在网络环境的评估。</p>
@@ -88,6 +89,9 @@
 <h2 id="产品联网服务">产品联网服务</h2>
 <p>首次激活、许可验证、更新检查、通知、组件下载及工具目录需要访问相关服务。工具箱入口需要获取当前工具目录；目录获取失败时，已安装工具也不能据此推断存在完整离线入口。</p>
 <p>产品运行还可能发生已定义的状态或事件上报。核心处理不上传原始素材的说明，不应扩展为“任何数据都不会离开本机”。</p>
+<h2 id="官网购买与订单凭证">官网购买与订单凭证</h2>
+<p><a href="../purchase/">官网购买页</a>开放时，支付由支付宝处理。素刀服务端保存核对与交付所需的订单号、金额、付款/退款状态和加密激活码，不通过购买页收集原始素材、搜索词或银行卡密码。下单防滥用使用网络地址的摘要，服务端运行日志仍可能包含既有的请求元数据。</p>
+<p>浏览器会在本站本地存储订单凭证，用于查看付款结果和领取激活码；付款前可保存恢复文件。订单凭证和激活码均应妥善保管，不要公开。清除浏览器数据前请保存凭证，换浏览器时可在购买页恢复查询。</p>
 <h2 id="局域网共享">局域网共享</h2>
 <p>共享默认关闭，只适用于可信局域网。启用并配对后，搜索词和主动选择的查询图片发送给所选共享端；共享端向已授权设备提供发布范围内的结果、分镜、字幕、缩略图、预览及按需原文件。</p>
 <p>这些数据不经素刀公网服务中转。当前采用 HTTP 明文，连接配置和凭据保存在本机；不要向公网开放共享端口。可以关闭共享或撤销设备连接。清理下载副本只影响应用保存的副本，不删除共享端或 NAS 原文件。</p>

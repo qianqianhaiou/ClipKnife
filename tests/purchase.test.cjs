@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const core = require('../docs/assets/purchase-core.js');
+
+test('receipt is opaque, recoverable and rejects URL/query injection', () => {
+  const receipt = { orderId: 'CK' + 'a'.repeat(32), token: 'b'.repeat(43) };
+  assert.deepEqual(core.parseReceipt(core.serializeReceipt(receipt)), receipt);
+  for (const input of ['', 'https://example.com/', 'CKwrong:secret', core.serializeReceipt(receipt) + '?x=1']) assert.throws(() => core.parseReceipt(input));
+});
+test('payment form is POST-only, environment-pinned and bound to the exact order amount', () => {
+  const order = { id: 'CK' + 'a'.repeat(32), mode: 'sandbox', amountFen: 9900 };
+  const fields = [
+    { name: 'method', value: 'alipay.trade.page.pay' }, { name: 'sign_type', value: 'RSA2' }, { name: 'sign', value: 'test-signature' },
+    { name: 'biz_content', value: JSON.stringify({ out_trade_no: order.id, product_code: 'FAST_INSTANT_TRADE_PAY', total_amount: '99.00' }) },
+  ];
+  const gateway = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do?charset=utf-8';
+  assert.equal(core.validatePaymentForm(gateway, 'POST', fields, order).action, gateway);
+  for (const action of ['javascript:alert(1)', 'https://evil.invalid/gateway.do', 'https://openapi.alipay.com/gateway.do', 'https://openapi-sandbox.dl.alipaydev.com/other']) assert.throws(() => core.validatePaymentForm(action, 'post', fields, order));
+  assert.throws(() => core.validatePaymentForm(gateway, 'GET', fields, order));
+  assert.throws(() => core.validatePaymentForm(gateway, 'post', [...fields, fields[0]], order));
+  assert.throws(() => core.validatePaymentForm(gateway, 'post', fields, { ...order, amountFen: 1 }));
+});
+function sdkPostFormFixture() {
+  const order = { id: 'CK' + 'a'.repeat(32), mode: 'sandbox', amountFen: 9900 };
+  // Official alipay-sdk pageExec POST shape: common parameters in the action URL.
+  const query = new URLSearchParams({
+    method: 'alipay.trade.page.pay', app_id: '2021000000000000', charset: 'utf-8',
+    version: '1.0', sign_type: 'RSA2', timestamp: '2026-11-10 12:00:00',
+    return_url: 'http://127.0.0.1:8000/api/payments/return', sign: 'test-signature+/=',
+  });
+  const action = 'https://openapi-sandbox.dl.alipaydev.com/gateway.do?' + query;
+  const fields = [
+    { name: 'alipay_sdk', value: 'alipay-sdk-nodejs-test' },
+    { name: 'biz_content', value: JSON.stringify({ out_trade_no: order.id, product_code: 'FAST_INSTANT_TRADE_PAY', total_amount: '99.00' }) },
+  ];
+  return { order, action, fields };
+}
+
+test('accepts official SDK POST forms with signed common parameters in the action URL', () => {
+  const { order, action, fields } = sdkPostFormFixture();
+  const validated = core.validatePaymentForm(action, 'post', fields, order);
+  assert.equal(validated.action, action);
+  assert.deepEqual(validated.fields, fields);
+});
+
+test('SDK query parameters cannot bypass duplicate, signature, order or amount checks', () => {
+  const { order, action, fields } = sdkPostFormFixture();
+  for (const name of ['method', 'sign_type', 'sign', 'app_id']) {
+    const value = new URL(action).searchParams.get(name);
+    assert.throws(() => core.validatePaymentForm(action + '&' + name + '=' + encodeURIComponent(value), 'post', fields, order));
+    assert.throws(() => core.validatePaymentForm(action, 'post', [...fields, { name, value }], order));
+  }
+  const duplicatedBusiness = new URL(action);
+  duplicatedBusiness.searchParams.set('biz_content', fields[1].value);
+  assert.throws(() => core.validatePaymentForm(duplicatedBusiness.href, 'post', fields, order));
+  for (const [name, value] of [['method', 'alipay.trade.refund'], ['sign_type', 'MD5'], ['sign', '']]) {
+    const changed = new URL(action);
+    changed.searchParams.set(name, value);
+    assert.throws(() => core.validatePaymentForm(changed.href, 'post', fields, order));
+  }
+  assert.throws(() => core.validatePaymentForm(action, 'post', fields, { ...order, id: 'CK' + 'b'.repeat(32) }));
+  assert.throws(() => core.validatePaymentForm(action, 'post', fields, { ...order, amountFen: 1 }));
+});
+
+test('purchase page retains free access, accessible errors, recovery and safe SDK form rendering', () => {
+  const html = fs.readFileSync('docs/purchase/index.html', 'utf8');
+  const script = fs.readFileSync('docs/assets/purchase.js', 'utf8');
+  assert.match(html, /公测仍可免费体验/);
+  assert.match(html, /role="status" aria-live="polite"/);
+  assert.match(html, /id="create-order"[^>]+disabled/);
+  assert.match(html, /id="restore-form"/);
+  assert.match(script, /HTMLFormElement\.prototype\.submit\.call\(form\)/);
+  assert.doesNotMatch(script, /\.innerHTML\s*=|document\.write|location\.href\s*=.*form/);
+  assert.match(script, /controller\.abort\(\)/);
+  assert.equal(core.stateLabel({ state: 'pending', mode: 'production' }), '待确认付款');
+  assert.equal(core.stateLabel({ state: 'paid', mode: 'sandbox' }), '沙箱付款已确认');
+});
