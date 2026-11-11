@@ -1,9 +1,9 @@
 {
   "approved_version": "2.8.2",
-  "reviewed_at": "2026-11-09",
-  "basis": "Current content reviewed against product-baseline.md; historical release Markdown retained.",
+  "reviewed_at": "2026-11-11",
+  "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained.",
   "sources": {
-    "docs/content/about.md": "7531386a0200fb88d165e9ac42dc7aea02851982866979202596f1ae0b47533a",
+    "docs/content/about.md": "dd58a76cbe78e406374ec61ce5aa982cdce38890285f612dc5bd2eed1b71addd",
     "docs/content/changelog/v1.0.1.md": "5c101e9638e80a4b9e48898b9b258b81a80bb98758e705bad96f4b6fa4a48450",
     "docs/content/changelog/v1.0.3.md": "566759f6bb38785d36400b3684bf6a13ff3a8e3f3d8dfd572bd03e8adf89dc2b",
     "docs/content/changelog/v1.0.4.md": "e39b9f1672e53ed1251b8988fcc697e16c402f2ffd127586aca4c37efbe8a187",
@@ -29,10 +29,12 @@
     "docs/content/changelog/v2.6.0.md": "488e00c2c536abe80e950bb57c48ff86b7c0d9bc4c60e121bcce319a28e7d752",
     "docs/content/changelog/v2.7.0.md": "8bee07db36cbf08a46a066655fa43e943430d6a5122b160147366b1cf8e29e39",
     "docs/content/changelog/v2.8.2.md": "96fb9a0697b3039ab66586c27a423a45ad328efef3b98512bf9b6e4b8c7c716c",
-    "docs/content/download.md": "fe24b6ea5f15dbf7a72853ba56bcb3635be1947c23bbbbc20835239feeb334f9",
-    "docs/content/faq.md": "4a315d9217cc7f1521bdbf76e481d558cbdf6906523ae2cb2840849956218435",
+    "docs/content/download.md": "319e27ee26ec03ddf98830f164163cbb05074fdd31e695c8c580fb780e12d139",
+    "docs/content/faq.md": "f503f370da1878eca00fdd3070513d0e5f66d34d694e6223ba6b2e59958c72b4",
     "docs/content/manual.md": "92ac5a5e0c7d1435aef786b23508ef0359e34585b86c0974829a5fabdfe54a7e",
-    "docs/content/privacy.md": "bdff51a5aa7e2e73823c5141a561e8d11eece7228d8f2d6a6dcd04a721f02b3b",
+    "docs/content/privacy.md": "b5920dbb39dcd8265277b0fabade251e42995a552561af14d686eff7783abc7d",
+    "docs/content/refund.en.md": "84f4f338b9b2716534c7e2f8d7575894d20db7e0758b49ca1fcd9528bd4ceb15",
+    "docs/content/refund.md": "64d827a1f843f59b47b59b58e147e31759b51303b609f41f5da221a5fd4f70e7",
     "docs/content/requirements.md": "cf959eb2f3f9ae30144cea1850fdd312bfb86d59a4fffeeab4641ef9ee4cf46c",
     "docs/content/scenes/find-similar-images.md": "74b4fc6fb886b93c46645a96ad9bf586ea62124719fba2863571832b5f3acbbe",
     "docs/content/scenes/index.md": "f67b15a56a77ce1ad0e50bb0d4f51412d674a04f76a51c265005aa1995b6c6b8",
@@ -40,6 +42,8 @@
     "docs/content/scenes/organize-media-by-person.md": "a0d69cf1d6ec7fafd29cb1cfc8eccb6ddbbde20d3fb8d71a7e21128cdc5fc15c",
     "docs/content/scenes/search-video-dialogue.md": "26b4d8ad53e8965f35e6353700a6283dcb2f275a7754ef2471ccb81fb3322d53",
     "docs/content/scenes/send-shots-to-editors.md": "54f83d1c60675ae5b3eee94cef9539a2d6c8c4e3735cd29100ccd6ca309b2057",
-    "docs/content/scenes/share-media-on-lan.md": "3e6aa10863f5058e1908881000a439139760d48d89f6d87ca6d216f5df5cb490"
+    "docs/content/scenes/share-media-on-lan.md": "3e6aa10863f5058e1908881000a439139760d48d89f6d87ca6d216f5df5cb490",
+    "docs/content/terms.en.md": "682cf5c7dd6aa1ff8375ec09a805734848447c9d98b17831b2308fa490577271",
+    "docs/content/terms.md": "a46b2ac3f67723557c427d5d0b0814cab9246e122f9433235d6c5174adffa30a"
   }
 }

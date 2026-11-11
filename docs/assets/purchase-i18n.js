@@ -1,0 +1,182 @@
+(function () {
+  'use strict';
+  const english = {
+    '购买素刀 · 买断授权': 'Buy ClipKnife · Perpetual license',
+    '购买素刀买断授权，通过 Creem 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，公测期间仍可免费下载体验。': 'Buy a perpetual ClipKnife license with Creem and retrieve your activation code after payment. Check this page for availability. The public beta remains free.',
+    '跳转到购买内容': 'Skip to checkout',
+    '素刀首页': 'ClipKnife home',
+    '官网导航': 'Website navigation',
+    '使用手册': 'User manual',
+    '免费下载体验': 'Download free trial',
+    '为你的素材，留一把好用的刀。': 'A sharper tool for your media library.',
+    '一次购买，': 'Buy once.',
+    '专注创作。': 'Keep creating.',
+    '素刀买断授权。整理本地素材，用一句话找到需要的画面。': 'A perpetual ClipKnife license. Organize your local media and find the shot you need with a simple description.',
+    '一次付费': 'One-time payment',
+    '正在确认付款币种与价格。': 'Checking currency and price…',
+    '授权方式': 'License',
+    '买断授权，无订阅扣款': 'Perpetual license, no subscription',
+    '设备范围': 'Devices',
+    '每份授权最多': 'Up to',
+    '台设备': 'devices per license',
+    '交付方式': 'Delivery',
+    '确认到账后，在本页领取激活码': 'Retrieve your activation code here after payment is verified',
+    '适用平台': 'Platform',
+    '查看系统要求': 'System requirements',
+    '公测仍可免费体验': 'The public beta is still free',
+    '应用在公测期间自动激活，无需先购买。你可以先下载体验，再决定是否购买。': 'The app activates automatically during the public beta. Try it for free before deciding to buy.',
+    '先免费试用': 'Try it for free',
+    'Creem 付款': 'Creem checkout',
+    '沙箱测试': 'Test mode',
+    '购买买断授权': 'Buy a perpetual license',
+    '正在确认购买入口…': 'Checking checkout availability…',
+    '创建订单': 'Create order',
+    '重新检查购买入口': 'Check availability again',
+    '订单号': 'Order ID',
+    '订单状态': 'Status',
+    '订单金额': 'Amount',
+    '先保存订单凭证': 'Save your order receipt first',
+    '凭证用于恢复订单和领取激活码，请妥善保管，不要发到公开反馈区。': 'Use this receipt to restore your order and retrieve your activation code. Keep it private; do not post it publicly.',
+    '保存订单凭证': 'Save order receipt',
+    '我已保存凭证': 'I have saved my receipt',
+    '前往 Creem 付款': 'Continue to Creem',
+    '你的激活码': 'Your activation code',
+    '复制激活码': 'Copy activation code',
+    '在素刀的授权页面兑换。请保留订单凭证，方便以后查询。': 'Redeem this code on the licensing page in ClipKnife. Keep your receipt to look up this order later.',
+    '刷新付款结果': 'Refresh payment status',
+    '购买另一份授权': 'Buy another license',
+    '支付由 Creem 处理。若已扣款但结果未更新，请勿重复付款，服务端会继续核对。': 'Payment is processed by Creem. If you have been charged, do not pay again. We will keep checking your payment.',
+    '已有订单，恢复查询': 'Restore an existing order',
+    '订单凭证': 'Order receipt',
+    '粘贴已保存文件中的订单凭证': 'Paste the receipt from your saved file',
+    '恢复订单': 'Restore order',
+    '购买前了解': 'Before you buy',
+    '购买后如何使用？': 'How do I activate my license?',
+    '付款确认后，本页显示激活码。在素刀的授权页面兑换即可；首次激活与许可验证需要联网。': 'After payment is verified, your activation code appears here. Redeem it on the licensing page in ClipKnife. Initial activation and license verification require internet access.',
+    '付款中断了怎么办？': 'What if checkout is interrupted?',
+    '保留当前订单，刷新付款结果。换浏览器时，可粘贴已保存的订单凭证恢复查询。': 'Keep this order and refresh its payment status. In another browser, paste your saved receipt to restore the order.',
+    '需要退款或帮助？': 'Need a refund or help?',
+    '付款后 7 天内且未激活可申请退款。购买前请阅读': 'Refunds are available within seven days of payment for unactivated orders. Before buying, read the ',
+    '服务条款': 'Terms of Service',
+    '退款说明': 'Refund Policy',
+    '隐私说明': 'Privacy Notice',
+    '、': ', ',
+    '和': ' and ',
+    '。': '.',
+    '付款后 7 天内且未激活可申请退款；已激活订单不适用自愿退款，法定权利除外。': 'Refunds are available within seven days of payment for unactivated orders. Activated orders are excluded from voluntary refunds; statutory rights remain. ',
+    '查看退款说明': 'Read the Refund Policy',
+    '联系客服：': 'Contact support: ',
+    '。请提供订单号，不要发送激活码或完整订单凭证。': '. Include your order ID, not your activation code or full order receipt.',
+    '请从': 'Contact support through the',
+    '关于素刀': 'About ClipKnife',
+    '页面联系支持。提供订单号即可，不要公开激活码或订单凭证。退款结果以支付服务的处理状态及本站核对结果为准。': 'page. Share only your order ID, never your activation code or receipt. Refund status is confirmed with the payment provider.',
+    '素刀 · 本地素材管理与自然语言检索': 'ClipKnife · Local media management and natural-language search',
+    '联网与隐私': 'Privacy and connectivity',
+    '常见问题': 'FAQ',
+    '返回首页': 'Back to home',
+    '支付宝': 'Alipay',
+    '{provider} 付款': '{provider} checkout',
+    '前往 {provider} 付款': 'Continue to {provider}',
+    '支付由 {provider} 处理。若已扣款但结果未更新，请勿重复付款，服务端会继续核对。': 'Payment is processed by {provider}. If you have been charged, do not pay again. We will keep checking your payment.',
+    '使用 {provider} 付款，确认到账后领取激活码。': 'Pay with {provider} and retrieve your activation code after payment is verified.',
+    '当前为沙箱测试，不产生真实付款或授权。': 'Test mode: no real charges or licenses.',
+    '购买入口暂未开放，请先免费下载体验。': 'Checkout is not available yet. You can download the free trial.',
+    '暂时无法确认购买入口，请稍后重试或先免费下载体验。': 'Could not check checkout availability. Try again later or download the free trial.',
+    '待开放': 'Coming soon',
+    '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。': 'Applicable taxes are extra. Creem will show the tax and total at checkout.',
+    '商品价格已含适用税费，结账时请核对币种与应付总额。': 'Applicable taxes are included. Check the currency and total at checkout.',
+    '正式开放后会在此显示付款币种与价格。': 'Payment currency and price will be confirmed here when checkout opens.',
+    '待确认付款': 'Awaiting payment',
+    '沙箱付款已确认': 'Test payment confirmed',
+    '已付款': 'Paid',
+    '已关闭': 'Closed',
+    '已全额退款': 'Fully refunded',
+    '订单争议处理中': 'Payment disputed',
+    '状态待核对': 'Status awaiting verification',
+    '沙箱测试完成': 'Test payment complete',
+    '此订单仅用于沙箱测试，不发放真实授权。': 'This is a test order. No real license is issued.',
+    '付款创建结果待确认，请联系支持并提供订单号，勿重复付款。': 'Checkout creation is awaiting confirmation. Contact support with your order ID. Do not pay again.',
+    '订单存在付款争议，授权已暂停。请联系支持核对。': 'This payment is disputed and the license is suspended. Contact support for help.',
+    '订单已超过付款时间，正在核对最终状态。若已扣款，请勿重复付款。': 'The payment window has expired. We are checking the final status. If charged, do not pay again.',
+    '付款结果尚未确认，服务端会继续核对。若已扣款，请勿重复付款。': 'Payment is not yet confirmed. We will keep checking. If charged, do not pay again.',
+    '付款已确认，请保存订单凭证与激活码。': 'Payment confirmed. Save your order receipt and activation code.',
+    '浏览器无法保存订单凭证。请允许本站本地存储后再购买。': 'Your browser cannot save the receipt. Allow local storage for this site before purchasing.',
+    '浏览器未能读取订单凭证，可在下方恢复订单。': 'Your browser could not read the receipt. Restore your order below.',
+    '暂时无法处理请求，请稍后再试。': 'The request could not be processed. Please try again later.',
+    '请求未完成，请稍后重试。': 'The request did not complete. Please try again.',
+    '创建订单过于频繁，请稍后再试。': 'Too many order requests. Please try again later.',
+    '订单不存在或凭证无效，请检查订单凭证和支付环境。': 'Order not found or receipt invalid. Check your receipt and payment environment.',
+    '付款来源不受信任，请从官网重新打开购买页。': 'This payment request is not allowed. Open checkout from the official website.',
+    '订单状态或商品配置已变化，请刷新订单或联系支持。': 'The order or product configuration has changed. Refresh the order or contact support.',
+    '请求参数无效，请检查订单凭证后重试。': 'Invalid request. Check your order receipt and try again.',
+    '付款暂未就绪，请刷新订单；若已扣款，请勿重复付款。': 'Checkout is not ready. Refresh the order. If charged, do not pay again.',
+    '请确认订单凭证文件已保存，再勾选下方选项。': 'Confirm the receipt file was saved, then select the checkbox below.',
+    '素刀订单-': 'ClipKnife-order-',
+    '激活码已复制。': 'Activation code copied.',
+    '请选中激活码手动复制。': 'Select and copy the activation code manually.',
+    '无法清理当前订单凭证，请稍后重试。': 'Could not clear the current receipt. Please try again later.',
+    '请先保留上一份订单凭证，再创建新订单。': 'Keep your previous receipt before creating a new order.',
+    '请粘贴完整的订单凭证。': 'Paste your complete order receipt.',
+    '订单凭证格式不正确，请从已保存的文件完整复制。': 'Invalid receipt format. Copy the complete receipt from your saved file.',
+    '付款订单校验失败。': 'Payment order verification failed.',
+    '付款地址校验失败。': 'Payment URL verification failed.',
+    '订单金额尚未确认。': 'The order amount is not confirmed.',
+    '付款表单不可用。': 'The payment form is unavailable.',
+    '付款地址校验失败，请稍后重试。': 'Payment URL verification failed. Please try again later.',
+    '付款表单无效。': 'Invalid payment form.',
+    '付款表单格式无效。': 'Invalid payment form.',
+    '付款表单校验失败。': 'Payment form verification failed.',
+  };
+  const storageKey = 'clipknife-home-language';
+  let language = 'zh-CN';
+  function translate(source, values = {}) {
+    const key = source.replace(/\s+/g, ' ').trim();
+    const template = language === 'en' && Object.hasOwn(english, key) ? english[key] : source;
+    return template.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+  }
+  function preference() {
+    try { return window.localStorage.getItem(storageKey); } catch { return null; }
+  }
+  const texts = [], attributes = [];
+  const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.closest('script, style, noscript, [data-purchase-language-switch]')) continue;
+    const source = node.nodeValue;
+    if (Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) texts.push({ node, source });
+  }
+  const names = ['aria-label', 'title', 'placeholder', 'content'];
+  document.querySelectorAll(names.map(name => '[' + name + ']').join(',')).forEach(node => {
+    if (node.closest('[data-purchase-language-switch]')) return;
+    names.forEach(name => {
+      const source = node.getAttribute(name);
+      if (source && Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) attributes.push({ node, name, source });
+    });
+  });
+  const buttons = [...document.querySelectorAll('[data-purchase-language]')];
+  const policyLinks = [...document.querySelectorAll('[data-policy-link]')].map(node => ({ node, href: node.getAttribute('href') }));
+  function setLanguage(next, persist = false) {
+    if (next !== 'en' && next !== 'zh-CN') return;
+    language = next;
+    document.documentElement.lang = language;
+    texts.forEach(({ node, source }) => { node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source)); });
+    attributes.forEach(({ node, name, source }) => node.setAttribute(name, translate(source)));
+    policyLinks.forEach(({ node, href }) => node.setAttribute('href', href + (language === 'en' ? 'en/' : '')));
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.purchaseLanguage === language)));
+    if (persist) { try { window.localStorage.setItem(storageKey, language); } catch { /* Switching still works on this page. */ } }
+    document.dispatchEvent(new CustomEvent('clipknife:languagechange', { detail: { language } }));
+  }
+  window.ClipKnifePurchaseI18n = {
+    translate,
+    errorSource: error => error instanceof Error && Object.hasOwn(english, error.message) ? error.message : '请求未完成，请稍后重试。',
+  };
+  setLanguage(preference() === 'en' ? 'en' : 'zh-CN');
+  buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.purchaseLanguage, true)));
+  document.querySelectorAll('[data-purchase-language-switch]').forEach(control => { control.hidden = false; });
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) setLanguage(preference() === 'en' ? 'en' : 'zh-CN');
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) { const saved = preference(); if (saved === 'en' || saved === 'zh-CN') setLanguage(saved); }
+  });
+})();

@@ -5,6 +5,20 @@ const test = require('node:test');
 const { fixture, html, root } = require('./helpers/home-language-fixture.cjs');
 const key = 'clipknife-home-language';
 
+test('homepage picks up checkout language changes across tabs and back navigation', () => {
+  const f = fixture();
+  f.storage.set(key, 'en'); f.dispatchWindow('storage', { key });
+  assert.equal(f.document.documentElement.lang, 'en');
+  const policyLinks = f.document.querySelectorAll('[data-policy-link]');
+  assert.equal(policyLinks.length, 2);
+  assert.ok(policyLinks.every(node => /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
+  f.storage.set(key, 'zh-CN'); f.dispatchWindow('pageshow', { persisted: true });
+  assert.equal(f.document.documentElement.lang, 'zh-CN');
+  assert.ok(policyLinks.every(node => /\/(terms|refund)\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
+  f.selectLanguage('en'); f.selectLanguage('en');
+  assert.ok(policyLinks.every(node => /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
+});
+
 test('homepage defaults to Chinese and exposes synchronized, native language buttons', () => {
   const f = fixture();
   assert.equal(f.document.documentElement.lang, 'zh-CN');
@@ -57,7 +71,7 @@ test('purchase pricing follows the selected language while the current beta offe
       assert.ok(content.includes(amount), `Missing ${currency} price in ${selector}`);
       assert.ok(!content.includes(otherAmount), `Wrong currency price in ${selector}`);
     }
-    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, amount === 'CNY 99' ? 'Free for now' : '限时免费');
+    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, amount === 'USD 19.90' ? 'Free for now' : '限时免费');
     const originalPrice = page.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
     assert.equal(originalPrice.textContent, amount, 'The regular purchase price is struck through next to the current offer');
     const schema = JSON.parse(page.document.querySelector('script[type="application/ld+json"]').textContent);
@@ -70,12 +84,12 @@ test('purchase pricing follows the selected language while the current beta offe
       assert.ok(!description.includes(otherAmount));
     }
   };
-  assertPricing(f, '99 元人民币', 'CNY', 'US$15');
+  assertPricing(f, '19.90 美元', 'USD', 'CNY 99');
   f.selectLanguage('en');
-  assertPricing(f, 'CNY 99', 'CNY', 'US$15');
-  assertPricing(fixture({ storage: f.storage }), 'CNY 99', 'CNY', 'US$15');
+  assertPricing(f, 'USD 19.90', 'USD', 'CNY 99');
+  assertPricing(fixture({ storage: f.storage }), 'USD 19.90', 'USD', 'CNY 99');
   f.selectLanguage('zh-CN', 1);
-  assertPricing(f, '99 元人民币', 'CNY', 'US$15');
+  assertPricing(f, '19.90 美元', 'USD', 'CNY 99');
 });
 
 test('mobile and desktop choices persist on reload, and Chinese copy restores exactly', () => {

@@ -11,7 +11,7 @@ function readFacts(root = path.resolve(__dirname, '..')) {
   if (facts.siteUrl !== 'https://clipknife.cn') throw new Error('Unexpected canonical origin');
   const download = new URL(facts.downloadUrl);
   if (download.protocol !== 'https:' || download.username || download.password || !decodeURIComponent(download.pathname).endsWith(`_${facts.version}_x64-setup.exe`)) throw new Error('Download must identify the public version over HTTPS');
-  if (facts.pricing.currency !== 'CNY' || facts.pricing.billing !== 'one-time' || facts.pricing.stage !== 'public-beta' || facts.pricing.currentPrice !== 0 || !Number.isFinite(facts.pricing.regularPrice) || facts.pricing.regularPrice <= 0) throw new Error('Review the public pricing contract before changing the offer');
+  if (facts.pricing.currency !== 'USD' || facts.pricing.billing !== 'one-time' || facts.pricing.stage !== 'public-beta' || facts.pricing.currentPrice !== 0 || !Number.isFinite(facts.pricing.regularPrice) || facts.pricing.regularPrice <= 0) throw new Error('Review the public pricing contract before changing the offer');
   if (!Number.isInteger(facts.minimumMemoryGB) || facts.minimumMemoryGB < 1 || typeof facts.description !== 'string' || !facts.description.trim()) throw new Error('Invalid public requirements or description');
   return facts;
 }

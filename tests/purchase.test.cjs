@@ -6,7 +6,45 @@ const core = require('../docs/assets/purchase-core.js');
 test('receipt is opaque, recoverable and rejects URL/query injection', () => {
   const receipt = { orderId: 'CK' + 'a'.repeat(32), token: 'b'.repeat(43) };
   assert.deepEqual(core.parseReceipt(core.serializeReceipt(receipt)), receipt);
+  const creemReceipt = { ...receipt, orderId: 'CR' + 'f'.repeat(32) };
+  assert.deepEqual(core.parseReceipt(core.serializeReceipt(creemReceipt)), creemReceipt);
   for (const input of ['', 'https://example.com/', 'CKwrong:secret', core.serializeReceipt(receipt) + '?x=1']) assert.throws(() => core.parseReceipt(input));
+});
+
+test('Creem redirect binds the session to the order and payment environment', () => {
+  const order = { id: 'CR' + 'a'.repeat(32), provider: 'creem', mode: 'sandbox' };
+  const response = { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode, checkoutId: 'ch_Test', checkoutUrl: 'https://www.creem.io/test/payment/prod_Test/ch_Test' };
+  assert.equal(core.validateCheckoutRedirect(response, order), response.checkoutUrl);
+  for (const change of [{ orderId: 'CR' + 'b'.repeat(32) }, { mode: 'production' }, { provider: 'alipay' }, { checkoutId: 'ch_Other' },
+    { checkoutUrl: 'https://www.creem.io.evil.invalid/test/payment/prod_Test/ch_Test' }, { checkoutUrl: 'https://www.creem.io/payment/prod_Test/ch_Test' },
+    { checkoutUrl: 'https://user@www.creem.io/test/payment/prod_Test/ch_Test' }, { checkoutUrl: 'javascript:alert(1)' }]) {
+    assert.throws(() => core.validateCheckoutRedirect({ ...response, ...change }, order));
+  }
+  const live = { ...order, mode: 'production' };
+  assert.equal(core.validateCheckoutRedirect({ ...response, mode: 'production', checkoutUrl: 'https://www.creem.io/payment/prod_Test/ch_Test' }, live), 'https://www.creem.io/payment/prod_Test/ch_Test');
+  for (const host of ['creem.io', 'www.creem.io']) for (const route of ['payment', 'checkout']) {
+    const sandboxUrl = `https://${host}/test/${route}/prod_Test/ch_Test`, liveUrl = `https://${host}/${route}/prod_Test/ch_Test`;
+    assert.equal(core.validateCheckoutRedirect({ ...response, checkoutUrl: sandboxUrl }, order), sandboxUrl);
+    assert.equal(core.validateCheckoutRedirect({ ...response, mode: 'production', checkoutUrl: liveUrl }, live), liveUrl);
+    assert.throws(() => core.validateCheckoutRedirect({ ...response, checkoutUrl: liveUrl }, order));
+    assert.throws(() => core.validateCheckoutRedirect({ ...response, mode: 'production', checkoutUrl: sandboxUrl }, live));
+  }
+});
+
+test('currency is explicit and pending recovery or environment mismatch cannot start another payment', () => {
+  assert.equal(core.money(1490, 'USD'), 'USD 14.90');
+  assert.equal(core.money(9900, 'CNY'), 'CNY 99.00');
+  assert.throws(() => core.money(null, 'USD'));
+  assert.throws(() => core.money(1490, ''));
+  const order = { provider: 'creem', mode: 'sandbox', state: 'pending', expiresAt: null };
+  const catalog = { provider: 'creem', mode: 'sandbox', available: true };
+  assert.equal(core.canPay(order, catalog), true);
+  assert.equal(core.canPay({ ...order, checkoutRecoveryRequired: true }, catalog), false);
+  assert.equal(core.canPay({ ...order, state: 'refunded' }, catalog), false);
+  assert.equal(core.canPay(order, { ...catalog, mode: 'production' }), false);
+  assert.equal(core.canPay(order, { ...catalog, provider: 'alipay' }), false);
+  assert.equal(core.canPay(order, { ...catalog, available: false }), false);
+  assert.equal(core.stateLabel({ state: 'disputed' }), '订单争议处理中');
 });
 test('payment form is POST-only, environment-pinned and bound to the exact order amount', () => {
   const order = { id: 'CK' + 'a'.repeat(32), mode: 'sandbox', amountFen: 9900 };

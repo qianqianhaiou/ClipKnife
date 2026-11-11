@@ -9,6 +9,7 @@ const escape = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 const plain = (value) => value.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 const json = (value) => JSON.stringify(value, null, 2).replace(/</g, '\\u003c');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 function files(root, directory) {
   return fs.readdirSync(path.join(root, directory), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en')).flatMap((entry) => {
     const file = `${directory}/${entry.name}`;
@@ -26,6 +27,11 @@ function faqEntities(markdown) {
 function template(page, facts, markdown) {
   const prefix = '../'.repeat(page.route.split('/').length);
   const url = `${facts.siteUrl}/${page.route}/`;
+  const policy = page.route.match(/^(terms|refund)(?:\/en)?$/)?.[1];
+  const en = Boolean(policy && page.route.endsWith('/en'));
+  const language = en ? 'en' : 'zh-CN';
+  const labels = { '首页': 'Home', '使用场景': 'Use cases', '使用手册': 'User manual', '常见问题': 'FAQ', '更新日志': 'Changelog', '下载': 'Download' };
+  const label = (text) => en ? labels[text] : text;
   const title = renderMarkdown(markdown).toc.find((entry) => entry.level === 1)?.text;
   if (!title) throw new Error(`Missing title: ${page.source}`);
   const isScene = page.route.startsWith('scenes/');
@@ -33,14 +39,14 @@ function template(page, facts, markdown) {
   const schema = {
     '@context': 'https://schema.org', '@graph': [
       { '@type': type, '@id': `${url}#page`, url, name: title, ...(type === 'Article' ? { headline: title } : {}),
-        description: page.description, inLanguage: 'zh-CN', dateModified: page.reviewedAt,
+        description: page.description, inLanguage: language, dateModified: page.reviewedAt,
         author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
         isPartOf: { '@id': `${facts.siteUrl}/#website` }, mainEntityOfPage: url,
         ...(page.route === 'faq' ? { mainEntity: faqEntities(markdown) } : {}),
         ...(page.route === 'download' ? { mainEntity: { '@id': `${facts.siteUrl}/#software` } } : {}),
       },
       { '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: `${facts.siteUrl}/` },
+        { '@type': 'ListItem', position: 1, name: label('首页'), item: `${facts.siteUrl}/` },
         ...(isScene ? [{ '@type': 'ListItem', position: 2, name: '使用场景', item: `${facts.siteUrl}/scenes/` }] : []),
         { '@type': 'ListItem', position: isScene ? 3 : 2, name: page.label, item: url },
       ] },
@@ -48,9 +54,9 @@ function template(page, facts, markdown) {
     ],
   };
   const nav = [['scenes', '使用场景'], ['manual', '使用手册'], ['faq', '常见问题'], ['changelog', '更新日志'], ['download', '下载']]
-    .map(([route, label]) => `<a href="${prefix}${route}/"${page.route === route ? ' aria-current="page"' : ''}>${label}</a>`).join('\n');
+    .map(([route, text]) => `<a href="${prefix}${route}/"${page.route === route ? ' aria-current="page"' : ''}>${label(text)}</a>`).join('\n');
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -58,6 +64,7 @@ function template(page, facts, markdown) {
   <meta name="description" content="${escape(page.description)}" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="${url}" />
+${policy ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${policy}/" />\n  <link rel="alternate" hreflang="en" href="${facts.siteUrl}/${policy}/en/" />\n` : ''}\
   <link rel="icon" type="image/png" href="${prefix}assets/icon.png" />
   <link rel="stylesheet" href="${prefix}assets/utilities.css" />
   <link rel="stylesheet" href="${prefix}assets/styles.css" />
@@ -69,23 +76,25 @@ function template(page, facts, markdown) {
   <script type="application/ld+json">${json(schema)}</script>
 </head>
 <body class="guide-page">
-<a class="skip-link" href="#main-content">跳转到正文</a>
+<a class="skip-link" href="#main-content">${en ? 'Skip to content' : '跳转到正文'}</a>
   <header class="doc-header">
-    <a href="${prefix}" class="doc-brand" aria-label="返回素刀首页"><img src="${prefix}assets/icon.png" alt="" /><span>素刀 · ClipKnife</span></a>
-    <nav class="doc-nav" aria-label="官网导航">${nav}</nav>
+    <a href="${prefix}" class="doc-brand" aria-label="${en ? 'ClipKnife home' : '返回素刀首页'}"><img src="${prefix}assets/icon.png" alt="" /><span>${en ? 'ClipKnife' : '素刀 · ClipKnife'}</span></a>
+    <nav class="doc-nav" aria-label="${en ? 'Website navigation' : '官网导航'}">${nav}</nav>
   </header>
   <main id="main-content" class="doc-shell">
-    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"></nav></aside>
+    <aside class="doc-sidebar" aria-label="${en ? 'Page contents' : '页面目录'}"><p class="doc-sidebar-title">${en ? 'Contents' : '目录'}</p><nav id="docToc"></nav></aside>
     <article class="doc-article">
-      <p class="doc-kicker"><a href="${prefix}">首页</a> / ${isScene ? `<a href="${prefix}scenes/">使用场景</a> / ` : ''}${escape(page.label)}</p>
-      <p class="doc-review">适用版本 ${facts.version} · 核对日期 <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
-      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <p class="doc-kicker"><a href="${prefix}">${label('首页')}</a> / ${isScene ? `<a href="${prefix}scenes/">使用场景</a> / ` : ''}${escape(page.label)}</p>
+      <p class="doc-review">${policy ? (en ? 'Updated' : '更新日期') : `适用版本 ${facts.version} · 核对日期`} <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
+${policy ? `      <nav class="doc-nav" aria-label="Language / 语言"><a href="${prefix}${policy}/" lang="zh-CN" hreflang="zh-CN"${!en ? ' aria-current="page"' : ''}>中文</a><a href="${prefix}${policy}/en/" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>English</a></nav>\n` : ''}\
+      <div id="docStatus" class="doc-status" hidden>${en ? 'Loading document' : '正在加载文档'}</div>
       <div class="doc-content" data-doc-src="${prefix}${page.source.slice('docs/'.length)}"></div>
     </article>
   </main>
-  <footer class="geo-footer" aria-label="产品资料">
-    <a href="${prefix}download/">下载与价格</a><a href="${prefix}requirements/">系统要求</a><a href="${prefix}privacy/">联网与隐私</a><a href="${prefix}about/">关于素刀</a>
-    <a href="${facts.repositoryUrl}/issues">反馈问题</a>
+  <footer class="geo-footer" aria-label="${en ? 'Product information' : '产品资料'}">
+    <a href="${prefix}download/">${en ? 'Download and pricing' : '下载与价格'}</a><a href="${prefix}requirements/">${en ? 'System requirements' : '系统要求'}</a><a href="${prefix}privacy/">${en ? 'Privacy (Chinese)' : '联网与隐私'}</a><a href="${prefix}about/">${en ? 'About ClipKnife' : '关于素刀'}</a>
+    <a href="${prefix}terms/${en ? 'en/' : ''}">${en ? 'Terms of Service' : '服务条款'}</a><a href="${prefix}refund/${en ? 'en/' : ''}">${en ? 'Refund Policy' : '退款说明'}</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="${facts.repositoryUrl}/issues">${en ? 'Report an issue' : '反馈问题'}</a>
   </footer>
   <script src="${prefix}assets/docs.js"></script>
 </body>
@@ -115,6 +124,8 @@ function run(mode, root = path.resolve(__dirname, '..')) {
   const facts = readFacts(root);
   const pages = JSON.parse(read('manual/site-pages.json'));
   const audit = JSON.parse(read('manual/content-review.json'));
+  const reviewedAt = audit.reviewed_at ?? facts.reviewedAt;
+  if (!validDate(reviewedAt) || reviewedAt < facts.reviewedAt) throw new Error('Invalid content review date');
   const dimensions = JSON.parse(read('docs/assets/image-dimensions.json'));
   if (audit.approved_version !== facts.version || !audit.sources || typeof audit.sources !== 'object') throw new Error('Content review must match the public version');
   const source = (file) => {
@@ -129,7 +140,7 @@ function run(mode, root = path.resolve(__dirname, '..')) {
   for (const page of pages) {
     if (!/^[a-z0-9.-]+(?:\/[a-z0-9.-]+)*$/.test(page.route) || page.route.includes('..') || routes.has(page.route)) throw new Error('Invalid or duplicate page route');
     routes.add(page.route);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(page.reviewedAt) || page.reviewedAt !== facts.reviewedAt) throw new Error('Page review date must match facts');
+    if (!validDate(page.reviewedAt) || page.reviewedAt < facts.reviewedAt || page.reviewedAt > reviewedAt) throw new Error('Page review date must be within the reviewed content period');
     const markdown = source(page.source);
     output.set(`docs/${page.route}/index.html`, renderDocument(template(page, facts, markdown), markdown, `${facts.siteUrl}/${page.route}/`));
     contentChanges.add(`docs/${page.route}/index.html`);
@@ -156,11 +167,11 @@ function run(mode, root = path.resolve(__dirname, '..')) {
     const file = 'docs' + new URL(url).pathname + 'index.html';
     if (!output.has(file)) throw new Error(`Sitemap page missing: ${url}`);
     const original = inputs.get(file)?.toString('utf8');
-    return contentChanges.has(file) && output.get(file) !== original ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${facts.reviewedAt}</lastmod>`) : entry;
+    return contentChanges.has(file) && output.get(file) !== original ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${reviewedAt}</lastmod>`) : entry;
   });
   for (const [file] of output) {
     const url = facts.siteUrl + '/' + file.slice('docs/'.length).replace(/index\.html$/, '');
-    if (!locations.has(url)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc><lastmod>${facts.reviewedAt}</lastmod></url>\n</urlset>`);
+    if (!locations.has(url)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc><lastmod>${reviewedAt}</lastmod></url>\n</urlset>`);
   }
   output.set('docs/sitemap.xml', sitemap);
   const changed = [...output].filter(([file, content]) => inputs.get(file)?.toString('utf8') !== content);

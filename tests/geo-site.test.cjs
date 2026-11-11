@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 45 canonical pages, including checkout, are reachable and their local links, anchors and schema resolve', () => {
+test('all 49 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 45);
-  assert.equal(result.reachable, 45);
+  assert.equal(result.pages, 49);
+  assert.equal(result.reachable, 49);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 45, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 49, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 
@@ -33,13 +33,16 @@ test('visible download links, guide versions and public pricing agree with the r
   }
   for (const file of ['manual', 'faq']) {
     const source = read(`docs/content/${file}.md`);
+    const page = JSON.parse(read('manual/site-pages.json')).find(page => page.route === file);
     assert.ok(source.includes(`Windows x64，v${facts.version}`));
-    assert.ok(source.includes(`更新时间：${facts.reviewedAt}`));
+    assert.ok(source.includes(`更新时间：${page.reviewedAt}`));
   }
-  assert.match(read('docs/content/download.md'), /人民币 99 元买断制/);
-  assert.match(read('docs/content/download.md'), /当前体验价为 0 元/);
-  assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|priceCurrency: 'USD'/);
-  assert.equal(facts.pricing.regularPrice, 99);
+  assert.match(read('docs/content/download.md'), /USD 19\.90（美元）/);
+  assert.match(read('docs/content/download.md'), /当前公测阶段限时免费体验/);
+  assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|CNY 99|priceCurrency: 'CNY'/);
+  assert.match(read('docs/assets/home-i18n.js'), /priceCurrency: 'USD'/);
+  assert.equal(facts.pricing.regularPrice, 19.9);
+  assert.equal(facts.pricing.currency, 'USD');
   assert.equal(facts.pricing.currentPrice, 0);
 });
 
@@ -120,6 +123,44 @@ test('reviewed sources generate readable answers and output is idempotent', (t) 
   assert.match(html, /Activation does; local processing uses installed components\./);
   assert.match(html, /"@type": "FAQPage"/);
   assert.match(html, /data-doc-prerendered="true"/);
+});
+
+test('policy translations are fully prerendered with matching locale, canonical and reciprocal language links', () => {
+  for (const route of ['terms', 'refund']) for (const language of ['zh-CN', 'en']) {
+    const en = language === 'en';
+    const html = read(`docs/${route}/${en ? 'en/' : ''}index.html`);
+    assert.match(html, new RegExp(`<html lang="${language}">`));
+    assert.ok(html.includes(`rel="canonical" href="https://clipknife.cn/${route}/${en ? 'en/' : ''}"`));
+    assert.ok(html.includes(`hreflang="zh-CN" href="https://clipknife.cn/${route}/"`));
+    assert.ok(html.includes(`hreflang="en" href="https://clipknife.cn/${route}/en/"`));
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(schema['@graph'][0].inLanguage, language);
+    assert.equal(schema['@graph'][0].dateModified, '2026-11-11');
+    assert.match(html, /data-doc-prerendered="true"/);
+    assert.match(html, /mailto:support@clipknife\.vip/);
+    assert.match(html, en ? /168 hours/ : /168 小时/);
+    assert.match(html, /aria-label="Language \/ 语言"/);
+  }
+});
+
+test('newly reviewed pages keep their own date while malformed or unreviewed dates cannot generate output', async (t) => {
+  for (const date of ['2026-11-11', '2026-11-12', '2026-02-30', '2026-11-08']) await t.test(date, t => {
+    const f = fixture(t);
+    const reviewFile = path.join(f.root, 'manual/content-review.json');
+    const review = JSON.parse(fs.readFileSync(reviewFile, 'utf8'));
+    review.reviewed_at = '2026-11-11'; fs.writeFileSync(reviewFile, JSON.stringify(review));
+    const pagesFile = path.join(f.root, 'manual/site-pages.json');
+    const pages = JSON.parse(fs.readFileSync(pagesFile, 'utf8'));
+    pages[0].reviewedAt = date; fs.writeFileSync(pagesFile, JSON.stringify(pages));
+    if (date === '2026-11-11') {
+      run('--write', f.root);
+      assert.match(fs.readFileSync(path.join(f.root, 'docs/faq/index.html'), 'utf8'), /datetime="2026-11-11"/);
+      assert.equal(run('--check', f.root).changed, 0);
+    } else {
+      assert.throws(() => run('--write', f.root), /Page review date/);
+      f.assertNoOutput();
+    }
+  });
 });
 test('changed sources, wrong review versions and unsafe routes are rejected before output', async (t) => {
   for (const variant of ['source', 'version', 'route']) await t.test(variant, (t) => {

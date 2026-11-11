@@ -3,7 +3,7 @@
   const gateways = { sandbox: 'https://openapi-sandbox.dl.alipaydev.com', production: 'https://openapi.alipay.com' };
   function parseReceipt(value) {
     if (typeof value !== 'string') throw new Error('请粘贴完整的订单凭证。');
-    const match = value.trim().match(/^(CK[a-f0-9]{32}):([A-Za-z0-9_-]{43})$/);
+    const match = value.trim().match(/^((?:CK|CR)[a-f0-9]{32}):([A-Za-z0-9_-]{43})$/);
     if (!match) throw new Error('订单凭证格式不正确，请从已保存的文件完整复制。');
     return { orderId: match[1], token: match[2] };
   }
@@ -25,9 +25,31 @@
     return { action: url.href, fields };
   }
   function stateLabel(order) {
-    return ({ pending: '待确认付款', paid: order.mode === 'sandbox' ? '沙箱付款已确认' : '已付款', closed: '已关闭', refunded: '已全额退款' })[order.state] || '状态待核对';
+    return ({ pending: '待确认付款', paid: order.mode === 'sandbox' ? '沙箱付款已确认' : '已付款', closed: '已关闭', refunded: '已全额退款', disputed: '订单争议处理中' })[order.state] || '状态待核对';
   }
-  const api = { parseReceipt, serializeReceipt, validatePaymentForm, stateLabel };
+  function validateCheckoutRedirect(response, order) {
+    if (order.provider !== 'creem' || response.provider !== 'creem' || response.kind !== 'redirect' ||
+        response.orderId !== order.id || response.mode !== order.mode || !['sandbox', 'production'].includes(order.mode) ||
+        typeof response.checkoutId !== 'string' || !/^ch_[A-Za-z0-9_]{1,96}$/.test(response.checkoutId) ||
+        typeof response.checkoutUrl !== 'string' || response.checkoutUrl.length > 2048) throw new Error('付款订单校验失败。');
+    const url = new URL(response.checkoutUrl);
+    const mainHost = url.hostname === 'creem.io' || url.hostname === 'www.creem.io';
+    const paths = order.mode === 'sandbox' ? ['/test/payment/', '/test/checkout/'] : ['/payment/', '/checkout/'];
+    if (url.protocol !== 'https:' || url.port || url.username || url.password || url.hash ||
+        !(mainHost ? paths.some(path => url.pathname.startsWith(path)) : url.hostname === 'checkout.creem.io') ||
+        url.pathname.split('/').at(-1) !== response.checkoutId || /%|\\/.test(url.pathname)) throw new Error('付款地址校验失败。');
+    return url.href;
+  }
+  function money(amountMinor, currency) {
+    if (!Number.isSafeInteger(amountMinor) || amountMinor < 0 || !/^[A-Z]{3}$/.test(currency)) throw new Error('订单金额尚未确认。');
+    return currency + ' ' + (amountMinor / 100).toFixed(2);
+  }
+  function canPay(order, catalog) {
+    return Boolean(order && catalog?.available && order.state === 'pending' && !order.checkoutRecoveryRequired &&
+      (order.provider || 'alipay') === (catalog.provider || 'alipay') && order.mode === catalog.mode &&
+      (!order.expiresAt || Date.parse(order.expiresAt) > Date.now()));
+  }
+  const api = { parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ClipKnifePurchase = api;
 })(typeof globalThis === 'object' ? globalThis : this);

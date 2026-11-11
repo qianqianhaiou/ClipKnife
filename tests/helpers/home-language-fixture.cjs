@@ -11,7 +11,7 @@ const decode = value => value.replace(/&(?:amp|quot|apos|lt|gt|copy|nbsp);/g, en
 
 // A small DOM double for the APIs used by home-i18n, populated from the actual HTML.
 // It does not render CSS or substitute for browser/visual verification.
-function fixture({ storage = new Map(), readError = false, writeError = false } = {}) {
+function fixture({ storage = new Map(), readError = false, writeError = false, htmlSource = html, scriptSource = script, globals = {} } = {}) {
   const elements = [], texts = [], stack = [], events = [];
   function matches(node, selector) {
     const match = selector.trim().match(/^([\w-]+)?(?:\[([\w:-]+)(?:="([^"]*)")?\])?$/);
@@ -24,7 +24,10 @@ function fixture({ storage = new Map(), readError = false, writeError = false } 
     const node = {
       tagName, attributes, parentElement, childNodes: [], listeners,
       hidden: Object.hasOwn(attributes, 'hidden'), value: attributes.value || '',
-      dataset: new Proxy({}, { get: (_, key) => attributes['data-' + key.replace(/[A-Z]/g, char => '-' + char.toLowerCase())] }),
+      dataset: new Proxy({}, {
+        get: (_, key) => attributes['data-' + key.replace(/[A-Z]/g, char => '-' + char.toLowerCase())],
+        set: (_, key, value) => { attributes['data-' + key.replace(/[A-Z]/g, char => '-' + char.toLowerCase())] = String(value); return true; },
+      }),
       getAttribute: name => attributes[name] ?? null,
       setAttribute: (name, value) => { attributes[name] = String(value); },
       addEventListener(name, callback) {
@@ -32,6 +35,8 @@ function fixture({ storage = new Map(), readError = false, writeError = false } 
         listeners.get(name).push(callback);
       },
       click() { for (const callback of listeners.get('click') || []) callback(); },
+      querySelector(selector) { return elements.find(candidate => candidate !== this && matches(candidate, selector) && candidate.closest('[id="' + attributes.id + '"]') === this) || null; },
+      focus() {},
       closest(selectors) {
         for (let current = this; current; current = current.parentElement) {
           if (selectors.split(',').some(selector => matches(current, selector))) return current;
@@ -52,7 +57,7 @@ function fixture({ storage = new Map(), readError = false, writeError = false } 
     texts.push(node);
   }
   const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'wbr']);
-  for (const token of html.matchAll(/<!--[\s\S]*?-->|<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>|<![^>]*>|<\/?[^>]+>|[^<]+/gi)) {
+  for (const token of htmlSource.matchAll(/<!--[\s\S]*?-->|<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>|<![^>]*>|<\/?[^>]+>|[^<]+/gi)) {
     const value = token[0];
     if (value.startsWith('<!')) continue;
     if (value.startsWith('</')) { stack.pop(); continue; }
@@ -88,13 +93,20 @@ function fixture({ storage = new Map(), readError = false, writeError = false } 
       for (const callback of listeners.get(event.type) || []) callback(event);
     },
   };
-  const window = { localStorage: {
+  const windowListeners = new Map();
+  const window = { addEventListener(name, callback) {
+    if (!windowListeners.has(name)) windowListeners.set(name, []);
+    windowListeners.get(name).push(callback);
+  }, localStorage: {
     getItem(key) { if (readError) throw new Error('Storage denied'); return storage.get(key) ?? null; },
     setItem(key, value) { if (writeError) throw new Error('Storage full'); storage.set(key, value); },
   } };
   class CustomEvent { constructor(type, options) { this.type = type; this.detail = options.detail; } }
-  vm.runInNewContext(script, { window, document, NodeFilter: { SHOW_TEXT: 4 }, CustomEvent });
+  const context = vm.createContext({ window, document, localStorage: window.localStorage, Error, NodeFilter: { SHOW_TEXT: 4 }, CustomEvent, ...globals });
+  vm.runInContext(scriptSource, context);
   return { document, window, texts, elements, storage, events,
+    run(source, extraGlobals = {}) { Object.assign(context, extraGlobals); vm.runInContext(source, context); },
+    dispatchWindow(name, event = {}) { for (const callback of windowListeners.get(name) || []) callback(event); },
     selectLanguage(language, index = 0) { document.querySelectorAll('[data-home-language="' + language + '"]')[index].click(); },
   };
 }

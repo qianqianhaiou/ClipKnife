@@ -28,7 +28,8 @@ for (const name of ['manual', 'faq']) {
   test(`${name}: published 2.8.2 operational guidance replaces development labels`, () => {
     const md = read(`docs/content/${name}.md`);
     assert.match(md, /适用(?:版本|范围)：Windows x64，v2\.8\.2/);
-    assert.match(md, /更新时间：2026-11-09/);
+    const page = require('../manual/site-pages.json').find(page => page.route === name);
+    assert.ok(md.includes(`更新时间：${page.reviewedAt}`));
     if (name === 'faq') assert.ok(md.includes('从分组中移出素材也只影响分组成员关系'));
     assert.ok(md.includes(entry));
     for (const term of ['我的分组', '添加到分组', '一次性导入', '单独添加的文件', '高级初始化', '从素材库移除', '原文件']) assert.ok(md.includes(term), term);
@@ -53,7 +54,7 @@ test('both static guides contain the exact Markdown render, with current sitemap
     const xml = read('docs/sitemap.xml');
     const row = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find((m) => m[1].includes(`<loc>https://clipknife.cn/${name}/</loc>`));
     assert.ok(row);
-    assert.match(row[1], /<lastmod>2026-11-09<\/lastmod>/);
+    assert.ok(row[1].includes(`<lastmod>${require('../manual/content-review.json').reviewed_at}</lastmod>`), 'Guide content and shared policy links must carry the latest review date');
   }
 });
 

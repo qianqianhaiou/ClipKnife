@@ -25,7 +25,7 @@
       "name": "素刀的本机处理、联网与数据传输说明",
       "description": "了解素刀本机建库、激活与许可验证、局域网共享、外部模型及诊断的数据范围。核心本地处理与可选数据传输分别说明，便于启用前判断。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-09",
+      "dateModified": "2026-11-11",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -77,9 +77,9 @@
 <a class="toc-link toc-level-2" href="#%E5%BD%93%E5%89%8D%E7%89%88%E6%9C%AC%E4%B8%8E%E8%B5%84%E6%96%99%E4%BE%9D%E6%8D%AE">当前版本与资料依据</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../">首页</a> / 联网与隐私</p>
-      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-11">2026-11-11</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="bdff51a5aa7e2e73823c5141a561e8d11eece7228d8f2d6a6dcd04a721f02b3b">
+      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="b5920dbb39dcd8265277b0fabade251e42995a552561af14d686eff7783abc7d">
 <h1 id="素刀的本机处理联网与数据传输说明">素刀的本机处理、联网与数据传输说明</h1>
 <p>素刀采用本地优先方式：核心建库和检索在用户电脑上运行。首次激活、许可验证与组件下载需要联网；局域网共享、外部模型和外部素材服务按启用的功能传输数据。</p>
 <p>本页说明当前公开版本 2.8.2 的产品边界，便于下载和启用功能前判断。它不替代外部供应商的隐私政策或对你所在网络环境的评估。</p>
@@ -90,7 +90,8 @@
 <p>首次激活、许可验证、更新检查、通知、组件下载及工具目录需要访问相关服务。工具箱入口需要获取当前工具目录；目录获取失败时，已安装工具也不能据此推断存在完整离线入口。</p>
 <p>产品运行还可能发生已定义的状态或事件上报。核心处理不上传原始素材的说明，不应扩展为“任何数据都不会离开本机”。</p>
 <h2 id="官网购买与订单凭证">官网购买与订单凭证</h2>
-<p><a href="../purchase/">官网购买页</a>开放时，支付由支付宝处理。素刀服务端保存核对与交付所需的订单号、金额、付款/退款状态和加密激活码，不通过购买页收集原始素材、搜索词或银行卡密码。下单防滥用使用网络地址的摘要，服务端运行日志仍可能包含既有的请求元数据。</p>
+<p><a href="../purchase/">官网购买页</a>开放时，页面会显示当前支付服务、付款币种和价格。使用 Creem 时，会跳转到 Creem 收银台；Creem 按结账需要收集邮箱、账单和付款信息，并处理付款与适用税费。其数据处理范围以收银台提供的隐私说明为准。</p>
+<p>素刀服务端保存核对与交付所需的订单号、币种、金额、付款/退款/争议状态、支付服务交易标识和加密激活码。发起 Creem 付款时只发送商品、订单标识和回跳地址；回调仅持久化核对所需的事件摘要，不存储完整客户资料。购买页不收集原始素材、搜索词或银行卡密码。下单防滥用使用网络地址的摘要，服务端运行日志仍可能包含既有的请求元数据。</p>
 <p>浏览器会在本站本地存储订单凭证，用于查看付款结果和领取激活码；付款前可保存恢复文件。订单凭证和激活码均应妥善保管，不要公开。清除浏览器数据前请保存凭证，换浏览器时可在购买页恢复查询。</p>
 <h2 id="局域网共享">局域网共享</h2>
 <p>共享默认关闭，只适用于可信局域网。启用并配对后，搜索词和主动选择的查询图片发送给所选共享端；共享端向已授权设备提供发布范围内的结果、分镜、字幕、缩略图、预览及按需原文件。</p>
@@ -104,6 +105,7 @@
 <p>诊断包默认脱敏路径，不复制原始素材，搜索历史默认不导出。主动向他人发送日志、截图或诊断包前，仍需核对具体文件内容；不要公开凭据或私有创作内容。</p>
 <p><a href="https://github.com/qianqianhaiou/ClipKnife/issues">官方反馈入口</a> · <a href="../manual/#16.-诊断与修复">诊断手册</a></p>
 <h2 id="当前版本与资料依据">当前版本与资料依据</h2>
+<p>如有隐私或数据处理问题，请联系 <a href="mailto:support@clipknife.vip">support@clipknife.vip</a>。请只提供核对问题所需的信息，不要发送密钥、完整订单恢复凭证或无关素材原件。<a href="../terms/">服务条款</a>与<a href="../refund/">退款说明</a>另行说明购买及售后条件。</p>
 <p>操作依据：<a href="../manual/">使用手册</a>、<a href="../faq/">常见问题</a>、<a href="../changelog/">版本记录</a>。页面更新时间与适用版本会随已核实的公开行为维护。</p>
 <p><a href="../download/">查看下载与激活条件</a> · <a href="../about/">了解素刀</a></p>
 </div>
@@ -111,6 +113,7 @@
   </main>
   <footer class="geo-footer" aria-label="产品资料">
     <a href="../download/">下载与价格</a><a href="../requirements/">系统要求</a><a href="../privacy/">联网与隐私</a><a href="../about/">关于素刀</a>
+    <a href="../terms/">服务条款</a><a href="../refund/">退款说明</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
     <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
   </footer>
   <script src="../assets/docs.js"></script>

@@ -13,7 +13,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .skip-link:focus { top: 12px; }
 .purchase-header, .purchase-footer { max-width: 1160px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .purchase-header { border-bottom: 1px solid var(--line); }
-.purchase-header nav, .purchase-footer > div { display: flex; flex-wrap: wrap; gap: 24px; }
+.purchase-header nav, .purchase-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+.purchase-header nav { justify-content: flex-end; }
+.purchase-language { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #0b0c0e; }
+.purchase-language button { min-height: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12px; }
+.purchase-language button[aria-pressed="true"] { color: #ffad8a; background: #2b1b14; border-color: #a24b23; }
 .purchase-header nav a, .purchase-brand { text-decoration: none; }
 .purchase-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; white-space: nowrap; }
 .purchase-brand img { width: 30px; height: 30px; object-fit: contain; }
@@ -68,6 +72,8 @@ textarea::placeholder { color: #85868c; }
 .purchase-help h2 { grid-column: 1 / -1; font-size: 20px; margin: 0; }
 .purchase-help h3 { font-size: 14px; margin: 0 0 10px; }
 .purchase-help p { color: var(--muted); font-size: 13px; margin: 0; }
+.purchase-help p + p { margin-top: 10px; }
+.purchase-help a, .purchase-footer a { overflow-wrap: anywhere; }
 .purchase-footer { border-top: 1px solid var(--line); font-size: 12px; padding-bottom: 36px; }
 @media (max-width: 820px) { .purchase-layout { grid-template-columns: 1fr 360px; gap: 36px; margin-top: 44px; } .checkout-panel { padding: 22px; } }
 @media (max-width: 680px) { .purchase-header, .purchase-footer { padding: 20px; } .purchase-brand .muted { display: none; } .purchase-header nav { gap: 16px; font-size: 12px; } .purchase-layout { margin: 36px auto; padding: 0 20px; grid-template-columns: 1fr; gap: 36px; } h1 br { display: none; } .purchase-help { grid-template-columns: 1fr; gap: 24px; } .purchase-footer { align-items: flex-start; flex-direction: column; gap: 12px; } }

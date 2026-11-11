@@ -13,15 +13,15 @@
     "title": "素刀常见问题 — 价格、激活、配置、搜索与隐私",
     "description": "查阅素刀当前版本的价格、自动激活、系统配置、素材索引、搜索无结果和数据传输说明。按功能核对组件与兼容条件，定位常见问题。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-11"
   },
   {
     "route": "download",
     "label": "下载与安装",
     "title": "素刀 2.8.2 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.8.2 Windows x64 安装包。买断价 99 元人民币，当前公测免费体验并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "description": "下载素刀 2.8.2 Windows x64 安装包。买断价 USD 19.90，当前公测免费体验并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-11"
   },
   {
     "route": "requirements",
@@ -37,7 +37,39 @@
     "title": "素刀隐私与联网说明 — 本机、局域网和外部模型",
     "description": "了解素刀本机建库、激活与许可验证、局域网共享、外部模型及诊断的数据范围。核心本地处理与可选数据传输分别说明，便于启用前判断。",
     "source": "docs/content/privacy.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-11"
+  },
+  {
+    "route": "terms",
+    "label": "服务条款",
+    "title": "素刀服务条款 — 买断授权、交付与使用条件",
+    "description": "素刀买断授权服务条款：USD 19.90 一次付费、最多 2 台设备、激活码交付及使用责任。付款 7 天内且未激活可申请退款，保留法定消费者权利。",
+    "source": "docs/content/terms.md",
+    "reviewedAt": "2026-11-11"
+  },
+  {
+    "route": "terms/en",
+    "label": "Terms of Service",
+    "title": "ClipKnife Terms of Service — Perpetual License and Delivery",
+    "description": "Terms for ClipKnife's USD 19.90 perpetual license for up to two devices: payment, activation, use and seven-day refunds for unactivated orders, with statutory rights preserved.",
+    "source": "docs/content/terms.en.md",
+    "reviewedAt": "2026-11-11"
+  },
+  {
+    "route": "refund",
+    "label": "退款说明",
+    "title": "素刀退款说明 — 付款 7 天内未激活可申请",
+    "description": "素刀买断授权退款条件与流程：付款成功 7 天内且未激活可申请退款，已激活订单不适用自愿退款。联系客服 support@clipknife.vip，并保留法定权利。",
+    "source": "docs/content/refund.md",
+    "reviewedAt": "2026-11-11"
+  },
+  {
+    "route": "refund/en",
+    "label": "Refund Policy",
+    "title": "ClipKnife Refund Policy — Seven Days for Unactivated Orders",
+    "description": "Request a ClipKnife refund within seven days of payment if your license is unactivated. Activated orders are excluded from voluntary refunds. Contact support@clipknife.vip; statutory rights remain.",
+    "source": "docs/content/refund.en.md",
+    "reviewedAt": "2026-11-11"
   },
   {
     "route": "about",
@@ -45,7 +77,7 @@
     "title": "关于素刀 ClipKnife — 产品定位、作者与官方渠道",
     "description": "素刀是 Windows 本地素材管理与自然语言检索工具。了解产品适用任务、作者、官方文档与反馈渠道，以及当前能力和兼容性说明的维护方式。",
     "source": "docs/content/about.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-11"
   },
   {
     "route": "scenes",

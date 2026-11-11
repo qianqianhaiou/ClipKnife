@@ -25,6 +25,10 @@
 
 ## 反馈错误与问题
 
+客服邮箱：[support@clipknife.vip](mailto:support@clipknife.vip)。购买、激活、退款或隐私问题请邮件联系，并提供必要的订单号或问题说明；不要发送激活码、完整订单恢复凭证或无关素材原件。
+
+买断授权自付款成功起 7 天内、且该订单尚未激活时可申请退款；已激活订单不适用自愿退款，依法另有规定的除外。查看[服务条款](../terms/)与[退款说明](../refund/)。
+
 如果页面、版本或下载信息有误，请通过[官方 Issue](https://github.com/qianqianhaiou/ClipKnife/issues)提供页面地址、版本和可复现步骤。涉及真实素材或凭据时先脱敏。
 
 [系统要求](../requirements/) · [联网与隐私](../privacy/) · [使用手册](../manual/)

@@ -41,7 +41,7 @@ for (const file of ['index.html', 'manual/index.html', 'faq/index.html', 'change
 
 test('homepage contact QR images have meaningful alternative text', () => {
   const home = read('index.html');
-  for (const image of ['wechat.jpg', 'wechatgroup1106.jpg']) {
+  for (const image of ['wechat.jpg', 'wechatgroup1117.jpg']) {
     const tag = [...home.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])
       .find((value) => value.includes(`assets/${image}`));
     assert.ok(tag, `Keep the official-site contact image ${image}`);
