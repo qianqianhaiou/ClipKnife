@@ -4,7 +4,8 @@
   const i18n = window.ClipKnifePurchaseI18n;
   const t = i18n.translate;
   const $ = (id) => document.getElementById(id);
-  const storageKey = 'clipknife-payment-v1';
+  const edition = document.documentElement.getAttribute('data-edition');
+  const storageKey = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
   let controller = new AbortController();
   let receipt = null, order = null, catalog = null, busy = false, timer = null, polls = 0, stopped = false;
   let currentMessage = { text: '', error: false };
@@ -36,10 +37,14 @@
   }
   async function request(path, options = {}) {
     const response = await fetch('/api/payments' + path, {
-      ...options, cache: 'no-store', credentials: 'omit',
+      ...options, cache: 'no-store', credentials: 'omit', redirect: 'error',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
-      headers: { 'content-type': 'application/json', ...(receipt ? { authorization: 'Bearer ' + receipt.token } : {}) },
+      headers: { 'content-type': 'application/json', ...(edition ? { 'X-ClipKnife-Edition': edition } : {}), ...(receipt ? { authorization: 'Bearer ' + receipt.token } : {}) },
     });
+    const responseEdition = response.headers.get('X-ClipKnife-Edition');
+    if ((edition === 'global' && responseEdition !== 'global') || (edition === 'cn' && responseEdition && responseEdition !== 'cn')) {
+      throw new Error('购买入口暂未开放，请先免费下载体验。');
+    }
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) throw new Error('购买入口暂未开放，请先免费下载体验。');
     const body = await response.json();
@@ -176,6 +181,9 @@
   });
   async function loadCatalog() {
     catalog = await request('/catalog');
+    if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
+      catalog = { ...catalog, available: false };
+    }
     catalogFailed = false;
     renderCatalog();
   }
@@ -185,6 +193,9 @@
       return;
     }
     $('availability').textContent = t(catalog.available ? (catalog.mode === 'sandbox' ? '当前为沙箱测试，不产生真实付款或授权。' : '使用 {provider} 付款，确认到账后领取激活码。') : '购买入口暂未开放，请先免费下载体验。', { provider: providerName(catalog.provider) });
+    if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
+      $('availability').textContent = t('国际版安装包准备中，暂未开放购买。');
+    }
     renderProvider(catalog.provider, catalog.mode);
     const amount = catalog.product.amountMinor ?? catalog.product.amountFen;
     $('currency').textContent = Number.isSafeInteger(amount) ? (catalog.product.currency || 'CNY') : '';

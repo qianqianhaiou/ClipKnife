@@ -206,4 +206,8 @@ foreach ($check in @('scripts/image-metadata.cjs', 'scripts/build-site.cjs', 'sc
 }
 & node scripts/check-site.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Site integrity check failed' }
+& node scripts/build-regions.cjs all
+if ($LASTEXITCODE -ne 0) { throw 'Regional website build failed' }
+& node scripts/check-regions.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Regional website integrity check failed' }
 Write-Host 'docs-site validation passed'

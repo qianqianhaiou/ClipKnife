@@ -1,5 +1,7 @@
 # ClipKnife（素刀）
 
+For maintainers: deploy the China and international website artifacts separately to `.cn` and `.net`. See the [regional deployment guide](deploy/README.md) for build commands, configuration and rollback steps.
+
 > Find images and video moments on your own drives by describing what you remember.
 >
 > [中文](./README.md) | English

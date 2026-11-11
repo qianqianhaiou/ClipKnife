@@ -275,6 +275,7 @@
     '素刀可交互示例：素材浏览、智能搜索与分组': 'Interactive ClipKnife demo: media browsing, smart search and grouping',
   };
   const storageKey = 'clipknife-home-language';
+  const defaultLanguage = document.documentElement.getAttribute('data-default-language') === 'en' ? 'en' : 'zh-CN';
   let language = 'zh-CN';
 
   function translate(source, values = {}) {
@@ -342,7 +343,7 @@
     if (structuredData && originalSchema) {
       structuredData.textContent = JSON.stringify({ ...originalSchema,
         name: translate(originalSchema.name), description: translate(originalSchema.description), inLanguage: language,
-        offers: { ...originalSchema.offers, priceCurrency: 'USD' },
+        offers: { ...originalSchema.offers },
       }, null, 2);
     }
     // Only replace our sample query. Never overwrite something the visitor typed.
@@ -354,11 +355,12 @@
   }
 
   window.ClipKnifeHomeI18n = { translate };
-  setLanguage(readPreference() === 'en' ? 'en' : 'zh-CN', false);
+  const preferredLanguage = () => { const saved = readPreference(); return saved === 'en' || saved === 'zh-CN' ? saved : defaultLanguage; };
+  setLanguage(preferredLanguage(), false);
   buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.homeLanguage, true)));
   switches.forEach(control => { control.hidden = false; });
   window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) setLanguage(readPreference() === 'en' ? 'en' : 'zh-CN', false);
+    if (event.key === storageKey || event.key === null) setLanguage(preferredLanguage(), false);
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) { const saved = readPreference(); if (saved === 'en' || saved === 'zh-CN') setLanguage(saved, false); }

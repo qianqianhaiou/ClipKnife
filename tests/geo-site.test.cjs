@@ -40,7 +40,7 @@ test('visible download links, guide versions and public pricing agree with the r
   assert.match(read('docs/content/download.md'), /USD 19\.90（美元）/);
   assert.match(read('docs/content/download.md'), /当前公测阶段限时免费体验/);
   assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|CNY 99|priceCurrency: 'CNY'/);
-  assert.match(read('docs/assets/home-i18n.js'), /priceCurrency: 'USD'/);
+  assert.match(read('docs/assets/home-i18n.js'), /offers: \{ \.\.\.originalSchema\.offers \}/);
   assert.equal(facts.pricing.regularPrice, 19.9);
   assert.equal(facts.pricing.currency, 'USD');
   assert.equal(facts.pricing.currentPrice, 0);

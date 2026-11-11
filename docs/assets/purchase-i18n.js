@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const english = {
+    '国际版安装包准备中，暂未开放购买。': 'The international installer is being prepared. Purchases are not open yet.',
     '购买素刀 · 买断授权': 'Buy ClipKnife · Perpetual license',
     '购买素刀买断授权，通过 Creem 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，公测期间仍可免费下载体验。': 'Buy a perpetual ClipKnife license with Creem and retrieve your activation code after payment. Check this page for availability. The public beta remains free.',
     '跳转到购买内容': 'Skip to checkout',
@@ -128,6 +129,7 @@
     '付款表单校验失败。': 'Payment form verification failed.',
   };
   const storageKey = 'clipknife-home-language';
+  const defaultLanguage = document.documentElement.getAttribute('data-default-language') === 'en' ? 'en' : 'zh-CN';
   let language = 'zh-CN';
   function translate(source, values = {}) {
     const key = source.replace(/\s+/g, ' ').trim();
@@ -170,11 +172,12 @@
     translate,
     errorSource: error => error instanceof Error && Object.hasOwn(english, error.message) ? error.message : '请求未完成，请稍后重试。',
   };
-  setLanguage(preference() === 'en' ? 'en' : 'zh-CN');
+  const preferredLanguage = () => { const saved = preference(); return saved === 'en' || saved === 'zh-CN' ? saved : defaultLanguage; };
+  setLanguage(preferredLanguage());
   buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.purchaseLanguage, true)));
   document.querySelectorAll('[data-purchase-language-switch]').forEach(control => { control.hidden = false; });
   window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) setLanguage(preference() === 'en' ? 'en' : 'zh-CN');
+    if (event.key === storageKey || event.key === null) setLanguage(preferredLanguage());
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) { const saved = preference(); if (saved === 'en' || saved === 'zh-CN') setLanguage(saved); }

@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readFacts } = require('./site-facts.cjs');
 const decode = (value) => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-function check(root = path.resolve(__dirname, '..')) {
-  const facts = readFacts(root);
-  const docs = path.join(root, 'docs');
+function check(root = path.resolve(__dirname, '..'), options = {}) {
+  const facts = options.facts ?? readFacts(root);
+  const docs = options.docs ?? path.join(root, 'docs');
   const files = fs.readdirSync(docs, { recursive: true }).filter((file) => file.endsWith('.html')).map((file) => file.replace(/\\/g, '/'));
   const pages = new Map(files.map((file) => ['/' + file.replace(/index\.html$/, ''), fs.readFileSync(path.join(docs, file), 'utf8')]));
   const errors = [];

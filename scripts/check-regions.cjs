@@ -1,0 +1,20 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { check } = require('./check-site.cjs');
+const { readFacts } = require('./site-facts.cjs');
+const { profiles } = require('./build-regions.cjs');
+const root = path.resolve(__dirname, '..');
+for (const edition of ['cn', 'global']) {
+  const docs = path.join(root, '.cache/regions', edition);
+  const metadata = JSON.parse(fs.readFileSync(path.join(docs, 'edition.json'), 'utf8'));
+  if (metadata.edition !== edition || metadata.origin !== profiles[edition].origin) throw new Error('Regional artifact identity mismatch');
+  const facts = { ...readFacts(), siteUrl: profiles[edition].origin };
+  console.log(edition, check(root, { docs, facts }));
+  for (const name of fs.readdirSync(docs, { recursive: true }).filter(name => name.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(docs, name), 'utf8');
+    if (!html.includes(`data-edition="${edition}"`)) throw new Error(`Missing regional identity: ${name}`);
+    for (const script of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
+    if (edition === 'global' && /https:\/\/[^\s"'<>]+(?:%E7%B4%A0%E5%88%80|素刀)_[^\s"'<>]+\.exe/i.test(html)) throw new Error(`Domestic installer leaked into international site: ${name}`);
+  }
+}

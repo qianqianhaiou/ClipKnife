@@ -6,12 +6,13 @@ const core = require('../docs/assets/purchase-core.js');
 const { fixture: languageFixture } = require('./helpers/home-language-fixture.cjs');
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false } = {}) {
-  const html = fs.readFileSync('docs/purchase/index.html', 'utf8');
-  const order = { id: 'CR' + 'a'.repeat(32), provider: 'creem', mode: 'sandbox', state: 'pending', amountMinor: 1490, currency: 'USD', expiresAt: null };
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition = edition, downloadsReady = true, mode = 'sandbox' } = {}) {
+  const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
+  const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
+  const order = { id: 'CR' + 'a'.repeat(32), provider: 'creem', mode, state: 'pending', amountMinor: 1490, currency: 'USD', expiresAt: null };
   const storage = new Map(), redirects = [], calls = [];
   storage.set('clipknife-home-language', language);
-  if (restored) storage.set('clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
+  if (restored) storage.set(edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
   const dom = languageFixture({ htmlSource: html, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8'), storage, readError, writeError });
   const nodes = new Map(dom.elements.filter(node => node.attributes.id).map(node => [node.attributes.id, node]));
   dom.window.ClipKnifePurchase = core;
@@ -25,12 +26,12 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       if (networkError) throw new TypeError('Failed to fetch');
       if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示' }, { status: 503 });
       let data;
-      if (path.endsWith('/catalog')) data = { provider: 'creem', mode: 'sandbox', available,
+      if (path.endsWith('/catalog')) data = { provider: 'creem', mode, available,
         product: { id: 'clipknife-perpetual', amountMinor: 1490, currency: 'USD', taxMode: 'exclusive', deviceLimit: 2 } };
       else if (path.endsWith('/pay')) data = { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode,
         checkoutId: 'ch_Test', checkoutUrl: badRedirect ? 'https://evil.invalid/ch_Test' : 'https://creem.io/test/checkout/prod_Test/ch_Test' };
       else data = order;
-      return Response.json({ code: 'OK', data });
+      return Response.json({ code: 'OK', data }, { headers: serverEdition ? { 'X-ClipKnife-Edition': serverEdition } : {} });
     },
   });
   const settle = async () => { for (let index = 0; index < 5; index++) await new Promise(resolve => setImmediate(resolve)); };
@@ -42,6 +43,26 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     confirmReceipt: () => { nodes.get('receipt-saved').checked = true; for (const handler of nodes.get('receipt-saved').listeners.get('change') || []) handler(); },
   };
 }
+
+test('international checkout requires a matching backend edition and never follows redirects', async () => {
+  for (const serverEdition of [null, 'cn', 'global']) {
+    const f = fixture({ edition: 'global', serverEdition }); await f.settle();
+    assert.equal(f.calls[0].options.headers['X-ClipKnife-Edition'], 'global');
+    assert.equal(f.calls[0].options.redirect, 'error');
+    assert.equal(f.nodes.get('create-order').disabled, serverEdition !== 'global');
+    assert.equal(f.calls.some(call => call.path.endsWith('/orders')), false);
+  }
+});
+
+test('missing international installer blocks live orders but permits sandbox testing and paid-order recovery', async () => {
+  const f = fixture({ edition: 'global', downloadsReady: false, mode: 'production', restored: true });
+  await f.settle();
+  assert.equal(f.nodes.get('create-order').disabled, true);
+  assert.match(f.nodes.get('availability').textContent, /安装包准备中/);
+  assert.ok(f.calls.some(call => call.path.includes('/orders/')));
+  const sandbox = fixture({ edition: 'global', downloadsReady: false }); await sandbox.settle();
+  assert.equal(sandbox.nodes.get('create-order').disabled, false);
+});
 
 test('Creem purchase displays currency, saves an opaque receipt, and redirects only after receipt confirmation', async () => {
   const f = fixture(); await f.settle();
