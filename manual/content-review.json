@@ -1,6 +1,6 @@
 {
   "approved_version": "2.8.2",
-  "reviewed_at": "2026-11-11",
+  "reviewed_at": "2026-11-12",
   "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained.",
   "sources": {
     "docs/content/about.md": "dd58a76cbe78e406374ec61ce5aa982cdce38890285f612dc5bd2eed1b71addd",
@@ -30,8 +30,8 @@
     "docs/content/changelog/v2.7.0.md": "8bee07db36cbf08a46a066655fa43e943430d6a5122b160147366b1cf8e29e39",
     "docs/content/changelog/v2.8.2.md": "96fb9a0697b3039ab66586c27a423a45ad328efef3b98512bf9b6e4b8c7c716c",
     "docs/content/download.md": "319e27ee26ec03ddf98830f164163cbb05074fdd31e695c8c580fb780e12d139",
-    "docs/content/faq.md": "f503f370da1878eca00fdd3070513d0e5f66d34d694e6223ba6b2e59958c72b4",
-    "docs/content/manual.md": "92ac5a5e0c7d1435aef786b23508ef0359e34585b86c0974829a5fabdfe54a7e",
+    "docs/content/faq.md": "9e1d5934f87fbfdcca3bb5b4c80969fca2845a6d627cdcf92a2b3df7b36f2a0c",
+    "docs/content/manual.md": "2a488398733de5a77f01db09836d1ae1ad286436bea130565fa24483382010db",
     "docs/content/privacy.md": "b5920dbb39dcd8265277b0fabade251e42995a552561af14d686eff7783abc7d",
     "docs/content/refund.en.md": "84f4f338b9b2716534c7e2f8d7575894d20db7e0758b49ca1fcd9528bd4ceb15",
     "docs/content/refund.md": "64d827a1f843f59b47b59b58e147e31759b51303b609f41f5da221a5fd4f70e7",
