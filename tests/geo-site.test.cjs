@@ -125,6 +125,18 @@ test('reviewed sources generate readable answers and output is idempotent', (t) 
   assert.match(html, /data-doc-prerendered="true"/);
 });
 
+test('review rejects CRLF source bytes before Git can normalize their approved hash on checkout', (t) => {
+  const f = fixture(t);
+  const markdown = fs.readFileSync(f.source, 'utf8').replace(/\n/g, '\r\n');
+  fs.writeFileSync(f.source, markdown);
+  const reviewFile = path.join(f.root, 'manual/content-review.json');
+  const review = JSON.parse(fs.readFileSync(reviewFile, 'utf8'));
+  review.sources['docs/content/faq.md'] = crypto.createHash('sha256').update(markdown).digest('hex');
+  fs.writeFileSync(reviewFile, JSON.stringify(review));
+  assert.throws(() => run('--write', f.root), /Reviewed source must use LF line endings/);
+  f.assertNoOutput();
+});
+
 test('policy translations are prerendered with matching metadata and cross-site navigation', () => {
   for (const route of ['terms', 'refund']) for (const language of ['zh-CN', 'en']) {
     const en = language === 'en';

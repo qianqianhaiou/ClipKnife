@@ -132,6 +132,7 @@ function run(mode, root = path.resolve(__dirname, '..')) {
   const source = (file) => {
     if (!/^docs\/content\/(?:[a-z0-9.-]+\/)*[a-z0-9.-]+\.md$/.test(file)) throw new Error(`Invalid source path: ${file}`);
     const content = read(file);
+    if (content.includes('\r')) throw new Error(`Reviewed source must use LF line endings: ${file}`);
     if (audit.sources[file] !== hash(inputs.get(file))) throw new Error(`Unreviewed or changed source: ${file}`);
     return content;
   };
