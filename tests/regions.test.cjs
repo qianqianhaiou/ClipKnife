@@ -7,27 +7,24 @@ const { readFacts } = require('../scripts/site-facts.cjs');
 const { fixture, html } = require('./helpers/home-language-fixture.cjs');
 const facts = readFacts();
 
-test('edition chooses a default language without overriding the visitor preference', () => {
+test('international edition fixes English regardless of legacy language preferences', () => {
   const source = transformText(html, 'index.html', 'global', facts, null);
   const global = fixture({ htmlSource: source });
   assert.equal(global.document.documentElement.lang, 'en');
-  global.selectLanguage('zh-CN');
-  assert.equal(global.document.documentElement.lang, 'zh-CN');
   assert.equal(global.document.documentElement.getAttribute('data-edition'), 'global');
   const saved = fixture({ htmlSource: source, storage: new Map([['clipknife-home-language', 'zh-CN']]) });
-  assert.equal(saved.document.documentElement.lang, 'zh-CN');
+  assert.equal(saved.document.documentElement.lang, 'en');
   const blocked = fixture({ htmlSource: source, readError: true, writeError: true });
   assert.equal(blocked.document.documentElement.lang, 'en');
-  blocked.selectLanguage('zh-CN');
-  assert.equal(blocked.document.documentElement.lang, 'zh-CN');
+  assert.ok(blocked.document.querySelectorAll('[data-site-switch]').every(link => link.getAttribute('href') === 'https://clipknife.cn/?edition=cn'));
 });
 
-test('global purchase defaults to English and switching never changes edition', () => {
+test('global purchase fixes English and exposes a link to the domestic site', () => {
   const source = transformText(fs.readFileSync('docs/purchase/index.html', 'utf8'), 'purchase/index.html', 'global', facts, null);
   const f = fixture({ htmlSource: source, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8') });
   assert.equal(f.document.documentElement.lang, 'en');
-  f.document.querySelector('[data-purchase-language="zh-CN"]').click();
-  assert.equal(f.document.documentElement.lang, 'zh-CN');
+  assert.equal(f.document.querySelector('[data-purchase-language]'), null);
+  assert.ok(f.document.querySelectorAll('[data-site-switch]').every(link => link.getAttribute('href') === 'https://clipknife.cn/?edition=cn'));
   assert.equal(f.document.documentElement.getAttribute('data-edition'), 'global');
 });
 
@@ -47,11 +44,13 @@ test('canonical origin and executable links are regional; manual links only cont
       assert.ok(!result.includes(facts.downloadUrl));
       assert.ok(!result.includes('"downloadUrl"'));
     } else assert.ok(!result.includes('<s>19.90 美元</s>'));
-    assert.ok(result.includes('https://clipknife.cn/?edition=cn'));
-    assert.ok(result.includes('https://clipknife.net/?edition=global'));
+    const other = profiles[edition].other;
+    assert.ok(result.includes(`${profiles[other].origin}/?edition=${other}`));
+    assert.ok(!result.includes(`${profiles[edition].origin}/?edition=${edition}`));
+    assert.doesNotMatch(result, /data-home-language/);
     for (const schema of result.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(schema[1]));
     const dom = fixture({ htmlSource: result });
-    dom.selectLanguage('en');
+    assert.equal(dom.document.documentElement.lang, profiles[edition].language);
     assert.equal(JSON.parse(dom.document.querySelector('script[type="application/ld+json"]').textContent).offers.priceCurrency, edition === 'cn' ? 'CNY' : 'USD');
   }
 });

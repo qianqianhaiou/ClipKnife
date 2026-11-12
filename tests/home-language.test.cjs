@@ -5,47 +5,50 @@ const test = require('node:test');
 const { fixture, html, root } = require('./helpers/home-language-fixture.cjs');
 const key = 'clipknife-home-language';
 
-test('homepage picks up checkout language changes across tabs and back navigation', () => {
-  const f = fixture();
-  f.storage.set(key, 'en'); f.dispatchWindow('storage', { key });
-  assert.equal(f.document.documentElement.lang, 'en');
-  const policyLinks = f.document.querySelectorAll('[data-policy-link]');
-  assert.equal(policyLinks.length, 2);
-  assert.ok(policyLinks.every(node => /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
-  f.storage.set(key, 'zh-CN'); f.dispatchWindow('pageshow', { persisted: true });
-  assert.equal(f.document.documentElement.lang, 'zh-CN');
-  assert.ok(policyLinks.every(node => /\/(terms|refund)\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
-  f.selectLanguage('en'); f.selectLanguage('en');
-  assert.ok(policyLinks.every(node => /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), 'https://clipknife.cn/').pathname)));
-});
+for (const [host, language, target, label] of [
+  ['clipknife.cn', 'zh-CN', 'https://clipknife.net/?edition=global', '国际站'],
+  ['www.clipknife.cn', 'zh-CN', 'https://clipknife.net/?edition=global', '国际站'],
+  ['clipknife.net', 'en', 'https://clipknife.cn/?edition=cn', '国内站'],
+  ['www.clipknife.net', 'en', 'https://clipknife.cn/?edition=cn', '国内站'],
+]) {
+  test(host + ' fixes the language and links both navigation layouts to the other site', () => {
+    const opposite = language === 'en' ? 'zh-CN' : 'en';
+    const storage = new Map([[key, opposite]]);
+    const f = fixture({ url: 'https://' + host + '/?lang=' + opposite + '&token=private#pricing', storage });
+    assert.equal(f.document.documentElement.lang, language);
+    assert.equal(storage.get(key), opposite, 'legacy preferences are ignored, not rewritten');
+    assert.equal(f.document.querySelectorAll('[data-home-language]').length, 0);
+    const links = f.document.querySelectorAll('[data-site-switch]');
+    assert.equal(links.length, 2);
+    for (const link of links) {
+      assert.equal(link.tagName, 'a');
+      assert.equal(link.getAttribute('href'), target);
+      assert.equal(link.textContent, label);
+      assert.equal(link.getAttribute('hreflang'), opposite);
+      assert.ok(link.getAttribute('aria-label'));
+      assert.equal(link.hidden, false);
+      assert.equal(link.getAttribute('aria-pressed'), null);
+    }
+    const before = f.texts.map(node => node.nodeValue);
+    f.dispatchWindow('storage', { key });
+    f.dispatchWindow('storage', { key: null });
+    f.dispatchWindow('pageshow', { persisted: true });
+    assert.equal(f.document.documentElement.lang, language);
+    assert.deepEqual(f.texts.map(node => node.nodeValue), before);
+    assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node =>
+      language === 'en' ? /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname) : /\/(terms|refund)\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname)));
+  });
+}
 
-test('homepage defaults to Chinese and exposes synchronized, native language buttons', () => {
-  const f = fixture();
-  assert.equal(f.document.documentElement.lang, 'zh-CN');
-  assert.equal(f.document.querySelector('title').textContent, '素刀 — 本地素材管理与自然语言检索工具');
-  assert.equal(f.storage.size, 0, 'default display must not write a preference');
-  const controls = f.document.querySelectorAll('[data-home-language-switch]');
-  assert.equal(controls.length, 2);
-  assert.ok(controls.every(control => !control.hidden && control.getAttribute('role') === 'group'));
-  for (const button of f.document.querySelectorAll('[data-home-language]')) {
-    assert.equal(button.tagName, 'button');
-    assert.equal(button.getAttribute('type'), 'button');
-    assert.ok(button.getAttribute('aria-label'));
-    assert.equal(button.getAttribute('aria-pressed'), String(button.dataset.homeLanguage === 'zh-CN'));
-  }
-});
-
-test('switching translates every homepage text and accessibility label and updates metadata', () => {
-  const f = fixture();
-  f.selectLanguage('en');
-  assert.equal(f.document.documentElement.lang, 'en');
+test('international homepage translates content, accessibility labels and metadata', () => {
+  const f = fixture({ url: 'https://clipknife.net/' });
   assert.match(f.document.getElementById('heroTitle').textContent, /Describe it\. Find the shot\./);
   for (const node of f.texts) {
-    if (node.parentElement.closest('script, style, noscript, [data-home-language-switch]')) continue;
+    if (node.parentElement.closest('script, style, noscript, [data-site-switch]')) continue;
     assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/u, 'Untranslated homepage text: ' + node.nodeValue.trim());
   }
   for (const node of f.elements) {
-    if (node.closest('[data-home-language-switch]')) continue;
+    if (node.closest('[data-site-switch]')) continue;
     for (const name of ['alt', 'aria-label', 'title', 'data-title', 'data-description', 'content']) {
       assert.doesNotMatch(node.getAttribute(name) || '', /[\u3400-\u9fff]/u, 'Untranslated ' + name + ': ' + node.getAttribute(name));
     }
@@ -63,78 +66,60 @@ test('switching translates every homepage text and accessibility label and updat
   assert.match(f.document.getElementById('faq').textContent, /license remains valid/);
 });
 
-test('purchase pricing follows the selected language while the current beta offer remains free', () => {
-  const f = fixture();
-  const assertPricing = (page, amount, currency, otherAmount) => {
-    for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
-      const content = page.document.querySelector(selector).textContent;
-      assert.ok(content.includes(amount), `Missing ${currency} price in ${selector}`);
-      assert.ok(!content.includes(otherAmount), `Wrong currency price in ${selector}`);
-    }
-    assert.equal(page.document.querySelector('[class="home-pricing-price"]').textContent, amount === 'USD 19.90' ? 'Free for 7 days' : '7 天免费');
-    const originalPrice = page.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
-    assert.equal(originalPrice.textContent, amount, 'The regular purchase price is struck through next to the current offer');
-    const schema = JSON.parse(page.document.querySelector('script[type="application/ld+json"]').textContent);
-    assert.equal(schema.offers.price, '0', 'The beta offer must stay free in both languages');
-    assert.equal(schema.offers.priceCurrency, currency);
-    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
-      const description = page.document.querySelector(selector).getAttribute('content');
-      assert.equal(description, schema.description);
-      assert.ok(description.replace(/\s+/g, '').includes(amount.replace(/\s+/g, '')));
-      assert.ok(!description.includes(otherAmount));
-    }
-  };
-  assertPricing(f, '19.90 美元', 'USD', 'CNY 99');
-  f.selectLanguage('en');
-  assertPricing(f, 'USD 19.90', 'USD', 'CNY 99');
-  assertPricing(fixture({ storage: f.storage }), 'USD 19.90', 'USD', 'CNY 99');
-  f.selectLanguage('zh-CN', 1);
-  assertPricing(f, '19.90 美元', 'USD', 'CNY 99');
-});
-
-test('mobile and desktop choices persist on reload, and Chinese copy restores exactly', () => {
-  const f = fixture();
-  const originals = f.texts.map(node => node.nodeValue);
-  const linkDestinations = f.document.querySelectorAll('[href]').map(node => node.getAttribute('href'));
-  const hero = f.document.getElementById('heroTitle');
-  const originalChildren = [...hero.childNodes];
-  f.selectLanguage('en', 1);
-  assert.equal(f.storage.get(key), 'en');
-  assert.equal(fixture({ storage: f.storage }).document.documentElement.lang, 'en');
-  assert.ok(f.document.querySelectorAll('[data-home-language="en"]').every(button => button.getAttribute('aria-pressed') === 'true'));
-  assert.deepEqual(hero.childNodes, originalChildren, 'translation preserves existing nodes and listeners');
-  f.selectLanguage('zh-CN');
-  assert.equal(f.storage.get(key), 'zh-CN');
-  assert.deepEqual(f.texts.map(node => node.nodeValue), originals);
-  assert.deepEqual(f.document.querySelectorAll('[href]').map(node => node.getAttribute('href')), linkDestinations);
-  assert.equal(f.document.querySelector('meta[property="og:locale"]').getAttribute('content'), 'zh_CN');
-  assert.equal(f.events.at(-1).detail.language, 'zh-CN');
-  f.selectLanguage('en'); f.selectLanguage('en'); f.selectLanguage('zh-CN');
-  assert.deepEqual(f.texts.map(node => node.nodeValue), originals, 'repeated switching must not accumulate markup or whitespace');
-});
-
-test('unavailable storage and invalid preferences never prevent a local language switch', () => {
-  for (const options of [{ readError: true, writeError: true }, { writeError: true }, { storage: new Map([[key, 'fr']]) }]) {
-    const f = fixture(options);
-    assert.equal(f.document.documentElement.lang, 'zh-CN');
-    f.selectLanguage('en');
-    assert.equal(f.document.documentElement.lang, 'en');
-    f.selectLanguage('zh-CN');
-    assert.equal(f.document.documentElement.lang, 'zh-CN');
+test('local previews use edition metadata, and known domains take precedence', () => {
+  const globalHtml = html.replace('<html ', '<html data-edition="global" ');
+  assert.equal(fixture({ htmlSource: globalHtml }).document.documentElement.lang, 'en');
+  assert.equal(fixture({ htmlSource: globalHtml, url: 'https://clipknife.cn/' }).document.documentElement.lang, 'zh-CN');
+  const cnHtml = html.replace('<html ', '<html data-edition="cn" ');
+  assert.equal(fixture({ htmlSource: cnHtml, url: 'https://CLIPKNIFE.NET./' }).document.documentElement.lang, 'en');
+  for (const url of ['http://localhost/', 'https://clipknife.net.evil.test/', 'https://notclipknife.net/']) {
+    assert.equal(fixture({ url }).document.documentElement.lang, 'zh-CN');
   }
 });
 
-test('sample query follows language until edited, and an empty or custom query is preserved', () => {
-  const f = fixture();
+test('blocked storage and old preferences cannot override the site language', () => {
+  for (const url of ['https://clipknife.cn/', 'https://clipknife.net/']) {
+    const expected = url.includes('.net') ? 'en' : 'zh-CN';
+    for (const options of [{ readError: true, writeError: true }, { storage: new Map([[key, 'fr']]) }]) {
+      const f = fixture({ ...options, url });
+      assert.equal(f.document.documentElement.lang, expected);
+      assert.equal(f.document.querySelectorAll('[data-site-switch]').length, 2);
+    }
+  }
+});
+
+test('pricing is translated without changing the currency or seven-day trial offer', () => {
+  for (const [url, amount, freeLabel] of [
+    ['https://clipknife.cn/', '19.90 美元', '7 天免费'],
+    ['https://clipknife.net/', 'USD 19.90', 'Free for 7 days'],
+  ]) {
+    const f = fixture({ url });
+    for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
+      assert.ok(f.document.querySelector(selector).textContent.includes(amount));
+    }
+    assert.equal(f.document.querySelector('[class="home-pricing-price"]').textContent, freeLabel);
+    const originalPrice = f.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
+    assert.equal(originalPrice.textContent, amount);
+    const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
+    assert.equal(schema.offers.price, '0');
+    assert.equal(schema.offers.priceCurrency, 'USD');
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      const description = f.document.querySelector(selector).getAttribute('content');
+      assert.equal(description, schema.description);
+      assert.ok(description.replace(/\s+/g, '').includes(amount.replace(/\s+/g, '')));
+    }
+  }
+});
+
+test('the site initializes the sample query but preserves visitor input on storage and history events', () => {
+  const f = fixture({ url: 'https://clipknife.net/' });
   const query = f.document.querySelector('[data-compare-query]');
-  const initial = query.value;
-  f.selectLanguage('en');
   assert.equal(query.value, 'Coastal sunset, a person walking along the shore');
-  f.selectLanguage('zh-CN');
-  assert.equal(query.value, initial);
   for (const custom of ['waves at night', '', '<img src=x onerror=alert(1)>']) {
     query.value = custom;
-    f.selectLanguage('en'); f.selectLanguage('zh-CN');
+    f.storage.set(key, 'zh-CN');
+    f.dispatchWindow('storage', { key });
+    f.dispatchWindow('pageshow', { persisted: true });
     assert.equal(query.value, custom);
   }
   const cards = f.document.querySelectorAll('[data-compare-result]');
@@ -143,25 +128,27 @@ test('sample query follows language until edited, and an empty or custom query i
 });
 
 test('dynamic translation interpolates plain text and preserves unknown source messages', () => {
-  const f = fixture();
-  f.selectLanguage('en');
-  const t = f.window.ClipKnifeHomeI18n.translate;
+  const t = fixture({ url: 'https://clipknife.net/' }).window.ClipKnifeHomeI18n.translate;
   assert.equal(t('示例匹配 {count} 项。', { count: 2 }), '2 sample result(s). ');
   assert.equal(t('已选择：{title}，{range}', { title: '<b>shot</b>', range: '00:10' }), 'Selected: <b>shot</b>, 00:10');
   assert.equal(t('Unlisted {message}'), 'Unlisted {message}');
   assert.equal(t('toString'), 'toString');
 });
 
-test('localization loads only on the homepage, before other interaction scripts, with a static Chinese fallback', () => {
+test('site links work without JavaScript and localization precedes interaction scripts', () => {
   assert.match(html, /<html lang="zh-CN">/);
   assert.match(html, /<h1 id="heroTitle">用一句话，/);
+  assert.equal((html.match(/data-site-switch href="https:\/\/clipknife.net\/\?edition=global"/g) || []).length, 2);
+  assert.doesNotMatch(html, /data-home-language/);
   assert.equal((html.match(/assets\/home-i18n\.js/g) || []).length, 1);
+  assert.ok(html.indexOf('src="assets/site-region.js"') < html.indexOf('src="assets/home-i18n.js"'));
   assert.ok(html.indexOf('src="assets/home-i18n.js"') < html.indexOf('src="assets/app.js"'));
   for (const page of ['manual', 'faq', 'changelog', 'demo', 'compare/eagle', 'compare/billfish']) {
     assert.doesNotMatch(fs.readFileSync(path.join(root, 'docs', page, 'index.html'), 'utf8'), /home-i18n\.js/);
   }
   const css = fs.readFileSync(path.join(root, 'docs/assets/home.css'), 'utf8');
-  assert.match(css, /home-language-switch button\[aria-pressed="true"\]/);
+  assert.match(css, /\.home-site-switch\s*\{/);
+  assert.doesNotMatch(css, /home-language-switch/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /max-height:calc\(100dvh - 64px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);

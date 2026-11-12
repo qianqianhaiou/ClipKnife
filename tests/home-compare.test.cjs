@@ -95,61 +95,57 @@ test('comparison starts with the selected clip accessible, without autoplay', ()
   assert.equal(s.audio.playCount, 0);
 });
 
-test('English sample queries and language changes retain filtering, selected shot and input', async () => {
-  const language = languageFixture();
-  language.selectLanguage('en');
-  const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
-  await s.search('WAVES');
-  assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
-  assert.match(s.status.textContent, /1 sample result.*Waves breaking/);
-  language.selectLanguage('zh-CN');
-  await s.document.fire('clipknife:languagechange');
-  assert.equal(s.query.value, 'WAVES');
-  assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
-  assert.match(s.status.textContent, /示例匹配 1 项.*日落时海浪/);
-  language.selectLanguage('en');
-  await s.document.fire('clipknife:languagechange');
-  assert.match(s.filmstrip.getAttribute('aria-label'), /selected range 00:18/);
-  assert.equal(s.focused(), null);
-  await s.search('research');
-  assert.equal(s.empty.hidden, false, 'English keywords must not match inside unrelated words such as research');
-  await s.search('person');
-  assert.deepEqual(s.cards.map(card => card.hidden), [false, true]);
-  await s.search('unknown example');
-  language.selectLanguage('zh-CN');
-  await s.document.fire('clipknife:languagechange');
-  assert.equal(s.empty.hidden, false);
-  assert.equal(s.selection.hidden, true);
-  assert.match(s.status.textContent, /暂无匹配/);
-});
+for (const [host, english] of [['clipknife.net', true], ['clipknife.cn', false]]) {
+  test(host + ' preserves sample filtering, selection and input after legacy language events', async () => {
+    const language = languageFixture({ url: 'https://' + host + '/' });
+    const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
+    await s.search('WAVES');
+    assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
+    assert.match(s.status.textContent, english ? /1 sample result.*Waves breaking/ : /示例匹配 1 项.*日落时海浪/);
+    language.storage.set('clipknife-home-language', english ? 'zh-CN' : 'en');
+    language.dispatchWindow('storage', { key: 'clipknife-home-language' });
+    await s.document.fire('clipknife:languagechange');
+    assert.equal(s.query.value, 'WAVES');
+    assert.deepEqual(s.cards.map(card => card.hidden), [true, false]);
+    assert.match(s.status.textContent, english ? /1 sample result.*Waves breaking/ : /示例匹配 1 项.*日落时海浪/);
+    assert.match(s.filmstrip.getAttribute('aria-label'), english ? /selected range 00:18/ : /当前选中 00:18/);
+    assert.equal(s.focused(), null);
+    await s.search('research');
+    assert.equal(s.empty.hidden, false, 'English keywords must not match inside unrelated words such as research');
+    await s.search('person');
+    assert.deepEqual(s.cards.map(card => card.hidden), [false, true]);
+    await s.search('unknown example');
+    await s.document.fire('clipknife:languagechange');
+    assert.equal(s.empty.hidden, false);
+    assert.equal(s.selection.hidden, true);
+    assert.match(s.status.textContent, english ? /No matching/ : /暂无匹配/);
+  });
 
-test('audio labels follow the selected language during playback, failure and pending cancellation', async () => {
-  const language = languageFixture();
-  language.selectLanguage('en');
-  const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
-  await s.play.fire('click');
-  assert.equal(s.play.getAttribute('aria-label'), 'Pause sample narration');
-  language.selectLanguage('zh-CN');
-  await s.document.fire('clipknife:languagechange');
-  assert.equal(s.play.getAttribute('aria-label'), '暂停示例旁白');
-  assert.equal(s.audio.playCount, 1);
-  assert.equal(s.audio.pauseCount, 0);
-  await s.audio.fire('error');
-  language.selectLanguage('en');
-  await s.document.fire('clipknife:languagechange');
-  assert.match(s['audio-error'].textContent, /could not be played/);
+  test(host + ' keeps audio labels in the site language during playback, failure and cancellation', async () => {
+    const language = languageFixture({ url: 'https://' + host + '/' });
+    const s = setup({ i18n: language.window.ClipKnifeHomeI18n });
+    await s.play.fire('click');
+    assert.equal(s.play.getAttribute('aria-label'), english ? 'Pause sample narration' : '暂停示例旁白');
+    language.dispatchWindow('storage', { key: 'clipknife-home-language' });
+    await s.document.fire('clipknife:languagechange');
+    assert.equal(s.play.getAttribute('aria-label'), english ? 'Pause sample narration' : '暂停示例旁白');
+    assert.equal(s.audio.playCount, 1);
+    assert.equal(s.audio.pauseCount, 0);
+    await s.audio.fire('error');
+    await s.document.fire('clipknife:languagechange');
+    assert.match(s['audio-error'].textContent, english ? /could not be played/ : /暂时无法播放/);
 
-  let resolve;
-  const pending = setup({ i18n: language.window.ClipKnifeHomeI18n, playImpl: () => new Promise(done => { resolve = done; }) });
-  const starting = pending.play.fire('click');
-  language.selectLanguage('zh-CN');
-  await pending.document.fire('clipknife:languagechange');
-  assert.equal(pending.play.getAttribute('aria-label'), '取消播放示例旁白');
-  await pending.play.fire('click');
-  resolve(); await starting;
-  assert.equal(pending.player.dataset.state, 'idle');
-  assert.equal(pending['audio-error'].hidden, true);
-});
+    let resolve;
+    const pending = setup({ i18n: language.window.ClipKnifeHomeI18n, playImpl: () => new Promise(done => { resolve = done; }) });
+    const starting = pending.play.fire('click');
+    await pending.document.fire('clipknife:languagechange');
+    assert.equal(pending.play.getAttribute('aria-label'), english ? 'Cancel sample narration' : '取消播放示例旁白');
+    await pending.play.fire('click');
+    resolve(); await starting;
+    assert.equal(pending.player.dataset.state, 'idle');
+    assert.equal(pending['audio-error'].hidden, true);
+  });
+}
 
 test('picture selection and keyboard navigation keep focus, range and state together', async () => {
   const s = setup();

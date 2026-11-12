@@ -9,12 +9,21 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
   const files = fs.readdirSync(docs, { recursive: true }).filter((file) => file.endsWith('.html')).map((file) => file.replace(/\\/g, '/'));
   const pages = new Map(files.map((file) => ['/' + file.replace(/index\.html$/, ''), fs.readFileSync(path.join(docs, file), 'utf8')]));
   const errors = [];
+  const redirects = new Map();
+  for (const [route, html] of pages) {
+    const refresh = html.match(/<meta\b[^>]*http-equiv="refresh"[^>]*content="([^"]+)"/i)?.[1];
+    if (!refresh) continue;
+    const target = refresh.match(/^0;url=(\/[a-z0-9/-]+\/)$/)?.[1];
+    if (!target || target === route || !pages.has(target)) errors.push(`${route}: invalid static redirect`);
+    else redirects.set(route, target);
+  }
+  for (const [route, target] of redirects) if (redirects.has(target)) errors.push(`${route}: redirect chains are not allowed`);
   const edges = new Map();
   const descriptions = new Set();
   let references = 0;
   for (const [route, html] of pages) {
     const canonical = [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/g)];
-    if (canonical.length !== 1 || canonical[0][1] !== facts.siteUrl + route) errors.push(`${route}: canonical must match route`);
+    if (canonical.length !== 1 || canonical[0][1] !== facts.siteUrl + (redirects.get(route) || route)) errors.push(`${route}: canonical must match route or redirect target`);
     if ([...html.matchAll(/<h1\b/g)].length !== 1) errors.push(`${route}: expected exactly one static H1`);
     const description = html.match(/<meta\b[^>]*name="description"[^>]*content="([^"]+)"/)?.[1];
     if (!description || descriptions.has(description)) errors.push(`${route}: missing or duplicate description`);
@@ -40,7 +49,8 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
       if (!fs.existsSync(target)) { errors.push(`${route}: missing ${raw}`); continue; }
       const targetRoute = url.pathname.replace(/index\.html$/, '');
       if (pages.has(targetRoute)) {
-        if (/^<a\b/.test(tag[0])) links.push(targetRoute);
+        // Hreflang links also expose the shared source's translated policy pages to crawlers.
+        if (/^<a\b/.test(tag[0]) || /^<link\b[^>]*rel="alternate"[^>]*hreflang=/.test(tag[0])) links.push(targetRoute);
         if (url.hash) {
           const id = decodeURIComponent(url.hash.slice(1));
           const targetIds = [...pages.get(targetRoute).matchAll(/\bid="([^"]+)"/g)].map((match) => decode(match[1]));
@@ -49,6 +59,7 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
       }
     }
     edges.set(route, links);
+    if (redirects.has(route) && !links.includes(redirects.get(route))) errors.push(`${route}: redirect needs a visible fallback link`);
     const visible = decode(html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, '');
     for (const match of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       let data;
@@ -68,10 +79,10 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
     reached.add(route);
     queue.push(...(edges.get(route) || []));
   }
-  for (const route of pages.keys()) if (!reached.has(route)) errors.push(`${route}: no crawlable link path from homepage`);
+  for (const route of pages.keys()) if (!reached.has(route) && !redirects.has(route)) errors.push(`${route}: no crawlable link path from homepage`);
   const sitemap = fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (urls.length !== pages.size || new Set(urls).size !== urls.length || urls.some((url) => !pages.has(new URL(url).pathname))) errors.push('Sitemap must contain each canonical page exactly once');
+  if (urls.length !== pages.size - redirects.size || new Set(urls).size !== urls.length || urls.some((url) => !pages.has(new URL(url).pathname) || redirects.has(new URL(url).pathname))) errors.push('Sitemap must contain each canonical page exactly once');
   const robots = fs.readFileSync(path.join(docs, 'robots.txt'), 'utf8');
   if (!/^Allow: \/$/m.test(robots) || /^Disallow: \/assets/m.test(robots) || !robots.includes(`Sitemap: ${facts.siteUrl}/sitemap.xml`)) errors.push('Public documents and their render resources must remain crawlable');
   if (errors.length) throw new Error(errors.join('\n'));

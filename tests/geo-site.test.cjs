@@ -125,7 +125,7 @@ test('reviewed sources generate readable answers and output is idempotent', (t) 
   assert.match(html, /data-doc-prerendered="true"/);
 });
 
-test('policy translations are fully prerendered with matching locale, canonical and reciprocal language links', () => {
+test('policy translations are prerendered with matching metadata and cross-site navigation', () => {
   for (const route of ['terms', 'refund']) for (const language of ['zh-CN', 'en']) {
     const en = language === 'en';
     const html = read(`docs/${route}/${en ? 'en/' : ''}index.html`);
@@ -139,7 +139,9 @@ test('policy translations are fully prerendered with matching locale, canonical 
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
     assert.match(html, en ? /168 hours/ : /168 小时/);
-    assert.match(html, /aria-label="Language \/ 语言"/);
+    assert.doesNotMatch(html, /aria-label="Language \/ 语言"/);
+    assert.ok(html.includes(`data-site-switch href="https://clipknife.${en ? 'cn/?edition=cn' : 'net/?edition=global'}"`));
+    assert.ok(html.includes(en ? '>国内站</a>' : '>国际站</a>'));
   }
 });
 

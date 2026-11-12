@@ -16,7 +16,7 @@ function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = t
   const events = new Map();
   const docEvents = new EventTarget();
   const media = { matches: wide, addEventListener(_, callback) { this.change = callback; } };
-  const location = { protocol: new URL(url).protocol, origin: new URL(url).origin, search: (embed ? '?embed=1&' : '?') + 'lang=' + language, reload() { location.reloaded = true; } };
+  const location = { protocol: new URL(url).protocol, hostname: new URL(url).hostname, origin: new URL(url).origin, search: (embed ? '?embed=1&' : '?') + 'lang=' + language, reload() { location.reloaded = true; } };
   const window = { location, addEventListener: (name, callback) => events.set(name, callback), matchMedia(query) { media.query = query; return media; } };
   window.parent = embed ? {} : window;
   const document = {
@@ -35,6 +35,16 @@ function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = t
   return { document, window, media, heading, languageChanged: value => events.get("message")({ source: window.parent, origin: location.origin, data: { type: "clipknife-demo-language", language: value } }), resources, mounted, retry, status, before, errors, expose,
     script: () => resources.find(node => node.tagName === 'SCRIPT'),
     style: () => resources.find(node => node.tagName === 'LINK') };
+}
+
+for (const [hostname, language, opposite] of [['clipknife.net', 'en', 'zh-CN'], ['clipknife.cn', 'zh-CN', 'en']]) {
+  test('published demo fixes its language on ' + hostname + ' even with a conflicting query and parent message', () => {
+    const f = fixture({ url: 'https://' + hostname + '/assets/demo/entry.js', language: opposite, embed: true, wide: false, storageDenied: true });
+    assert.equal(f.document.documentElement.lang, language);
+    f.languageChanged(opposite);
+    assert.equal(f.document.documentElement.lang, language);
+    assert.equal(f.resources.length, 0);
+  });
 }
 
 for (const url of ['file:///demo%20preview/assets/demo/entry.js', 'https://example.test/project/assets/demo/entry.js']) {

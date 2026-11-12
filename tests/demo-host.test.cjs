@@ -70,36 +70,40 @@ test('demo iframe loads lazily once and accepts only its own ready message', () 
   assert.equal(f.timers.size, 0);
 });
 
-test('demo loading and retry messages switch language without replacing the iframe or timeout', () => {
-  const language = languageFixture();
-  language.selectLanguage('en');
-  const f = fixture({ i18n: language.window.ClipKnifeHomeI18n, documentElement: language.document.documentElement });
-  f.click();
-  const frame = f.frames[0];
-  const timeout = [...f.timers.keys()][0];
-  assert.match(f.message.textContent, /Preparing/);
-  assert.match(frame.title, /Interactive ClipKnife demo:/);
-  assert.equal(frame.src, "demo/index.html?embed=1&lang=en");
-  assert.equal(f.link.getAttribute("href"), "demo/index.html?lang=en#start");
-  language.selectLanguage('zh-CN'); f.languageChanged();
-  assert.match(f.message.textContent, /正在准备/);
-  assert.equal(f.frames[0], frame);
-  assert.equal(f.sent.at(-1).data.language, "zh-CN");
-  assert.equal(f.sent.at(-1).target, "https://clipknife.test");
-  assert.equal([...f.timers.keys()][0], timeout);
-  [...f.timers.values()][0]();
-  language.selectLanguage('en'); f.languageChanged();
-  assert.match(f.start.textContent, /Reload demo/);
-  assert.match(f.message.textContent, /could not load/);
-  f.click();
-  assert.match(f.message.textContent, /Preparing/);
-  assert.match(f.start.textContent, /Start demo/);
-  f.ready();
-  language.selectLanguage('zh-CN'); f.languageChanged();
-  assert.equal(f.host.attributes.get('data-ready'), 'true');
-  assert.equal(f.frames.length, 1);
-  assert.equal(f.timers.size, 0);
-});
+for (const [host, english] of [['clipknife.net', true], ['clipknife.cn', false]]) {
+  test(host + ' keeps demo loading and retry messages in its fixed language', () => {
+    const language = languageFixture({ url: 'https://' + host + '/' });
+    const locale = english ? 'en' : 'zh-CN';
+    const f = fixture({ i18n: language.window.ClipKnifeHomeI18n, documentElement: language.document.documentElement });
+    f.click();
+    const frame = f.frames[0];
+    const timeout = [...f.timers.keys()][0];
+    assert.match(f.message.textContent, english ? /Preparing/ : /正在准备/);
+    assert.match(frame.title, english ? /Interactive ClipKnife demo:/ : /素刀可交互示例/);
+    assert.equal(frame.src, 'demo/index.html?embed=1&lang=' + locale);
+    assert.equal(f.link.getAttribute('href'), 'demo/index.html?lang=' + locale + '#start');
+    language.storage.set('clipknife-home-language', english ? 'zh-CN' : 'en');
+    language.dispatchWindow('storage', { key: 'clipknife-home-language' });
+    f.languageChanged();
+    assert.match(f.message.textContent, english ? /Preparing/ : /正在准备/);
+    assert.equal(f.frames[0], frame);
+    assert.equal(f.sent.at(-1).data.language, locale);
+    assert.equal(f.sent.at(-1).target, 'https://clipknife.test');
+    assert.equal([...f.timers.keys()][0], timeout);
+    [...f.timers.values()][0]();
+    f.languageChanged();
+    assert.match(f.start.textContent, english ? /Reload demo/ : /重新加载/);
+    assert.match(f.message.textContent, english ? /could not load/ : /暂未加载成功/);
+    f.click();
+    assert.match(f.message.textContent, english ? /Preparing/ : /正在准备/);
+    assert.match(f.start.textContent, english ? /Start demo/ : /开始体验/);
+    f.ready();
+    f.languageChanged();
+    assert.equal(f.host.attributes.get('data-ready'), 'true');
+    assert.equal(f.frames.length, 1);
+    assert.equal(f.timers.size, 0);
+  });
+}
 
 test('file preview accepts opaque origin only from the current demo frame', () => {
   const f = fixture({ local: true }); f.enter();
