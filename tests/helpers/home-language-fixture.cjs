@@ -11,7 +11,7 @@ const decode = value => value.replace(/&(?:amp|quot|apos|lt|gt|copy|nbsp);/g, en
 
 // A small DOM double for the APIs used by home-i18n, populated from the actual HTML.
 // It does not render CSS or substitute for browser/visual verification.
-function fixture({ storage = new Map(), readError = false, writeError = false, htmlSource = html, scriptSource = script, url = 'http://localhost/', globals = {} } = {}) {
+function fixture({ storage = new Map(), readError = false, writeError = false, htmlSource = html, scriptSource = script, url = 'http://localhost/', globals = {}, runScripts = true } = {}) {
   const elements = [], texts = [], stack = [], events = [];
   function matches(node, selector) {
     const match = selector.trim().match(/^([\w-]+)?(?:\[([\w:-]+)(?:="([^"]*)")?\])?$/);
@@ -103,8 +103,10 @@ function fixture({ storage = new Map(), readError = false, writeError = false, h
   } };
   class CustomEvent { constructor(type, options) { this.type = type; this.detail = options.detail; } }
   const context = vm.createContext({ window, document, localStorage: window.localStorage, Error, NodeFilter: { SHOW_TEXT: 4 }, CustomEvent, ...globals });
-  vm.runInContext(fs.readFileSync(path.join(root, 'docs/assets/site-region.js'), 'utf8'), context);
-  vm.runInContext(scriptSource, context);
+  if (runScripts) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'docs/assets/site-region.js'), 'utf8'), context);
+    vm.runInContext(scriptSource, context);
+  }
   return { document, window, texts, elements, storage, events,
     run(source, extraGlobals = {}) { Object.assign(context, extraGlobals); vm.runInContext(source, context); },
     dispatchWindow(name, event = {}) { for (const callback of windowListeners.get(name) || []) callback(event); },

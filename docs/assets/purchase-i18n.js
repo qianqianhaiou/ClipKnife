@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const english = {
+    '素刀': 'ClipKnife',
+    '购买和查单需要启用 JavaScript。仍可通过上方链接免费下载体验。': 'Enable JavaScript to purchase or look up orders. You can still download the free trial using the links above.',
     '国际版安装包准备中，暂未开放购买。': 'The international installer is being prepared. Purchases are not open yet.',
     '购买素刀 · 买断授权': 'Buy ClipKnife · Perpetual license',
     '购买素刀买断授权，通过 Creem 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，每台设备可免费试用 7 天。': 'Buy a perpetual ClipKnife license with Creem and retrieve your activation code after payment. Check this page for availability. Each device can claim one free 7-day trial.',
@@ -128,6 +130,11 @@
     '付款表单格式无效。': 'Invalid payment form.',
     '付款表单校验失败。': 'Payment form verification failed.',
   };
+  // Export the same dictionary for static regional rendering without a DOM dependency.
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = english;
+    return;
+  }
   const language = window.ClipKnifeSite.language;
   function translate(source, values = {}) {
     const key = source.replace(/\s+/g, ' ').trim();
@@ -155,7 +162,7 @@
     document.documentElement.lang = language;
     texts.forEach(({ node, source }) => { node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source)); });
     attributes.forEach(({ node, name, source }) => node.setAttribute(name, translate(source)));
-    policyLinks.forEach(({ node, href }) => node.setAttribute('href', href + (language === 'en' ? 'en/' : '')));
+    policyLinks.forEach(({ node, href }) => node.setAttribute('href', href.replace(/\/(?:en\/)?$/, language === 'en' ? '/en/' : '/')));
     document.dispatchEvent(new CustomEvent('clipknife:languagechange', { detail: { language } }));
   }
   window.ClipKnifePurchaseI18n = {

@@ -1,10 +1,12 @@
 (function () {
   'use strict';
 
-  // The Chinese HTML is the source of truth and remains readable without JavaScript.
+  // Shared source HTML is Chinese; regional builds reuse this copy for English HTML.
   // Source-text keys let us translate text nodes without rebuilding links, icons or controls.
   // The homepage coverage test catches new or changed copy that needs a translation.
   const english = {
+    '开启 JavaScript 可操作演示，也可以': 'Enable JavaScript to use the demo, or ',
+    '查看体验页': 'open the demo page',
     '资料核对': 'Source review',
     '· 素刀条目更新 2026.11.09': '· ClipKnife entry updated 2026.11.09',
     '下载体验，自动激活': 'Download and activate automatically',
@@ -274,6 +276,11 @@
     '开始体验 →': 'Start demo →',
     '素刀可交互示例：素材浏览、智能搜索与分组': 'Interactive ClipKnife demo: media browsing, smart search and grouping',
   };
+  // Export the same dictionary for static regional rendering without a DOM dependency.
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = english;
+    return;
+  }
   const language = window.ClipKnifeSite.language;
 
   function translate(source, values = {}) {
@@ -312,7 +319,7 @@
       node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source));
     });
     attributes.forEach(({ node, name, source }) => node.setAttribute(name, translate(source)));
-    policyLinks.forEach(({ node, href }) => node.setAttribute('href', href + (language === 'en' ? 'en/' : '')));
+    policyLinks.forEach(({ node, href }) => node.setAttribute('href', href.replace(/\/(?:en\/)?$/, language === 'en' ? '/en/' : '/')));
     if (locale) locale.setAttribute('content', language === 'en' ? 'en_US' : 'zh_CN');
     if (structuredData && originalSchema) {
       structuredData.textContent = JSON.stringify({ ...originalSchema,

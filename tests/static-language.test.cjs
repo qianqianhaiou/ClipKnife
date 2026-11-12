@@ -1,0 +1,105 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { createHash } = require('node:crypto');
+const { buildRegion, transformText } = require('../scripts/build-regions.cjs');
+const { renderEnglish } = require('../scripts/render-language.cjs');
+const { readFacts } = require('../scripts/site-facts.cjs');
+const { fixture, root } = require('./helpers/home-language-fixture.cjs');
+const facts = readFacts();
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const routes = ['index.html', 'purchase/index.html', 'demo/index.html'];
+
+for (const route of routes) {
+  test(`${route} is English before any JavaScript loads, including the no-script fallback`, () => {
+    const html = transformText(read('docs/' + route), route, 'global', facts, null);
+    const f = fixture({ htmlSource: html, runScripts: false });
+    assert.equal(f.document.documentElement.getAttribute('lang'), 'en');
+    assert.equal(f.document.documentElement.getAttribute('data-edition'), 'global');
+    assert.match(f.document.querySelector('title').textContent, /ClipKnife/);
+    for (const node of f.texts) {
+      if (node.parentElement.closest('script, style, [data-site-switch]')) continue;
+      assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/u, 'Initial text: ' + node.nodeValue.trim());
+    }
+    for (const node of f.elements) {
+      if (node.closest('[data-site-switch]')) continue;
+      for (const name of ['alt', 'aria-label', 'title', 'placeholder', 'data-title', 'data-description', 'content']) {
+        assert.doesNotMatch(node.getAttribute(name) || '', /[\u3400-\u9fff]/u, 'Initial ' + name);
+      }
+    }
+    assert.ok(f.document.querySelectorAll('[data-site-switch]').every(link => link.getAttribute('href') === 'https://clipknife.cn/?edition=cn'));
+    assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => link.getAttribute('href').endsWith('/en/')));
+    for (const node of f.document.querySelectorAll('script[type="application/ld+json"]')) {
+      const schema = JSON.parse(node.textContent);
+      for (const entity of schema['@graph'] || [schema]) {
+        if (['SoftwareApplication', 'WebSite'].includes(entity['@type'])) assert.equal(entity.inLanguage, 'en');
+      }
+    }
+    assert.equal(renderEnglish(html, route), html, 'rendering is idempotent');
+  });
+}
+
+for (const [route, script] of [['index.html', 'home-i18n.js'], ['purchase/index.html', 'purchase-i18n.js']]) {
+  test(`${route} stays English when delayed scripts run, even with an old Chinese preference`, () => {
+    const html = transformText(read('docs/' + route), route, 'global', facts, null);
+    const f = fixture({ htmlSource: html, runScripts: false, url: 'https://clipknife.net/?lang=zh-CN', storage: new Map([['clipknife-home-language', 'zh-CN']]) });
+    const texts = f.texts.filter(node => !node.parentElement.closest('script, style, [data-site-switch]')).map(node => node.nodeValue);
+    for (let i = 0; i < 2; i++) {
+      f.run(read('docs/assets/site-region.js'));
+      f.run(read('docs/assets/' + script));
+      assert.equal(f.document.documentElement.lang, 'en');
+      assert.deepEqual(f.texts.filter(node => !node.parentElement.closest('script, style, [data-site-switch]')).map(node => node.nodeValue), texts);
+      assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => /\/(terms|refund)\/en\/$/.test(new URL(link.getAttribute('href'), f.window.location).pathname)));
+    }
+    if (route === 'index.html') assert.equal(f.document.querySelector('[data-compare-query]').value, 'Coastal sunset, a person walking along the shore');
+  });
+}
+
+test('regional rendering preserves markup, script data, attributes and entity semantics', () => {
+  const source = '<html lang="zh-CN"><!-- 素刀 --><style>.x:before{content:"素刀"}</style><script>const label="素刀";</script><h1 title="素刀 &amp; ClipKnife >"> 素刀 </h1><a data-policy-link href="terms/">服务条款</a></html>';
+  // A new untranslated phrase cannot silently ship in an English initial page.
+  assert.throws(() => renderEnglish(source, 'index.html'), /Missing English copy/);
+  const result = renderEnglish(source.replace('素刀 &amp; ClipKnife >', 'Windows &amp; macOS >'), 'index.html');
+  assert.match(result, /<html lang="en">/);
+  assert.ok(result.includes('<h1 title="Windows &amp; macOS >"> ClipKnife </h1>'));
+  assert.ok(result.includes('<script>const label="素刀";</script>'));
+  assert.ok(result.includes('<style>.x:before{content:"素刀"}</style>'));
+  assert.ok(result.includes('<!-- 素刀 -->'));
+  assert.ok(result.includes('href="terms/en/">Terms of Service</a>'));
+  assert.equal(renderEnglish('<p>&#32032;&#20992;</p>', 'index.html'), '<p>ClipKnife</p>');
+  assert.equal(renderEnglish('<p>手册正文留待翻译</p>', 'manual/index.html'), '<p>手册正文留待翻译</p>');
+});
+
+test('actual regional builds deliver fixed-language HTML with release-specific language scripts', t => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-static-language-'));
+  t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
+    'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
+    ...['terms', 'refund', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
+    fs.copyFileSync(path.join(root, file), path.join(project, file));
+  }
+  function languageVersion(html) { return html.match(/home-i18n\.js\?v=([a-f0-9]{16})/)?.[1]; }
+  for (const edition of ['global', 'cn']) {
+    const output = buildRegion(edition, { projectRoot: project });
+    for (const route of routes) {
+      const html = fs.readFileSync(path.join(output, route), 'utf8');
+      assert.match(html, edition === 'global' ? /<html\b[^>]* lang="en"/ : /<html\b[^>]* lang="zh-CN"/);
+      for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:site-region|home-i18n|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
+        const bytes = fs.readFileSync(path.join(output, src.slice(src.indexOf('assets/'))));
+        assert.equal(version, createHash('sha256').update(bytes).digest('hex').slice(0,16));
+      }
+    }
+    const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+    assert.ok(languageVersion(home));
+    assert.match(home, edition === 'cn' ? /<h1 id="heroTitle">用一句话，/ : /<h1 id="heroTitle">Describe it\./);
+  }
+  const globalRoot = path.join(project, '.cache/regions/global');
+  const previous = languageVersion(fs.readFileSync(path.join(globalRoot, 'index.html'), 'utf8'));
+  fs.appendFileSync(path.join(project, 'docs/assets/home-i18n.js'), '\n// next release\n');
+  buildRegion('global', { projectRoot: project });
+  assert.notEqual(languageVersion(fs.readFileSync(path.join(globalRoot, 'index.html'), 'utf8')), previous);
+});

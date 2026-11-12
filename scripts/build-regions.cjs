@@ -1,7 +1,9 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { readFacts } = require('./site-facts.cjs');
+const { renderEnglish } = require('./render-language.cjs');
 
 const root = path.resolve(__dirname, '..');
 const profiles = Object.freeze({
@@ -72,7 +74,7 @@ function transformText(text, relative, edition, facts, download) {
     text = text.replace(/"downloadUrl"\s*:\s*"[^"]*",?/g, '');
     if (relative === 'purchase/index.html') text = text.replace('<html ', '<html data-purchases-ready="false" ');
   }
-  return text;
+  return edition === 'global' ? renderEnglish(text, relative) : text;
 }
 
 function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } = {}) {
@@ -135,6 +137,17 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } =
     fs.writeFileSync(path.join(output, 'download/index.html'), noticePage('global', 'download', 'International download', content));
   }
   fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: edition === 'global' ? 'creem' : 'disabled' }, null, 2) + '\n');
+  // Cached language scripts must agree with the HTML shipped in the same release.
+  const versions = new Map();
+  for (const name of fs.readdirSync(output, { recursive: true }).filter(name => name.endsWith('.html'))) {
+    const file = path.join(output, name);
+    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:site-region|home-i18n|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
+      const asset = src.slice(src.indexOf('assets/'));
+      if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(output, asset))).digest('hex').slice(0,16));
+      return `${start}${src}?v=${versions.get(asset)}${end}`;
+    });
+    fs.writeFileSync(file, html);
+  }
   return output;
 }
 

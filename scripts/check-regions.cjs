@@ -4,6 +4,7 @@ const path = require('node:path');
 const { check } = require('./check-site.cjs');
 const { readFacts } = require('./site-facts.cjs');
 const { profiles } = require('./build-regions.cjs');
+const { renderEnglish } = require('./render-language.cjs');
 const root = path.resolve(__dirname, '..');
 for (const edition of ['cn', 'global']) {
   const docs = path.join(root, '.cache/regions', edition);
@@ -13,6 +14,7 @@ for (const edition of ['cn', 'global']) {
   console.log(edition, check(root, { docs, facts }));
   for (const name of fs.readdirSync(docs, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(docs, name), 'utf8');
+    if (edition === 'global' && renderEnglish(html, name.replace(/\\/g, '/')) !== html) throw new Error(`English must be present before scripts run: ${name}`);
     if (!html.includes(`data-edition="${edition}"`)) throw new Error(`Missing regional identity: ${name}`);
     if (/data-(?:home|purchase)-language|aria-label="Language \/ 语言"/.test(html)) throw new Error(`Retired language switch: ${name}`);
     const other = profiles[edition].other;
