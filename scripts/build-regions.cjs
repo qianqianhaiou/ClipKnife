@@ -29,10 +29,8 @@ function siteSwitch(edition, attributes = '') {
 }
 
 function regionNavigation(edition) {
-  const note = edition === 'cn'
-    ? '中国大陆版 · 订单及授权与国际版分别管理。'
-    : 'International edition · Licenses and purchases are separate from the China edition. Some documentation is currently in Chinese.';
-  return `<aside class="region-notice" aria-label="${edition === 'global' ? 'Edition' : '发行地区'}"><span>${note}</span><nav aria-label="${edition === 'global' ? 'Switch site' : '站点跳转'}">${siteSwitch(edition)}</nav></aside>`;
+  if (edition === 'global') return '';
+  return `<aside class="region-notice" aria-label="发行地区"><span>中国大陆版 · 订单及授权与国际版分别管理。</span><nav aria-label="站点跳转">${siteSwitch(edition)}</nav></aside>`;
 }
 
 function noticePage(edition, route, title, content, redirectTo = null) {
@@ -41,7 +39,7 @@ function noticePage(edition, route, title, content, redirectTo = null) {
   return `<!doctype html>
 <html lang="${profiles[edition].language}" data-edition="${edition}" data-default-language="${profiles[edition].language}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="${title} · ${profiles[edition].label} · ClipKnife"><title>${title} · ClipKnife</title><link rel="canonical" href="${profiles[edition].origin}${redirectTo || `/${route}/`}">${redirectTo ? `<meta http-equiv="refresh" content="0;url=${redirectTo}">` : ''}<link rel="stylesheet" href="/assets/purchase.css"><link rel="stylesheet" href="/assets/regions.css"></head>
-<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav><a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer">${policies}<a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
+<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav>${edition === 'global' ? siteSwitch(edition) : ''}<a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer">${policies}<a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
 }
 
 function transformText(text, relative, edition, facts, download) {
@@ -70,18 +68,21 @@ function transformText(text, relative, edition, facts, download) {
   return edition === 'global' ? renderEnglish(text, relative) : text;
 }
 
-function buildRegion(edition, { projectRoot = root, globalDownloadUrl } = {}) {
+function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = false } = {}) {
   if (!Object.hasOwn(profiles, edition)) throw new Error('Edition must be cn or global');
+  if (upload && edition !== 'global') throw new Error('Upload output is only available for the global edition');
   const facts = readFacts(projectRoot);
   const download = validateGlobalDownload(globalDownloadUrl === undefined ? facts.globalDownloadUrl : globalDownloadUrl, facts.version);
   const source = path.join(projectRoot, 'docs');
-  const buildRoot = path.resolve(projectRoot, '.cache', 'regions');
-  const output = path.resolve(buildRoot, edition);
+  const buildRoot = upload ? path.resolve(projectRoot) : path.resolve(projectRoot, '.cache', 'regions');
+  const outputName = upload ? 'docs-global' : edition;
+  const output = path.resolve(buildRoot, outputName);
   // Refuse junctions/symlinks before recursive cleanup, including parent directories.
-  for (const candidate of [projectRoot, path.join(projectRoot, '.cache'), buildRoot, output]) {
+  const parents = upload ? [projectRoot] : [projectRoot, path.join(projectRoot, '.cache'), buildRoot];
+  for (const candidate of [...parents, output]) {
     if (fs.existsSync(candidate) && fs.lstatSync(candidate).isSymbolicLink()) throw new Error('Regional output cannot contain symlink directories');
   }
-  if (path.dirname(output) !== buildRoot || !['cn', 'global'].includes(path.basename(output))) throw new Error('Unsafe regional output path');
+  if (path.dirname(output) !== buildRoot || path.basename(output) !== outputName) throw new Error('Unsafe regional output path');
   fs.mkdirSync(buildRoot, { recursive: true });
   if (fs.existsSync(output)) fs.rmSync(output, { recursive: true });
   function copy(directory, relative = '') {
@@ -136,8 +137,11 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl } = {}) {
 }
 
 if (require.main === module) {
-  const edition = process.argv[2];
+  const [edition, option, ...extra] = process.argv.slice(2);
+  if (!['cn', 'global', 'all'].includes(edition) || extra.length || (option !== undefined && option !== '--upload') || (option === '--upload' && edition !== 'global')) {
+    throw new Error('Usage: node scripts/build-regions.cjs cn|global|all [--upload (global only)]');
+  }
   const download = process.env.CLIPKNIFE_GLOBAL_DOWNLOAD_URL;
-  for (const value of edition === 'all' ? ['cn', 'global'] : [edition]) console.log(buildRegion(value, { globalDownloadUrl: download }));
+  for (const value of edition === 'all' ? ['cn', 'global'] : [edition]) console.log(buildRegion(value, { globalDownloadUrl: download, upload: option === '--upload' }));
 }
 module.exports = { buildRegion, profiles, validateGlobalDownload, transformText };

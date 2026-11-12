@@ -25,7 +25,10 @@ for (const edition of ['cn', 'global']) {
     if (/data-(?:home|purchase)-language|aria-label="Language \/ 语言"/.test(html)) throw new Error(`Retired language switch: ${name}`);
     const other = profiles[edition].other;
     const switches = [...html.matchAll(/<a\b[^>]*\bdata-site-switch\b[^>]*>/g)];
-    if (!switches.length || switches.some(([tag]) => !tag.includes(`href="${profiles[other].origin}/?edition=${other}"`))) throw new Error(`Incorrect site destination: ${name}`);
+    const sourceHasSwitch = fs.readFileSync(path.join(root, 'docs', name), 'utf8').includes('data-site-switch');
+    const requiresSwitch = edition === 'cn' || sourceHasSwitch;
+    if ((requiresSwitch && !switches.length) || switches.some(([tag]) => !tag.includes(`href="${profiles[other].origin}/?edition=${other}"`))) throw new Error(`Incorrect site destination: ${name}`);
+    if (edition === 'global' && html.includes('class="region-notice"')) throw new Error(`International notice banner must not be rendered: ${name}`);
     if (/^(terms|refund|privacy)[/\\]/.test(name) && html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] !== profiles[edition].language) throw new Error(`Incorrect policy language: ${name}`);
     for (const script of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
     if (edition === 'global' && /https:\/\/[^\s"'<>]+(?:%E7%B4%A0%E5%88%80|素刀)_[^\s"'<>]+\.exe/i.test(html)) throw new Error(`Domestic installer leaked into international site: ${name}`);

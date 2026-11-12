@@ -2,6 +2,20 @@
 
 本目录为可审阅的部署模板，未连接或修改生产服务器。国内官网使用 `clipknife.cn`，国际官网使用 `clipknife.net`。服务端和桌面端分别见对应仓库的 `docs/regional-deployment.md` 与 `docs/regional-editions.md`。
 
+## 直接上传国际站
+
+在 `ClipKnifeDoc` 目录运行一次：
+
+```powershell
+node scripts/build-regions.cjs global --upload
+```
+
+这会生成或更新项目根目录下的 **`docs-global/`**。把这个文件夹里面的全部文件和子目录上传到 `clipknife.net` 的网站根目录，让 `index.html` 和 `edition.json` 直接位于网站根目录，不要再套一层 `docs-global`。
+
+该目录已经包含国际站域名、英文首页与购买页、英文法律页面和国际版安装包链接，可直接作为静态网站上传。`docs/` 是共用源文件；后续修改源文件后重新运行上述命令，再上传更新后的 `docs-global/`。目录由脚本生成并加入 Git 忽略，不在其中手工维护正文。
+
+上传后运行 `node scripts/check-deployment.cjs --edition global --review` 核对线上结果。
+
 ## DNSPod / 腾讯云解析
 
 在两个域名各自的 DNS 区域配置固定归属，解析套餐不负责修改浏览器地址：

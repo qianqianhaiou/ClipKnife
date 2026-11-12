@@ -88,6 +88,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     for (const route of routes) {
       const html = fs.readFileSync(path.join(output, route), 'utf8');
       assert.match(html, edition === 'global' ? /<html\b[^>]* lang="en"/ : /<html\b[^>]* lang="zh-CN"/);
+      assert.equal(html.includes('class="region-notice"'), edition === 'cn');
       for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:site-region|home-i18n|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
         const bytes = fs.readFileSync(path.join(output, src.slice(src.indexOf('assets/'))));
         assert.equal(version, createHash('sha256').update(bytes).digest('hex').slice(0,16));
@@ -106,6 +107,9 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     if (edition === 'global') {
       assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(facts.globalDownloadUrl));
       assert.doesNotMatch(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);
+      for (const route of ['download/index.html', 'privacy/index.html', 'privacy/en/index.html']) {
+        assert.doesNotMatch(fs.readFileSync(path.join(output, route), 'utf8'), /class="region-notice"|International edition · Licenses and purchases/);
+      }
     }
   }
   const globalRoot = path.join(project, '.cache/regions/global');
@@ -113,4 +117,24 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   fs.appendFileSync(path.join(project, 'docs/assets/home-i18n.js'), '\n// next release\n');
   buildRegion('global', { projectRoot: project });
   assert.notEqual(languageVersion(fs.readFileSync(path.join(globalRoot, 'index.html'), 'utf8')), previous);
+
+  const sourceHome = fs.readFileSync(path.join(project, 'docs/index.html'));
+  const upload = buildRegion('global', { projectRoot: project, upload: true });
+  assert.equal(upload, path.join(project, 'docs-global'));
+  const generatedFiles = fs.readdirSync(globalRoot, { recursive: true }).filter(name => fs.statSync(path.join(globalRoot, name)).isFile());
+  for (const file of generatedFiles) {
+    assert.deepEqual(fs.readFileSync(path.join(upload, file)), fs.readFileSync(path.join(globalRoot, file)), `Upload copy: ${file}`);
+  }
+  fs.writeFileSync(path.join(upload, 'retired-page.html'), 'old release');
+  buildRegion('global', { projectRoot: project, upload: true });
+  assert.equal(fs.existsSync(path.join(upload, 'retired-page.html')), false);
+  assert.deepEqual(fs.readFileSync(path.join(project, 'docs/index.html')), sourceHome);
+  assert.throws(() => buildRegion('cn', { projectRoot: project, upload: true }), /only available for the global/);
+
+  const saved = path.join(project, 'saved-global');
+  assert.equal(path.dirname(saved), project);
+  fs.renameSync(upload, saved);
+  fs.symlinkSync(saved, upload, 'junction');
+  assert.throws(() => buildRegion('global', { projectRoot: project, upload: true }), /symlink directories/);
+  assert.ok(fs.existsSync(path.join(saved, 'index.html')), 'Refusing an output junction must preserve its target');
 });

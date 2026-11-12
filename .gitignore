@@ -1,5 +1,6 @@
 /产品基线手册/
 node_modules/
 .cache/
+/docs-global/
 demo/.build/
 demo/coverage/
