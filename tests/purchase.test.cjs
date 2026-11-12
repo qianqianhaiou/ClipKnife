@@ -104,7 +104,7 @@ test('SDK query parameters cannot bypass duplicate, signature, order or amount c
 test('purchase page retains free access, accessible errors, recovery and safe SDK form rendering', () => {
   const html = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const script = fs.readFileSync('docs/assets/purchase.js', 'utf8');
-  assert.match(html, /公测仍可免费体验/);
+  assert.match(html, /每台设备可免费试用 7 天/);
   assert.match(html, /role="status" aria-live="polite"/);
   assert.match(html, /id="create-order"[^>]+disabled/);
   assert.match(html, /id="restore-form"/);

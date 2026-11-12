@@ -1,12 +1,12 @@
 # ClipKnife Refund Policy
 
-Updated: November 11, 2026. This policy applies to perpetual licenses purchased through the ClipKnife website. Read it together with the [Terms of Service](../../terms/en/).
+Updated: November 12, 2026. This policy applies to perpetual licenses purchased through the ClipKnife website. Read it together with the [Terms of Service](../../terms/en/).
 
 ## Which orders are eligible?
 
 You may request a refund within seven days (168 hours) after successful payment if the order's license has not been activated. We check the successful payment time on the payment receipt and the time support receives your request email.
 
-Activated orders are not eligible under this voluntary refund policy. Receiving, viewing or copying an activation code is not activation. Once the order's purchased license has been successfully redeemed on any device, the order is activated. Uninstalling, unbinding or changing devices does not restore eligibility. Automatic public beta activation alone does not redeem a purchased order.
+Activated orders are not eligible under this voluntary refund policy. Receiving, viewing or copying an activation code is not activation. Once the order's purchased license has been successfully redeemed on any device, the order is activated. Uninstalling, unbinding or changing devices does not restore eligibility. Automatic free-trial activation alone does not redeem a purchased order.
 
 Keep the order's license unactivated while the request is being processed. If you activate it during that period, it no longer qualifies for a voluntary refund of an unactivated order.
 
@@ -30,6 +30,6 @@ Contact support if you experience a duplicate charge, failure to receive the pur
 
 ## Try before purchasing
 
-The current public beta remains [free to download](../../download/) and activates automatically. Check the system requirements and try the features before deciding to buy. Test Mode payments and refunds are for testing only and do not grant a production license.
+Each device can claim one [free 7-day trial](../../download/) with automatic activation. Check the system requirements and try the features before deciding to buy. Test Mode payments and refunds are for testing only and do not grant a production license.
 
 [Terms of Service](../../terms/en/) · [Privacy Notice (Chinese)](../../privacy/) · [Purchase and order lookup](../../purchase/)
