@@ -128,58 +128,39 @@
     '付款表单格式无效。': 'Invalid payment form.',
     '付款表单校验失败。': 'Payment form verification failed.',
   };
-  const storageKey = 'clipknife-home-language';
-  const defaultLanguage = document.documentElement.getAttribute('data-default-language') === 'en' ? 'en' : 'zh-CN';
-  let language = 'zh-CN';
+  const language = window.ClipKnifeSite.language;
   function translate(source, values = {}) {
     const key = source.replace(/\s+/g, ' ').trim();
     const template = language === 'en' && Object.hasOwn(english, key) ? english[key] : source;
     return template.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   }
-  function preference() {
-    try { return window.localStorage.getItem(storageKey); } catch { return null; }
-  }
   const texts = [], attributes = [];
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node.parentElement.closest('script, style, noscript, [data-purchase-language-switch]')) continue;
+    if (node.parentElement.closest('script, style, noscript, [data-site-switch]')) continue;
     const source = node.nodeValue;
     if (Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) texts.push({ node, source });
   }
   const names = ['aria-label', 'title', 'placeholder', 'content'];
   document.querySelectorAll(names.map(name => '[' + name + ']').join(',')).forEach(node => {
-    if (node.closest('[data-purchase-language-switch]')) return;
+    if (node.closest('[data-site-switch]')) return;
     names.forEach(name => {
       const source = node.getAttribute(name);
       if (source && Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) attributes.push({ node, name, source });
     });
   });
-  const buttons = [...document.querySelectorAll('[data-purchase-language]')];
   const policyLinks = [...document.querySelectorAll('[data-policy-link]')].map(node => ({ node, href: node.getAttribute('href') }));
-  function setLanguage(next, persist = false) {
-    if (next !== 'en' && next !== 'zh-CN') return;
-    language = next;
+  function applyLanguage() {
     document.documentElement.lang = language;
     texts.forEach(({ node, source }) => { node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source)); });
     attributes.forEach(({ node, name, source }) => node.setAttribute(name, translate(source)));
     policyLinks.forEach(({ node, href }) => node.setAttribute('href', href + (language === 'en' ? 'en/' : '')));
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.purchaseLanguage === language)));
-    if (persist) { try { window.localStorage.setItem(storageKey, language); } catch { /* Switching still works on this page. */ } }
     document.dispatchEvent(new CustomEvent('clipknife:languagechange', { detail: { language } }));
   }
   window.ClipKnifePurchaseI18n = {
     translate,
     errorSource: error => error instanceof Error && Object.hasOwn(english, error.message) ? error.message : '请求未完成，请稍后重试。',
   };
-  const preferredLanguage = () => { const saved = preference(); return saved === 'en' || saved === 'zh-CN' ? saved : defaultLanguage; };
-  setLanguage(preferredLanguage());
-  buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.purchaseLanguage, true)));
-  document.querySelectorAll('[data-purchase-language-switch]').forEach(control => { control.hidden = false; });
-  window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) setLanguage(preferredLanguage());
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) { const saved = preference(); if (saved === 'en' || saved === 'zh-CN') setLanguage(saved); }
-  });
+  applyLanguage();
 })();

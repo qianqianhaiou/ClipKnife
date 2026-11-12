@@ -20,18 +20,24 @@ function validateGlobalDownload(value, version) {
   return url.href;
 }
 
+function siteSwitch(edition, attributes = '') {
+  const global = edition === 'global';
+  const other = profiles[profiles[edition].other];
+  return `<a${attributes} data-site-switch href="${other.origin}/?edition=${profiles[edition].other}" hreflang="${other.language}" aria-label="${global ? 'Go to the 国内站' : '前往国际站'}">${global ? '国内站' : '国际站'}</a>`;
+}
+
 function regionNavigation(edition) {
   const note = edition === 'cn'
     ? '中国大陆版 · 授权与国际版分别管理。国内购买暂未开放。'
     : 'International edition · Licenses and purchases are separate from the China edition. Some documentation is currently in Chinese.';
-  return `<aside class="region-notice" aria-label="Edition / 发行地区"><span>${note}</span><nav aria-label="Choose edition / 选择发行地区"><a href="https://clipknife.cn/?edition=cn"${edition === 'cn' ? ' aria-current="true"' : ''}>中国大陆</a><a href="https://clipknife.net/?edition=global"${edition === 'global' ? ' aria-current="true"' : ''}>International</a></nav></aside>`;
+  return `<aside class="region-notice" aria-label="${edition === 'global' ? 'Edition' : '发行地区'}"><span>${note}</span><nav aria-label="${edition === 'global' ? 'Switch site' : '站点跳转'}">${siteSwitch(edition)}</nav></aside>`;
 }
 
-function noticePage(edition, route, title, content) {
+function noticePage(edition, route, title, content, redirectTo = null) {
   return `<!doctype html>
 <html lang="${profiles[edition].language}" data-edition="${edition}" data-default-language="${profiles[edition].language}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="${title} · ${profiles[edition].label} · ClipKnife"><title>${title} · ClipKnife</title><link rel="canonical" href="${profiles[edition].origin}/${route}/"><link rel="stylesheet" href="/assets/purchase.css"><link rel="stylesheet" href="/assets/regions.css"></head>
-<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav><a href="/manual/">Manual / 手册</a><a href="/">Home / 首页</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer"><a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="${title} · ${profiles[edition].label} · ClipKnife"><title>${title} · ClipKnife</title><link rel="canonical" href="${profiles[edition].origin}${redirectTo || `/${route}/`}">${redirectTo ? `<meta http-equiv="refresh" content="0;url=${redirectTo}">` : ''}<link rel="stylesheet" href="/assets/purchase.css"><link rel="stylesheet" href="/assets/regions.css"></head>
+<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav><a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer"><a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
 }
 
 function transformText(text, relative, edition, facts, download) {
@@ -47,6 +53,11 @@ function transformText(text, relative, edition, facts, download) {
     text = text.replace(/https:\/\/[^\s"'<>\])]+\.exe/gi, url => url === facts.downloadUrl && download ? download : `${profile.origin}/download/`);
   }
   if (!relative.endsWith('.html')) return text;
+  // Restore the fixed external destination after origin rewriting, including no-JS navigation.
+  text = text.replace(/<a\b([^>]*?)\bdata-site-switch\b[^>]*>[\s\S]*?<\/a>/g,
+    (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));
+  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund)(?:\/en)?\/" \/>/g,
+    (_, language, policy) => `<link rel="alternate" hreflang="${language}" href="${language === 'en' ? profiles.global.origin : profiles.cn.origin}/${policy}/${language === 'en' ? 'en/' : ''}" />`);
   text = text.replace(/<html\b/, `<html data-edition="${edition}" data-default-language="${profile.language}"`)
     .replace('</head>', '<link rel="stylesheet" href="/assets/regions.css">\n</head>')
     .replace(/(<body\b[^>]*>)/, `$1\n${regionNavigation(edition)}`);
@@ -92,6 +103,20 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } =
     }
   }
   copy(source);
+  // Keep old policy URLs usable while serving only the site's reviewed language.
+  const aliases = [];
+  for (const policy of ['terms', 'refund']) {
+    const route = edition === 'global' ? policy : `${policy}/en`;
+    const target = `/${policy}/${edition === 'global' ? 'en/' : ''}`;
+    const name = policy === 'terms' ? (edition === 'global' ? 'Terms of Service' : '服务条款') : (edition === 'global' ? 'Refund Policy' : '退款说明');
+    const title = edition === 'global' ? `Continue to ${name}` : `前往${name}`;
+    const content = `<p><a href="${target}">${edition === 'global' ? 'Continue to the English policy' : '继续阅读中文政策'}</a></p>`;
+    fs.writeFileSync(path.join(output, route, 'index.html'), noticePage(edition, route, title, content, target));
+    aliases.push(`${profiles[edition].origin}/${route}/`);
+  }
+  const sitemap = path.join(output, 'sitemap.xml');
+  fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf8').replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g,
+    (entry, url) => aliases.includes(url) ? '' : entry));
   if (edition === 'cn') {
     const file = path.join(output, 'assets/home-i18n.js');
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8')
@@ -102,11 +127,11 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } =
       .replaceAll('The one-time purchase price is USD 19.90.', 'Purchases for the China edition are not available yet.'));
   }
   if (edition === 'cn') {
-    fs.writeFileSync(path.join(output, 'purchase/index.html'), noticePage('cn', 'purchase', '国内购买暂未开放', '<p>国内版目前可下载公测体验。付费通道开放后，会在本页公布人民币价格和购买方式。</p><p lang="en">Purchases for the China edition are not available yet. The public beta is free to try.</p><p>国际版 USD 19.90 的 Creem 订单及激活码仅适用于国际版。</p><a class="button-primary" href="/download/">下载国内版</a>'));
+    fs.writeFileSync(path.join(output, 'purchase/index.html'), noticePage('cn', 'purchase', '国内购买暂未开放', '<p>国内版目前可下载公测体验。付费通道开放后，会在本页公布人民币价格和购买方式。</p><p>国际版 USD 19.90 的 Creem 订单及激活码仅适用于国际版。</p><a class="button-primary" href="/download/">下载国内版</a>'));
   } else {
     const content = download
       ? `<p>Windows x64 · Version ${facts.version}</p><p>Use this edition with licenses purchased on clipknife.net.</p><a class="button-primary" href="${escape(download)}">Download ClipKnife Global</a>`
-      : '<p>The international installer is being prepared. No download is available yet.</p><p lang="zh-CN">国际版安装包准备中。国内版安装包不能兑换国际版授权，请等待国际版发布。</p>';
+      : '<p>The international installer is being prepared. No download is available yet.</p><p>The China edition installer cannot redeem international licenses. Please wait for the international release.</p>';
     fs.writeFileSync(path.join(output, 'download/index.html'), noticePage('global', 'download', 'International download', content));
   }
   fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: edition === 'global' ? 'creem' : 'disabled' }, null, 2) + '\n');

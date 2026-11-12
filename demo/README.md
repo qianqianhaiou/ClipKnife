@@ -12,9 +12,9 @@
 
 ## 中英文
 
-演示跟随首页的中文 / EN 选择。初次加载优先读取 URL 中的有效 `lang=zh-CN|en`，再读取首页共用的 `clipknife-home-language` 偏好；默认中文。首页只向当前 iframe 发送语言消息，演示校验父窗口身份及来源后更新 React 文案，不重载页面。独立入口携带当前语言，并监听其他标签页的首页偏好变化。存储不可用时仍支持 URL 和父页同步。
+正式站点的演示按域名固定语言：`clipknife.cn` 使用中文，`clipknife.net` 使用英文，包含对应 `www` 域名。旧的 `clipknife-home-language` 偏好、URL 语言参数、存储事件和父窗口消息均不能覆盖站点语言。本地地区产物使用 `data-edition`；未指定地区的本地开发预览仍支持 `lang=zh-CN|en` 及经过来源校验的父窗口消息。
 
-导航、示例文件名与描述、标签、内置分组、搜索提示、弹窗、播放器、无障碍标签及静态加载/失败提示均支持两种语言。搜索同时识别中英文示例文案；访客输入的关键词、自建分组名、筛选、分组关系及播放进度不因切换语言而改写。示例数据仍使用稳定 ID 与原有会话格式。
+导航、示例文件名与描述、标签、内置分组、搜索提示、弹窗、播放器、无障碍标签及静态加载/失败提示均支持两种语言。搜索同时识别中英文示例文案；访客输入的关键词、自建分组名、筛选、分组关系及播放进度不会被旧语言事件改写。示例数据仍使用稳定 ID 与原有会话格式。
 
 `src/messages.ts` 保存界面与示例英文文案，`src/fallback.ts` 保持独立轻量入口；调整文案时同时更新对应翻译，运行翻译覆盖与渲染测试。
 
@@ -67,7 +67,7 @@ python scripts/demo-visual/serve.py
 
 更多场景：`library`、`detail`、`search-landing`、`search`、`preview`、`nested`、`advanced`、`groups`、`empty`、`image-error`、`storage-denied`、`corrupt-session`、`session`。首页使用 `-Page '' -Scenario home` 或 `home-mobile`；文档页使用 `-Page manual/ -Scenario document`。
 
-语言场景：`language-workflow` 检查英文检索、下拉、嵌套弹窗、跨语言状态保持及自建分组；`home-demo-language -Page ''` 检查首页存储被禁用时的 iframe 初始语言、实时同步与播放进度。另有 `language-library`、`language-search`、`language-detail`、`language-video`、`language-groups`、`language-advanced`、`language-image-error`、`language-mobile` 与 `language-error`（故障服务）用于目视与错误恢复核对。
+语言场景：`site-switch-cn/en -Page ''` 分别检查两站导航链接、固定语言、键盘焦点与窄屏布局；`language-workflow` 检查英文检索、下拉、嵌套弹窗、旧偏好事件不会改变站点语言与自建分组；`home-demo-language -Page ''` 检查存储被禁用时的 iframe 初始语言与播放进度。另有 `language-library`、`language-search`、`language-detail`、`language-video`、`language-groups`、`language-advanced`、`language-image-error`、`language-mobile` 与 `language-error`（故障服务）用于目视与错误恢复核对。以上英文场景通过本地构建元数据模拟国际站，不提供线上语言切换入口。
 
 视频场景：`video-playback` 覆盖播放、暂停、拖动、自动切镜、当前分镜入组、后台暂停、结束与重播；`video-portrait` 检查竖幅；`video-reduced -ReducedMotion` 检查减少动态效果；`video-snapshot` 停在第一分镜中段用于目视检查。以上场景同时支持 HTTP 和 `-LocalFile`。
 

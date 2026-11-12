@@ -24,39 +24,39 @@ function element(classes = []) {
   };
 }
 
-test('mobile menu keeps its open state and correct accessible label when switching languages', () => {
-  const language = languageFixture();
-  const menuBtn = element();
-  const mobileMenu = element(['hidden']);
-  const attributes = { 'aria-expanded': 'false' };
-  menuBtn.getAttribute = name => attributes[name];
-  menuBtn.setAttribute = (name, value) => { attributes[name] = value; };
-  const listeners = new Map();
-  const document = {
-    body: { style: {} },
-    getElementById: id => ({ menuBtn, mobileMenu })[id] || null,
-    querySelectorAll: () => [],
-    addEventListener(name, callback) {
-      if (!listeners.has(name)) listeners.set(name, []);
-      listeners.get(name).push(callback);
-    },
-  };
-  const window = { ClipKnifeHomeI18n: language.window.ClipKnifeHomeI18n };
-  vm.runInNewContext(script, { document, window, setTimeout });
-  menuBtn.listeners.get('click')();
-  assert.equal(attributes['aria-label'], '关闭菜单');
-  language.selectLanguage('en');
-  listeners.get('clipknife:languagechange').forEach(callback => callback());
-  assert.equal(mobileMenu.classList.contains('hidden'), false);
-  assert.equal(attributes['aria-expanded'], 'true');
-  assert.equal(attributes['aria-label'], 'Close menu');
-  listeners.get('keydown').forEach(callback => callback({ key: 'Escape' }));
-  assert.equal(mobileMenu.classList.contains('hidden'), true);
-  assert.equal(attributes['aria-label'], 'Open menu');
-  language.selectLanguage('zh-CN');
-  listeners.get('clipknife:languagechange').forEach(callback => callback());
-  assert.equal(attributes['aria-label'], '打开菜单');
-});
+for (const [host, openLabel, closeLabel] of [['clipknife.net', 'Open menu', 'Close menu'], ['clipknife.cn', '打开菜单', '关闭菜单']]) {
+  test(host + ' keeps mobile navigation in the site language, including Escape and stale preference events', () => {
+    const language = languageFixture({ url: 'https://' + host + '/' });
+    const menuBtn = element();
+    const mobileMenu = element(['hidden']);
+    const attributes = { 'aria-expanded': 'false' };
+    menuBtn.getAttribute = name => attributes[name];
+    menuBtn.setAttribute = (name, value) => { attributes[name] = value; };
+    const listeners = new Map();
+    const document = {
+      body: { style: {} },
+      getElementById: id => ({ menuBtn, mobileMenu })[id] || null,
+      querySelectorAll: () => [],
+      addEventListener(name, callback) {
+        if (!listeners.has(name)) listeners.set(name, []);
+        listeners.get(name).push(callback);
+      },
+    };
+    const window = { ClipKnifeHomeI18n: language.window.ClipKnifeHomeI18n };
+    vm.runInNewContext(script, { document, window, setTimeout });
+    menuBtn.listeners.get('click')();
+    assert.equal(attributes['aria-label'], closeLabel);
+    language.storage.set('clipknife-home-language', host.endsWith('.net') ? 'zh-CN' : 'en');
+    language.dispatchWindow('storage', { key: 'clipknife-home-language' });
+    listeners.get('clipknife:languagechange').forEach(callback => callback());
+    assert.equal(mobileMenu.classList.contains('hidden'), false);
+    assert.equal(attributes['aria-expanded'], 'true');
+    assert.equal(attributes['aria-label'], closeLabel);
+    listeners.get('keydown').forEach(callback => callback({ key: 'Escape' }));
+    assert.equal(mobileMenu.classList.contains('hidden'), true);
+    assert.equal(attributes['aria-label'], openLabel);
+  });
+}
 
 test('homepage download navigation and modal work with ordinary page scrolling', () => {
   const modal = element(['hidden']);

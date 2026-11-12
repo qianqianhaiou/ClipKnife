@@ -26,10 +26,8 @@
 .home-page #mobileMenu { border-color:#292b30; }
 .home-page #mobileMenu ul { display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; padding-block:12px; }
 .home-page #mobileMenu a { min-height:44px; display:flex; align-items:center; }
-.home-language-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:3px; border:1px solid #292b30; border-radius:8px; background:#101113; }
-.home-language-switch button { min-width:36px; min-height:36px; padding:6px; border:1px solid transparent; border-radius:5px; color:#9ca0a9; font-size:12px; font-weight:600; line-height:20px; cursor:pointer; transition:color 140ms,background 140ms,border-color 140ms; }
-.home-language-switch button:hover { color:#edf0f4; background:#17181b; }
-.home-language-switch button[aria-pressed="true"] { color:#ffb695; background:#2b1b14; border-color:#a24b23; }
+.home-site-switch { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid #292b30; border-radius:8px; background:#101113; color:#c5c8d0; font-size:12px; font-weight:600; line-height:20px; white-space:nowrap; text-decoration:none; transition:color 140ms,background 140ms,border-color 140ms; }
+.home-site-switch:hover { color:#edf0f4; background:#17181b; border-color:#555b65; }
 .home-page:lang(en) .site-header nav > ul { gap:12px; }
 .home-page:lang(en) .hero-kicker,.home-page:lang(en) .hero-actions { flex-wrap:wrap; }
 .home-page:lang(en) .home-download-content > div > .flex { flex-wrap:wrap; }
@@ -45,7 +43,7 @@
   .home-page .site-header nav > a > img { width:24px; height:24px; }
   .home-page .site-header nav > div > a[href*="github.com"] { display:none; }
   .home-page .home-mobile-github { display:list-item; }
-  .home-language-switch button { min-width:32px; }
+  .home-site-switch { padding-inline:10px; }
   .home-page #mobileMenu { max-height:calc(100dvh - 64px); overflow-y:auto; }
 }
 

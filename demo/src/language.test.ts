@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getLanguage, initializeLanguage, LANGUAGE_EVENT, LANGUAGE_KEY, languageFromMessage, resolveLanguage, setLanguage, subscribeLanguage } from "./language";
+import { getLanguage, initializeLanguage, LANGUAGE_EVENT, languageFromMessage, resolveLanguage, setLanguage, subscribeLanguage } from "./language";
 
 afterEach(() => vi.unstubAllGlobals());
 
-function environment({ stored = "zh-CN", denied = false, embedded = false, search = "" } = {}) {
-  const document = Object.assign(new EventTarget(), { documentElement: { lang: "zh-CN" } });
-  const window = Object.assign(new EventTarget(), { location: { search, protocol: "https:", origin: "https://demo.test" }, parent: {} });
+function environment({ stored = "zh-CN", denied = false, embedded = false, search = "", hostname = "localhost", edition = "" } = {}) {
+  const document = Object.assign(new EventTarget(), { documentElement: { lang: "zh-CN", dataset: { edition } } });
+  const window = Object.assign(new EventTarget(), { location: { search, hostname, protocol: "https:", origin: "https://" + hostname }, parent: {} });
   if (!embedded) window.parent = window;
   vi.stubGlobal("document", document);
   vi.stubGlobal("window", window);
@@ -14,14 +14,33 @@ function environment({ stored = "zh-CN", denied = false, embedded = false, searc
   return { document, window, storage };
 }
 
-describe("演示语言选择与通信边界", () => {
+describe("演示语言按站点固定", () => {
   it.each([
-    ["?lang=en", "zh-CN", "en"], ["?embed=1&lang=zh-CN", "en", "zh-CN"],
-    ["?lang=invalid", "en", "en"], ["", "en-US", "zh-CN"], ["?lang=%3Cscript%3E", null, "zh-CN"],
-  ])("明确语言参数优先，其余回退到有效的首页偏好", (query, stored, expected) => {
-    expect(resolveLanguage(query!, stored)).toBe(expected);
+    ["?lang=zh-CN", "clipknife.net", "", "en"],
+    ["?lang=zh-CN", "www.clipknife.net", "cn", "en"],
+    ["?lang=en", "clipknife.cn", "", "zh-CN"],
+    ["?lang=en", "www.clipknife.cn", "global", "zh-CN"],
+    ["", "CLIPKNIFE.NET.", "", "en"],
+    ["?lang=zh-CN", "localhost", "global", "en"],
+    ["?lang=en", "localhost", "cn", "zh-CN"],
+    ["?lang=en", "localhost", "", "en"],
+    ["?lang=invalid", "localhost", "", "zh-CN"],
+    ["", "clipknife.net.evil.test", "", "zh-CN"],
+  ])("域名优先于构建元数据，语言参数仅用于未指定地区的本地预览", (query, hostname, edition, expected) => {
+    expect(resolveLanguage(query, hostname, edition)).toBe(expected);
   });
-  it("存储不可用时仍可初始化并切换，重复值不触发额外渲染", () => {
+  it.each(["clipknife.net", "clipknife.cn"])("旧偏好、存储事件和父窗口消息不能改变 %s 的语言", hostname => {
+    const expected = hostname.endsWith(".net") ? "en" : "zh-CN";
+    const opposite = expected === "en" ? "zh-CN" : "en";
+    const context = environment({ hostname, stored: opposite, embedded: true, search: "?lang=" + opposite });
+    initializeLanguage();
+    expect(getLanguage()).toBe(expected);
+    context.storage("clipknife-home-language", opposite);
+    context.storage(null, null);
+    context.window.dispatchEvent(Object.assign(new Event("message"), { source: context.window.parent, origin: context.window.location.origin, data: { type: "clipknife-demo-language", language: opposite } }));
+    expect(getLanguage()).toBe(expected);
+  });
+  it("存储被禁用仍可初始化；本地预览重复语言不触发额外渲染", () => {
     environment({ denied: true, search: "?lang=en" });
     initializeLanguage();
     expect(getLanguage()).toBe("en");
@@ -31,7 +50,7 @@ describe("演示语言选择与通信边界", () => {
     setLanguage("zh-CN"); expect(listener).toHaveBeenCalledOnce();
     unsubscribe(); setLanguage("en"); expect(listener).toHaveBeenCalledOnce();
   });
-  it("仅接受同源父窗口发来的有效语言，不接受其他帧、来源或消息形状", () => {
+  it("本地预览仅接受同源父窗口发来的有效语言", () => {
     const parent = {} as Window;
     const valid = { source: parent, origin: "https://demo.test", data: { type: "clipknife-demo-language", language: "en" } };
     expect(languageFromMessage(valid, parent, valid.origin)).toBe("en");
@@ -40,17 +59,15 @@ describe("演示语言选择与通信边界", () => {
       expect(languageFromMessage(invalid, parent, valid.origin)).toBeNull();
     }
     expect(languageFromMessage({ ...valid, origin: "null" }, parent, "null")).toBe("en");
-  });
-  it("独立页跟随首页存储变化，嵌入页以父窗口的当前语言为准", () => {
-    const standalone = environment(); initializeLanguage();
-    standalone.storage("unrelated", "en"); expect(getLanguage()).toBe("zh-CN");
-    standalone.storage(LANGUAGE_KEY, "en"); expect(getLanguage()).toBe("en");
-    standalone.storage(LANGUAGE_KEY, "invalid"); expect(getLanguage()).toBe("en");
-    standalone.storage(null, null); expect(getLanguage()).toBe("zh-CN");
     const embedded = environment({ embedded: true }); initializeLanguage();
-    embedded.storage(LANGUAGE_KEY, "en"); expect(getLanguage()).toBe("zh-CN");
     const changed = vi.fn(); embedded.document.addEventListener(LANGUAGE_EVENT, changed);
-    embedded.window.dispatchEvent(Object.assign(new Event("message"), { source: embedded.window.parent, origin: "https://demo.test", data: { type: "clipknife-demo-language", language: "en" } }));
+    embedded.window.dispatchEvent(Object.assign(new Event("message"), { source: embedded.window.parent, origin: embedded.window.location.origin, data: { type: "clipknife-demo-language", language: "en" } }));
     expect(getLanguage()).toBe("en"); expect(changed).toHaveBeenCalledOnce();
+  });
+  it("独立预览忽略旧偏好及存储变化", () => {
+    const standalone = environment({ stored: "en" }); initializeLanguage();
+    standalone.storage("clipknife-home-language", "en");
+    standalone.storage(null, null);
+    expect(getLanguage()).toBe("zh-CN");
   });
 });

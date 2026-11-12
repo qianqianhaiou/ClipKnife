@@ -13,7 +13,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   const storage = new Map(), redirects = [], calls = [];
   storage.set('clipknife-home-language', language);
   if (restored) storage.set(edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
-  const dom = languageFixture({ htmlSource: html, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8'), storage, readError, writeError });
+  const url = edition === 'global' || language === 'en' ? 'https://clipknife.net/purchase/?order=private&token=private' : 'https://clipknife.cn/purchase/';
+  const dom = languageFixture({ htmlSource: html, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8'), url, storage, readError, writeError });
   const nodes = new Map(dom.elements.filter(node => node.attributes.id).map(node => [node.attributes.id, node]));
   dom.window.ClipKnifePurchase = core;
   dom.window.location = { assign: (url) => redirects.push(url) };
@@ -39,7 +40,6 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   return { ...dom, nodes, storage, redirects, calls, order, settle,
     available: (value) => { available = value; },
     click: id => fire(id, 'click'), submit: id => fire(id, 'submit'),
-    selectLanguage: value => dom.document.querySelector('[data-purchase-language="' + value + '"]').click(),
     confirmReceipt: () => { nodes.get('receipt-saved').checked = true; for (const handler of nodes.get('receipt-saved').listeners.get('change') || []) handler(); },
   };
 }
@@ -58,7 +58,7 @@ test('missing international installer blocks live orders but permits sandbox tes
   const f = fixture({ edition: 'global', downloadsReady: false, mode: 'production', restored: true });
   await f.settle();
   assert.equal(f.nodes.get('create-order').disabled, true);
-  assert.match(f.nodes.get('availability').textContent, /安装包准备中/);
+  assert.match(f.nodes.get('availability').textContent, /international installer is being prepared/);
   assert.ok(f.calls.some(call => call.path.includes('/orders/')));
   const sandbox = fixture({ edition: 'global', downloadsReady: false }); await sandbox.settle();
   assert.equal(sandbox.nodes.get('create-order').disabled, false);
@@ -106,7 +106,7 @@ test('unavailable catalog can be retried and an existing Creem receipt is restor
   assert.equal(f.nodes.get('pay-order').disabled, true);
 });
 
-test('checkout inherits homepage English, translates static text and switches without losing the order, receipt or input', async () => {
+test('international checkout translates static text and ignores stale preferences without losing the order, receipt or input', async () => {
   const f = fixture({ language: 'en' }); await f.settle();
   assert.equal(f.document.documentElement.lang, 'en');
   assert.match(f.document.querySelector('title').textContent, /Buy ClipKnife/);
@@ -116,7 +116,7 @@ test('checkout inherits homepage English, translates static text and switches wi
   assert.match(f.nodes.get('purchase-policy').textContent, /seven days.*unactivated/);
   assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund)\/en\/$/.test(node.getAttribute('href'))));
   for (const node of f.texts) {
-    if (node.parentElement.closest('script, style, noscript, [data-purchase-language-switch], [class="purchase-brand"]')) continue;
+    if (node.parentElement.closest('script, style, noscript, [data-site-switch], [class="purchase-brand"]')) continue;
     assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/, 'Untranslated checkout text: ' + node.nodeValue);
   }
   await f.click('create-order'); f.confirmReceipt();
@@ -124,17 +124,21 @@ test('checkout inherits homepage English, translates static text and switches wi
   f.nodes.get('restore-receipt').value = 'unfinished receipt input';
   assert.equal(f.nodes.get('order-state').textContent, 'Awaiting payment');
   assert.equal(f.nodes.get('pay-order').textContent, 'Continue to Creem');
-  f.selectLanguage('zh-CN');
-  assert.equal(f.nodes.get('order-state').textContent, '待确认付款');
-  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund)\/$/.test(node.getAttribute('href'))));
-  assert.equal(f.storage.get('clipknife-home-language'), 'zh-CN');
-  f.selectLanguage('en');
+  f.storage.set('clipknife-home-language', 'zh-CN');
+  f.dispatchWindow('storage', { key: 'clipknife-home-language' });
+  assert.equal(f.nodes.get('order-state').textContent, 'Awaiting payment');
+  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund)\/en\/$/.test(node.getAttribute('href'))));
+  const switchLink = f.document.querySelector('[data-site-switch]');
+  assert.equal(switchLink.tagName, 'a');
+  assert.equal(switchLink.getAttribute('href'), 'https://clipknife.cn/?edition=cn');
+  assert.equal(switchLink.textContent, '国内站');
+  assert.equal(f.document.querySelector('[data-purchase-language]'), null);
   assert.equal(f.nodes.get('order-amount').textContent, 'USD 14.90');
   assert.equal(f.nodes.get('pay-order').disabled, false);
   assert.equal(f.nodes.get('receipt-saved').checked, true);
   assert.equal(f.nodes.get('restore-receipt').value, 'unfinished receipt input');
   assert.equal(f.storage.get('clipknife-payment-v1'), receipt);
-  assert.equal(f.calls.length, calls, 'Switching language must not create or query payments');
+  assert.equal(f.calls.length, calls, 'Legacy language events must not create or query payments');
   f.order.state = 'paid'; await f.click('refresh-order');
   assert.equal(f.nodes.get('order-state').textContent, 'Test payment confirmed');
   assert.match(f.nodes.get('delivery-help').textContent, /No real license/);
@@ -143,12 +147,15 @@ test('checkout inherits homepage English, translates static text and switches wi
   assert.match(f.nodes.get('checkout-message').textContent, /license is suspended/);
 });
 
-test('API, network, receipt and redirect errors follow the selected language and remain errors when switched', async () => {
+test('API, network, receipt and redirect errors follow the site language and remain errors after stale preference events', async () => {
   const f = fixture({ language: 'en', serverError: 'PAYMENT_PENDING' }); await f.settle(); await f.click('create-order');
   assert.match(f.nodes.get('checkout-message').textContent, /If charged, do not pay again/);
-  f.selectLanguage('zh-CN');
-  assert.match(f.nodes.get('checkout-message').textContent, /若已扣款/);
+  f.storage.set('clipknife-home-language', 'zh-CN');
+  f.dispatchWindow('storage', { key: 'clipknife-home-language' });
+  assert.match(f.nodes.get('checkout-message').textContent, /If charged, do not pay again/);
   assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+  const domestic = fixture({ serverError: 'PAYMENT_PENDING' }); await domestic.settle(); await domestic.click('create-order');
+  assert.match(domestic.nodes.get('checkout-message').textContent, /若已扣款/);
   const invalid = fixture({ language: 'en', badRedirect: true }); await invalid.settle();
   invalid.nodes.get('restore-receipt').value = 'invalid'; await invalid.submit('restore-form');
   assert.match(invalid.nodes.get('checkout-message').textContent, /Invalid receipt format/);
@@ -159,18 +166,18 @@ test('API, network, receipt and redirect errors follow the selected language and
   assert.match(network.nodes.get('checkout-message').textContent, /request did not complete/);
 });
 
-test('blocked preference storage still permits language switching and keeps receipt failures visible', async () => {
-  const f = fixture({ readError: true, writeError: true }); await f.settle(); f.selectLanguage('en');
+test('blocked storage preserves the site language and keeps receipt failures visible', async () => {
+  const f = fixture({ language: 'en', readError: true, writeError: true }); await f.settle();
   assert.equal(f.document.documentElement.lang, 'en');
   await f.click('create-order');
   assert.match(f.nodes.get('checkout-message').textContent, /browser cannot save/);
   assert.equal(f.calls.filter(call => call.path.endsWith('/orders')).length, 0);
 });
 
-test('checkout follows language changes from another tab and after history navigation', async () => {
+test('domestic checkout ignores language changes from another tab and after history navigation', async () => {
   const f = fixture({ restored: true }); await f.settle();
   f.storage.set('clipknife-home-language', 'en'); f.dispatchWindow('storage', { key: 'clipknife-home-language' });
-  assert.equal(f.nodes.get('order-state').textContent, 'Awaiting payment');
+  assert.equal(f.nodes.get('order-state').textContent, '待确认付款');
   f.storage.set('clipknife-home-language', 'zh-CN'); f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
   assert.equal(f.nodes.get('order-state').textContent, '待确认付款');
   assert.equal(f.nodes.get('order-id').textContent, f.order.id);

@@ -1,7 +1,8 @@
 (function () {
   'use strict';
   const scenario = new URLSearchParams(location.search).get('qa');
-  if (scenario.startsWith('language-')) localStorage.setItem('clipknife-home-language', 'en');
+  if (scenario.endsWith('-en') || scenario.startsWith('language-') || scenario === 'home-demo-language') document.documentElement.dataset.edition = 'global';
+  else if (scenario === 'site-switch-cn') document.documentElement.dataset.edition = 'cn';
   if (scenario === 'home-demo-language') Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Local QA language storage denial', 'SecurityError'); } });
   const errors = [];
   const interactions = [];
@@ -47,12 +48,34 @@
   const state = () => JSON.parse(sessionStorage.getItem('clipknife:website-demo:v1'));
 
   async function run() {
+    if (scenario.startsWith('site-switch-')) {
+      await until(() => window.ClipKnifeSite && $$('link[rel="stylesheet"]').every(link => link.sheet), 'site navigation ready');
+      await document.fonts.ready;
+      const english = scenario.endsWith('-en');
+      const expected = english ? 'https://clipknife.cn/?edition=cn' : 'https://clipknife.net/?edition=global';
+      const links = $$('[data-site-switch]');
+      check('site language matches the region', document.documentElement.lang === (english ? 'en' : 'zh-CN'));
+      check('desktop and mobile use real cross-site anchors', links.length === 2 && links.every(link => link.tagName === 'A' && link.href === expected));
+      check('language buttons are removed', !document.querySelector('[data-home-language], [data-purchase-language]'));
+      const visible = links.filter(link => link.getClientRects().length);
+      check('one site link is visible at this viewport', visible.length === 1);
+      const link = visible[0], box = link.getBoundingClientRect();
+      check('site label fits its target', link.scrollWidth <= link.clientWidth + 1 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth);
+      check('site link has no toggle semantics', !link.hasAttribute('aria-pressed') && Boolean(link.getAttribute('aria-label')));
+      link.focus(); check('site link accepts keyboard focus', document.activeElement === link); link.blur();
+      const children = [...$('.site-header > nav').children].filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect());
+      check('header groups do not overlap', children.every((rect, index) => index === 0 || rect.left >= children[index - 1].right - 1));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'clipknife-home-language', newValue: english ? 'zh-CN' : 'en' }));
+      check('old preferences cannot change the site language', document.documentElement.lang === (english ? 'en' : 'zh-CN'));
+      check('page has no horizontal overflow', document.documentElement.scrollWidth <= innerWidth + 1);
+      await pause(350);
+      return;
+    }
     if (scenario.startsWith('layout-')) {
       document.documentElement.style.scrollBehavior = 'auto';
       await until(() => $$('link[rel="stylesheet"]').every(link => link.sheet) && window.ClipKnifeHomeI18n, 'homepage styles and language controls');
       const language = scenario.endsWith('-en') ? 'en' : 'zh-CN';
-      const languageButton = $$('[data-home-language="' + language + '"]').find(node => node.getClientRects().length);
-      languageButton.click();
+      check('requested site language is active', document.documentElement.lang === language);
       await document.fonts.ready;
       await pause(1000);
       const viewport = document.documentElement.clientWidth;
@@ -100,8 +123,7 @@
       }
       if (scenario === 'geo-home-en') {
         await until(() => window.ClipKnifeHomeI18n, 'language module');
-        const button = $$('[data-home-language="en"]').find(node => node.getClientRects().length);
-        button.click(); await pause();
+        check('international site uses English', document.documentElement.lang === 'en');
         check('English pricing retains CNY 99', $('.hero-pricing').textContent.includes('CNY 99'));
         check('free offer uses CNY in English', JSON.parse($('script[type="application/ld+json"]').textContent).offers.priceCurrency === 'CNY');
       }
@@ -123,9 +145,7 @@
       await until(() => window.ClipKnifeHomeI18n, 'homepage language controls');
       const english = scenario.endsWith('-en');
       const language = english ? 'en' : 'zh-CN';
-      const languageButton = $$('[data-home-language="' + language + '"]').find(button => button.getClientRects().length);
-      check('requested language control is visible', languageButton);
-      languageButton.click();
+      check('requested site language is active', document.documentElement.lang === language);
       await pause();
       const amount = english ? 'CNY 99' : '99 元人民币';
       check('all purchase prices match the selected language', ['.hero-pricing', '#pricing', '#faq', '.home-release-note'].every(selector => $(selector).textContent.includes(amount)));
@@ -154,7 +174,7 @@
     }
 
     if (scenario === 'home-demo-language') {
-      await click('[data-home-language="en"]');
+      check('international homepage uses English', document.documentElement.lang === 'en');
       $('#demo').scrollIntoView({ block: 'start' });
       await until(() => $('[data-demo-host][data-ready="true"]'), 'English embedded ready');
       const frame = $('[data-demo-live] iframe'), inside = frame.contentDocument;
@@ -165,13 +185,12 @@
       await until(() => $('.video-preview', inside)?.dataset.playing === 'true', 'English embedded playback');
       await click('.playback-toggle', inside);
       const progress = $('.video-progress', inside), position = progress.value, session = saved();
-      await click('[data-home-language="zh-CN"]');
-      await until(() => inside.documentElement.lang === 'zh-CN', 'Chinese demo update');
-      check('open player controls switch to Chinese', $('.video-shot-controls', inside).textContent.includes('分镜') && $('.dialog-header', inside).textContent.includes('动态演示'));
-      await click('[data-home-language="en"]');
-      await until(() => inside.documentElement.lang === 'en', 'English demo update');
-      check('switching retains iframe, document, player and playhead', $('[data-demo-live] iframe') === frame && frame.contentDocument === inside && $('.video-progress', inside) === progress && progress.value === position);
-      check('switching preserves session and pause state', saved() === session && $('.video-preview', inside).dataset.playing === 'false');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'clipknife-home-language', newValue: 'zh-CN' }));
+      frame.contentWindow.dispatchEvent(new frame.contentWindow.StorageEvent('storage', { key: 'clipknife-home-language', newValue: 'zh-CN' }));
+      await pause();
+      check('old preference events cannot switch the embedded language', inside.documentElement.lang === 'en');
+      check('old preference events retain iframe, document, player and playhead', $('[data-demo-live] iframe') === frame && frame.contentDocument === inside && $('.video-progress', inside) === progress && progress.value === position);
+      check('old preference events preserve session and pause state', saved() === session && $('.video-preview', inside).dataset.playing === 'false');
       check('English player has no untranslated visible copy', !/\p{Script=Han}/u.test(inside.body.innerText));
       check('embedded English footer stays reachable', $('.preview-footer', inside).getBoundingClientRect().bottom <= frame.clientHeight + 1);
       check('embedded page does not overflow horizontally', inside.documentElement.scrollWidth <= frame.clientWidth + 1);
@@ -606,7 +625,7 @@
       check('English filenames and tags filter the library', $$('.media-card').length > 0 && $$('.media-card').length < 24);
       const before = sessionStorage.getItem('clipknife:website-demo:v1'), input = $('.library-query input');
       await language('zh-CN'); await language('en');
-      check('language switch preserves input node, keyword and filter state', $('.library-query input') === input && input.value === 'coast' && sessionStorage.getItem('clipknife:website-demo:v1') === before);
+      check('old language preferences preserve the site language, input and filter state', document.documentElement.lang === 'en' && $('.library-query input') === input && input.value === 'coast' && sessionStorage.getItem('clipknife:website-demo:v1') === before);
       await click('.library-query button');
       await click('[data-asset="coast-film"] .preview-button');
       await until(() => $('.video-preview')?.dataset.playing === 'true', 'English preview loaded');

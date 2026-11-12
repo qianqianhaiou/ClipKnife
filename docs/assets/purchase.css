@@ -15,9 +15,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .purchase-header { border-bottom: 1px solid var(--line); }
 .purchase-header nav, .purchase-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
 .purchase-header nav { justify-content: flex-end; }
-.purchase-language { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #0b0c0e; }
-.purchase-language button { min-height: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12px; }
-.purchase-language button[aria-pressed="true"] { color: #ffad8a; background: #2b1b14; border-color: #a24b23; }
+.purchase-site-switch { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b0c0e; color: #c5c8d0; font-size: 12px; white-space: nowrap; }
+.purchase-site-switch:hover { background: #17181b; border-color: #555b65; }
 .purchase-header nav a, .purchase-brand { text-decoration: none; }
 .purchase-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; white-space: nowrap; }
 .purchase-brand img { width: 30px; height: 30px; object-fit: contain; }

@@ -274,9 +274,7 @@
     '开始体验 →': 'Start demo →',
     '素刀可交互示例：素材浏览、智能搜索与分组': 'Interactive ClipKnife demo: media browsing, smart search and grouping',
   };
-  const storageKey = 'clipknife-home-language';
-  const defaultLanguage = document.documentElement.getAttribute('data-default-language') === 'en' ? 'en' : 'zh-CN';
-  let language = 'zh-CN';
+  const language = window.ClipKnifeSite.language;
 
   function translate(source, values = {}) {
     const key = source.replace(/\s+/g, ' ').trim();
@@ -284,37 +282,18 @@
     return template.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   }
 
-  function readPreference() {
-    try {
-      return window.localStorage.getItem(storageKey);
-    } catch {
-      // Storage can be blocked; the page still works in its default language.
-      return null;
-    }
-  }
-
-  function savePreference(value) {
-    try {
-      window.localStorage.setItem(storageKey, value);
-      return true;
-    } catch {
-      // A blocked or full store must not prevent switching in the current page.
-      return false;
-    }
-  }
-
   const texts = [];
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node.parentElement.closest('script, style, noscript, [data-home-language-switch]')) continue;
+    if (node.parentElement.closest('script, style, noscript, [data-site-switch]')) continue;
     const source = node.nodeValue;
     if (Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) texts.push({ node, source });
   }
   const attributes = [];
   const names = ['alt', 'aria-label', 'title', 'data-description', 'data-title', 'content'];
   document.querySelectorAll(names.map(name => '[' + name + ']').join(',')).forEach(node => {
-    if (node.closest('[data-home-language-switch]')) return;
+    if (node.closest('[data-site-switch]')) return;
     names.forEach(name => {
       const source = node.getAttribute(name);
       if (source && Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) attributes.push({ node, name, source });
@@ -325,14 +304,9 @@
   const locale = document.querySelector('meta[property="og:locale"]');
   const query = document.querySelector('[data-compare-query]');
   const defaultQuery = query ? query.value : '';
-  let previousDefaultQuery = defaultQuery;
-  const switches = [...document.querySelectorAll('[data-home-language-switch]')];
-  const buttons = [...document.querySelectorAll('[data-home-language]')];
   const policyLinks = [...document.querySelectorAll('[data-policy-link]')].map(node => ({ node, href: node.getAttribute('href') }));
 
-  function setLanguage(next, persist) {
-    if (next !== 'zh-CN' && next !== 'en') return;
-    language = next;
+  function applyLanguage() {
     document.documentElement.lang = language;
     texts.forEach(({ node, source }) => {
       node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source));
@@ -347,22 +321,10 @@
       }, null, 2);
     }
     // Only replace our sample query. Never overwrite something the visitor typed.
-    if (query && query.value === previousDefaultQuery) query.value = translate(defaultQuery);
-    previousDefaultQuery = translate(defaultQuery);
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeLanguage === language)));
-    if (persist) savePreference(language);
+    if (query && query.value === defaultQuery) query.value = translate(defaultQuery);
     document.dispatchEvent(new CustomEvent('clipknife:languagechange', { detail: { language } }));
   }
 
   window.ClipKnifeHomeI18n = { translate };
-  const preferredLanguage = () => { const saved = readPreference(); return saved === 'en' || saved === 'zh-CN' ? saved : defaultLanguage; };
-  setLanguage(preferredLanguage(), false);
-  buttons.forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.homeLanguage, true)));
-  switches.forEach(control => { control.hidden = false; });
-  window.addEventListener('storage', event => {
-    if (event.key === storageKey || event.key === null) setLanguage(preferredLanguage(), false);
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) { const saved = readPreference(); if (saved === 'en' || saved === 'zh-CN') setLanguage(saved, false); }
-  });
+  applyLanguage();
 })();
