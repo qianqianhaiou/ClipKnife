@@ -444,7 +444,7 @@ test('historical log dates stay unchanged while newly optimized pages have valid
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(new Date(date).toISOString().slice(0, 10), date);
     assert.ok(date <= today, 'Sitemap cannot claim a future modification');
-    if (version === 'v2.8.2') assert.equal(date, '2026-11-11', 'Unchanged released pages retain their modification date when only pending guidance changes');
+    if (version === 'v2.8.2') assert.equal(date, '2026-11-11', 'An unchanged historical page retains its last shared-policy-link update date');
     else if (version === 'v2.7.0') {
       assert.equal(date, '2026-11-02');
       const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.7.0.md'), 'utf8');

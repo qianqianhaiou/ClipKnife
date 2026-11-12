@@ -38,7 +38,7 @@ test('visible download links, guide versions and public pricing agree with the r
     assert.ok(source.includes(`更新时间：${page.reviewedAt}`));
   }
   assert.match(read('docs/content/download.md'), /USD 19\.90（美元）/);
-  assert.match(read('docs/content/download.md'), /当前公测阶段限时免费体验/);
+  assert.match(read('docs/content/download.md'), /每台设备一次 7 天免费试用/);
   assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|CNY 99|priceCurrency: 'CNY'/);
   assert.match(read('docs/assets/home-i18n.js'), /offers: \{ \.\.\.originalSchema\.offers \}/);
   assert.equal(facts.pricing.regularPrice, 19.9);
@@ -135,7 +135,7 @@ test('policy translations are prerendered with matching metadata and cross-site 
     assert.ok(html.includes(`hreflang="en" href="https://clipknife.cn/${route}/en/"`));
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema['@graph'][0].inLanguage, language);
-    assert.equal(schema['@graph'][0].dateModified, '2026-11-11');
+    assert.equal(schema['@graph'][0].dateModified, '2026-11-12');
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
     assert.match(html, en ? /168 hours/ : /168 小时/);

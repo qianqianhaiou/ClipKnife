@@ -13,7 +13,7 @@ test('Chinese README states the documentation scope and current product boundari
     '批量视频拆分镜', '项目管理', '剪映草稿',
     '局域网共享默认关闭', 'HTTP 明文', '外部视觉 API',
     '对话和描述文字', '联网激活', '核心检索可使用 CPU',
-    '不提供 CPU 推理', 'Vulkan', '公测',
+    '不提供 CPU 推理', 'Vulkan', '每台设备一次 7 天免费试用', '168 小时',
   ]) assert.ok(text.includes(fact), `Missing public boundary: ${fact}`);
   assert.doesNotMatch(text, /预留页面|正在实现.*MVP|https:\/\/qianqianhaiou\.github\.io|微信|二维码/);
   assert.doesNotMatch(text, /素材原文件永不离开|永久[免费承诺]|pnpm tauri dev/);
@@ -26,7 +26,7 @@ test('English README describes the released app rather than an open-source MVP',
     'tag editing only', 'manual boundary changes, merging, splitting or deleting shots',
     'Project management', 'Jianying drafts', 'disabled by default', 'unencrypted HTTP',
     'external vision API', 'conversation and description text', 'online activation',
-    'Core local search can run on a CPU', 'no CPU inference', 'Vulkan', 'public beta',
+    'Core local search can run on a CPU', 'no CPU inference', 'Vulkan', '7-day trial',
   ]) assert.ok(text.includes(fact), `Missing English boundary: ${fact}`);
   assert.doesNotMatch(text, /reserved pages|implementing the ClipKnife MVP|pnpm (?:install|tauri dev|build)|bun install|build\.ps1/);
   assert.doesNotMatch(text, /qianqianhaiou\.github\.io|WeChat|QR code|free forever/i);
@@ -92,4 +92,22 @@ test('scene social summary scopes data handling without adding performance claim
   assert.ok(og.includes('本机建库与搜索在本机完成'));
   assert.ok(og.includes('共享与外部模型的数据范围按功能说明'));
   assert.doesNotMatch(og, /素材不出电脑|完全离线|永久免费|3\s*秒|8\.5T/);
+});
+
+
+test('trial policy has a fixed claim window and preserves consumed eligibility and paid licenses', () => {
+  const faq = read('docs/content/faq.md');
+  assert.match(faq, /首次成功领取起连续计算 168 小时/);
+  assert.match(faq, /每台设备在国内版和国际版各可领取一次/);
+  assert.match(faq, /重装系统或应用、换 Windows 账户、解绑或重建凭据均不恢复资格/);
+  assert.match(faq, /手动、付费和离线专用许可保持原有条款/);
+  assert.doesNotMatch(read('docs/content/download.md'), /未公布免费体验结束日期|限时免费体验/);
+  const terms = read('docs/content/terms.md');
+  assert.match(terms, /每台设备在每个发行地区可自动领取一次 7 天免费试用/);
+  assert.match(terms, /首次成功领取起连续计时 168 小时/);
+  const englishTerms = read('docs/content/terms.en.md');
+  assert.match(englishTerms, /one free 7-day trial per regional edition/);
+  assert.match(englishTerms, /168 consecutive hours after the first successful claim/);
+  assert.match(englishTerms, /Reinstalling, unbinding or switching accounts does not restore eligibility/);
+  assert.match(read('manual/product-baseline.md'), /尚未部署[\s\S]*发布顺序[\s\S]*切换前不得单独上线本轮试用说明/);
 });

@@ -88,10 +88,10 @@ test('blocked storage and old preferences cannot override the site language', ()
   }
 });
 
-test('pricing is translated without changing the currency or free beta offer', () => {
+test('pricing is translated without changing the currency or seven-day trial offer', () => {
   for (const [url, amount, freeLabel] of [
-    ['https://clipknife.cn/', '19.90 美元', '限时免费'],
-    ['https://clipknife.net/', 'USD 19.90', 'Free for now'],
+    ['https://clipknife.cn/', '19.90 美元', '7 天免费'],
+    ['https://clipknife.net/', 'USD 19.90', 'Free for 7 days'],
   ]) {
     const f = fixture({ url });
     for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {

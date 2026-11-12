@@ -25,7 +25,7 @@
       "name": "素刀的本机处理、联网与数据传输说明",
       "description": "了解素刀本机建库、激活与许可验证、局域网共享、外部模型及诊断的数据范围。核心本地处理与可选数据传输分别说明，便于启用前判断。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-11",
+      "dateModified": "2026-11-12",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -70,6 +70,7 @@
   <main id="main-content" class="doc-shell">
     <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E6%A0%B8%E5%BF%83%E7%B4%A0%E6%9D%90%E5%A4%84%E7%90%86">核心素材处理</a>
 <a class="toc-link toc-level-2" href="#%E4%BA%A7%E5%93%81%E8%81%94%E7%BD%91%E6%9C%8D%E5%8A%A1">产品联网服务</a>
+<a class="toc-link toc-level-2" href="#%E8%87%AA%E5%8A%A8%E8%AF%95%E7%94%A8%E7%9A%84%E8%AE%BE%E5%A4%87%E5%8E%BB%E9%87%8D">自动试用的设备去重</a>
 <a class="toc-link toc-level-2" href="#%E5%AE%98%E7%BD%91%E8%B4%AD%E4%B9%B0%E4%B8%8E%E8%AE%A2%E5%8D%95%E5%87%AD%E8%AF%81">官网购买与订单凭证</a>
 <a class="toc-link toc-level-2" href="#%E5%B1%80%E5%9F%9F%E7%BD%91%E5%85%B1%E4%BA%AB">局域网共享</a>
 <a class="toc-link toc-level-2" href="#%E5%A4%96%E9%83%A8%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%A4%96%E9%83%A8%E7%B4%A0%E6%9D%90">外部模型与外部素材</a>
@@ -77,9 +78,9 @@
 <a class="toc-link toc-level-2" href="#%E5%BD%93%E5%89%8D%E7%89%88%E6%9C%AC%E4%B8%8E%E8%B5%84%E6%96%99%E4%BE%9D%E6%8D%AE">当前版本与资料依据</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../">首页</a> / 联网与隐私</p>
-      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-11">2026-11-11</time> · <a href="../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-12">2026-11-12</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="b5920dbb39dcd8265277b0fabade251e42995a552561af14d686eff7783abc7d">
+      <div class="doc-content" data-doc-src="../content/privacy.md" data-doc-prerendered="true" data-doc-source-sha256="df5d7f4ae141757ed32c85d52efe803b89b84bd459487262cf86797fa3fa25ae">
 <h1 id="素刀的本机处理联网与数据传输说明">素刀的本机处理、联网与数据传输说明</h1>
 <p>素刀采用本地优先方式：核心建库和检索在用户电脑上运行。首次激活、许可验证与组件下载需要联网；局域网共享、外部模型和外部素材服务按启用的功能传输数据。</p>
 <p>本页说明当前公开版本 2.8.2 的产品边界，便于下载和启用功能前判断。它不替代外部供应商的隐私政策或对你所在网络环境的评估。</p>
@@ -89,6 +90,9 @@
 <h2 id="产品联网服务">产品联网服务</h2>
 <p>首次激活、许可验证、更新检查、通知、组件下载及工具目录需要访问相关服务。工具箱入口需要获取当前工具目录；目录获取失败时，已安装工具也不能据此推断存在完整离线入口。</p>
 <p>产品运行还可能发生已定义的状态或事件上报。核心处理不上传原始素材的说明，不应扩展为“任何数据都不会离开本机”。</p>
+<h2 id="自动试用的设备去重">自动试用的设备去重</h2>
+<p>新版 7 天自动试用会发送稳定设备码、安装公钥标识及原生硬件摘要，用于防止重复领取。原始系统安装标识、主板序列号和设备私钥不上传；摘要仍可关联同一设备，不能视为完全匿名。服务端保留最小领取记录，解绑、重装或升级付费许可不会清除已领取状态。领取接口还使用来源网络信息，仅用于最近 24 小时的申请限流；这不改变既有服务运行日志的保留方式。</p>
+<p>试用领取不上传素材、索引、搜索词或创作内容。硬件信息无法读取时，自动试用会失败并提示重试或联系支持，不会使用随机设备身份替代。</p>
 <h2 id="官网购买与订单凭证">官网购买与订单凭证</h2>
 <p><a href="../purchase/">官网购买页</a>开放时，页面会显示当前支付服务、付款币种和价格。使用 Creem 时，会跳转到 Creem 收银台；Creem 按结账需要收集邮箱、账单和付款信息，并处理付款与适用税费。其数据处理范围以收银台提供的隐私说明为准。</p>
 <p>素刀服务端保存核对与交付所需的订单号、币种、金额、付款/退款/争议状态、支付服务交易标识和加密激活码。发起 Creem 付款时只发送商品、订单标识和回跳地址；回调仅持久化核对所需的事件摘要，不存储完整客户资料。购买页不收集原始素材、搜索词或银行卡密码。下单防滥用使用网络地址的摘要，服务端运行日志仍可能包含既有的请求元数据。</p>

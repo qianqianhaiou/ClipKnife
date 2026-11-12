@@ -1,6 +1,6 @@
 # ClipKnife Terms of Service
 
-Updated: November 11, 2026. These terms cover the ClipKnife website and software licenses purchased through it. Before purchasing, read these terms, the [Refund Policy](../../refund/en/) and the [Privacy and Connectivity Notice (Chinese)](../../privacy/).
+Updated: November 12, 2026. These terms cover the ClipKnife website and software licenses purchased through it. Before purchasing, read these terms, the [Refund Policy](../../refund/en/) and the [Privacy and Connectivity Notice (Chinese)](../../privacy/).
 
 ## Product and license
 
@@ -8,7 +8,7 @@ ClipKnife is a Windows x64 desktop tool for organizing and searching local image
 
 A perpetual license is a one-time purchase with no recurring subscription charge, for use on up to two devices. It does not transfer ownership of the software or grant rights to third-party media, models or services. Separately used third-party APIs, models and services remain subject to their providers' fees and terms.
 
-The current public beta remains free to download and activates automatically. A purchase is not required to join the free beta. Free beta access and a purchased license are separate; free access is not evidence of a purchase.
+Each device can automatically claim one free 7-day trial per regional edition, lasting 168 consecutive hours after the first successful claim. Reinstalling, unbinding or switching accounts does not restore eligibility. A purchase is not required. A free trial and a purchased license are separate; free access is not evidence of a purchase.
 
 ## Price and payment
 
@@ -20,7 +20,7 @@ When you pay through Creem, Creem acts as the Merchant of Record, processes paym
 
 After the server verifies payment, the purchase page provides the activation code for your order. Save the order receipt so you can restore the order and retrieve the code. A redirect or return page alone does not confirm payment. If you have been charged but the result has not updated, contact support instead of paying again.
 
-Receiving, viewing or copying an activation code is not activation. An order is considered activated once its purchased license has been successfully redeemed on any device. Uninstalling, unbinding or changing devices does not make it unactivated again. Automatic public beta activation alone does not redeem a purchased order.
+Receiving, viewing or copying an activation code is not activation. An order is considered activated once its purchased license has been successfully redeemed on any device. Uninstalling, unbinding or changing devices does not make it unactivated again. Automatic free-trial activation alone does not redeem a purchased order.
 
 Initial activation and license verification require internet access. Keep your order receipt and activation code private; do not publish, resell or share them with others. Contact support about order or license issues without posting these credentials publicly.
 
