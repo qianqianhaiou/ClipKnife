@@ -11,7 +11,7 @@ function readFacts(root = path.resolve(__dirname, '..')) {
   if (facts.siteUrl !== 'https://clipknife.cn') throw new Error('Unexpected canonical origin');
   const download = new URL(facts.downloadUrl);
   if (download.protocol !== 'https:' || download.username || download.password || !decodeURIComponent(download.pathname).endsWith(`_${facts.version}_x64-setup.exe`)) throw new Error('Download must identify the public version over HTTPS');
-  if (facts.pricing.currency !== 'USD' || facts.pricing.billing !== 'one-time' || facts.pricing.stage !== 'public-beta' || facts.pricing.currentPrice !== 0 || !Number.isFinite(facts.pricing.regularPrice) || facts.pricing.regularPrice <= 0) throw new Error('Review the public pricing contract before changing the offer');
+  if (facts.pricing.currency !== 'USD' || facts.pricing.billing !== 'one-time' || facts.pricing.stage !== 'trial-and-purchase' || facts.pricing.trialDays !== 7 || facts.pricing.currentPrice !== facts.pricing.regularPrice || !Number.isFinite(facts.pricing.regularPrice) || facts.pricing.regularPrice <= 0) throw new Error('Review the public pricing contract before changing the offer');
   if (!Number.isInteger(facts.minimumMemoryGB) || facts.minimumMemoryGB < 1 || typeof facts.description !== 'string' || !facts.description.trim()) throw new Error('Invalid public requirements or description');
   return facts;
 }
@@ -24,7 +24,7 @@ function applicationSchema(facts) {
     applicationCategory: 'MultimediaApplication', operatingSystem: facts.operatingSystem,
     memoryRequirements: `${facts.minimumMemoryGB} GB RAM or more`,
     softwareVersion: facts.version, downloadUrl: facts.downloadUrl,
-    offers: { '@type': 'Offer', price: String(facts.pricing.currentPrice), priceCurrency: facts.pricing.currency, url: `${facts.siteUrl}/download/` },
+    offers: { '@type': 'Offer', price: facts.pricing.currentPrice.toFixed(2), priceCurrency: facts.pricing.currency, url: `${facts.siteUrl}/purchase/` },
     author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
   };
 }

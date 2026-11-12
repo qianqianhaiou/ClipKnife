@@ -71,7 +71,7 @@ See the [manual](https://clipknife.cn/manual/) for detailed controls and data-tr
 
 ## Download, pricing and feedback
 
-ClipKnife has a one-time purchase price of USD 19.90. Each device can automatically activate one free 7-day trial (168 consecutive hours), with no code to obtain or enter. Reinstalling, unbinding or switching accounts does not restore eligibility. Initial activation and license verification require internet access. The current public version is 2.8.2. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
+ClipKnife has a one-time purchase price of USD 14.90. Each device can automatically activate one free 7-day trial (168 consecutive hours), with no code to obtain or enter. Reinstalling, unbinding or switching accounts does not restore eligibility. Initial activation and license verification require internet access. The current public version is 2.8.2. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
 
 Report problems through [GitHub Issues](https://github.com/qianqianhaiou/ClipKnife/issues). Include the app and Windows versions, relevant hardware, reproduction steps, expected and actual behavior, and redacted diagnostics where useful.
 

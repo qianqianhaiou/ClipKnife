@@ -1,6 +1,6 @@
 # ClipKnife Terms of Service
 
-Updated: November 12, 2026. These terms cover the ClipKnife website and software licenses purchased through it. Before purchasing, read these terms, the [Refund Policy](../../refund/en/) and the [Privacy and Connectivity Notice (Chinese)](../../privacy/).
+Updated: November 12, 2026. These terms cover the ClipKnife website and software licenses purchased through it. The operator is qianqianhaiou, based in Shanghai, China, and can be contacted at [support@clipknife.vip](mailto:support@clipknife.vip). Before purchasing, read these terms, the [Refund Policy](../../refund/en/) and the [Privacy Policy](../../privacy/en/).
 
 ## Product and license
 
@@ -12,7 +12,7 @@ Each device can automatically claim one free 7-day trial per regional edition, l
 
 ## Price and payment
 
-The listed one-time price is USD 19.90. Review the currency, taxes, discounts and final total on the purchase and checkout pages before paying. Checkout availability is shown on the website.
+The listed one-time price is USD 14.90. Review the currency, taxes, discounts and final total on the purchase and checkout pages before paying. Checkout availability is shown on the website.
 
 When you pay through Creem, Creem acts as the Merchant of Record, processes payment and applicable taxes, and handles transaction receipts, refunds and disputes under its applicable rules. Refer to the information and payment terms shown in Creem's checkout. Test Mode does not grant a production license.
 
@@ -27,6 +27,10 @@ Initial activation and license verification require internet access. Keep your o
 ## Your responsibilities
 
 Only process media that you have the right to use, and comply with applicable laws and the licenses for your media, models and third-party services. Do not use the product for infringement, fraud or other unlawful activity, bypass licensing controls or distribute licenses without authorization.
+
+Do not use the product to create or distribute unlawful, privacy-infringing, fraudulently impersonating or unauthorized content. Media search returns existing assets; image upscaling and video enhancement process media you provide and must not be advertised as text-to-image or text-to-video generation services. Obtain the necessary rights and consent for other people's faces, voices and copyrighted work.
+
+ClipKnife is an independent product. Third-party software, model names and trademarks belong to their respective owners. References describe compatibility or integration, not endorsement or affiliation.
 
 Media management, indexing and search do not replace backups of original files. Check the scope of file operations, exports and cleanup, and keep appropriate backups. Features, updates and compatibility are described in the relevant version's documentation.
 
@@ -46,4 +50,4 @@ These terms do not exclude consumer rights that applicable law does not allow to
 
 Email [support@clipknife.vip](mailto:support@clipknife.vip) with your order ID and a description of the issue. Do not send card passwords, activation codes, full order recovery receipts or unrelated original media files.
 
-[Buy a license](../../purchase/) · [Refund Policy](../../refund/en/) · [Privacy Notice (Chinese)](../../privacy/) · [About ClipKnife (Chinese)](../../about/)
+[Buy a license](../../purchase/) · [Refund Policy](../../refund/en/) · [Privacy Policy](../../privacy/en/) · [About ClipKnife (Chinese)](../../about/)

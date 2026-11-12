@@ -32,4 +32,4 @@ Contact support if you experience a duplicate charge, failure to receive the pur
 
 Each device can claim one [free 7-day trial](../../download/) with automatic activation. Check the system requirements and try the features before deciding to buy. Test Mode payments and refunds are for testing only and do not grant a production license.
 
-[Terms of Service](../../terms/en/) · [Privacy Notice (Chinese)](../../privacy/) · [Purchase and order lookup](../../purchase/)
+[Terms of Service](../../terms/en/) · [Privacy Policy](../../privacy/en/) · [Purchase and order lookup](../../purchase/)

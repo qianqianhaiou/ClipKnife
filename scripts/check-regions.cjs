@@ -10,17 +10,23 @@ for (const edition of ['cn', 'global']) {
   const docs = path.join(root, '.cache/regions', edition);
   const metadata = JSON.parse(fs.readFileSync(path.join(docs, 'edition.json'), 'utf8'));
   if (metadata.edition !== edition || metadata.origin !== profiles[edition].origin) throw new Error('Regional artifact identity mismatch');
+  if (metadata.payments !== 'creem') throw new Error('Both editions must use Creem');
   const facts = { ...readFacts(), siteUrl: profiles[edition].origin };
   console.log(edition, check(root, { docs, facts }));
   for (const name of fs.readdirSync(docs, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(docs, name), 'utf8');
     if (edition === 'global' && renderEnglish(html, name.replace(/\\/g, '/')) !== html) throw new Error(`English must be present before scripts run: ${name}`);
     if (!html.includes(`data-edition="${edition}"`)) throw new Error(`Missing regional identity: ${name}`);
+    if (name.replace(/\\/g, '/') === 'purchase/index.html') {
+      if (!html.includes('id="create-order"') || !html.includes('id="restore-form"') || !html.includes('assets/purchase.js')) {
+        throw new Error(`Regional checkout controls are missing: ${edition}`);
+      }
+    }
     if (/data-(?:home|purchase)-language|aria-label="Language \/ 语言"/.test(html)) throw new Error(`Retired language switch: ${name}`);
     const other = profiles[edition].other;
     const switches = [...html.matchAll(/<a\b[^>]*\bdata-site-switch\b[^>]*>/g)];
     if (!switches.length || switches.some(([tag]) => !tag.includes(`href="${profiles[other].origin}/?edition=${other}"`))) throw new Error(`Incorrect site destination: ${name}`);
-    if (/^(terms|refund)[/\\]/.test(name) && html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] !== profiles[edition].language) throw new Error(`Incorrect policy language: ${name}`);
+    if (/^(terms|refund|privacy)[/\\]/.test(name) && html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] !== profiles[edition].language) throw new Error(`Incorrect policy language: ${name}`);
     for (const script of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
     if (edition === 'global' && /https:\/\/[^\s"'<>]+(?:%E7%B4%A0%E5%88%80|素刀)_[^\s"'<>]+\.exe/i.test(html)) throw new Error(`Domestic installer leaked into international site: ${name}`);
   }

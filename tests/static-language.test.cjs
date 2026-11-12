@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
-const { buildRegion, transformText } = require('../scripts/build-regions.cjs');
+const { buildRegion, transformText, profiles } = require('../scripts/build-regions.cjs');
 const { renderEnglish } = require('../scripts/render-language.cjs');
 const { readFacts } = require('../scripts/site-facts.cjs');
 const { fixture, root } = require('./helpers/home-language-fixture.cjs');
@@ -51,7 +51,7 @@ for (const [route, script] of [['index.html', 'home-i18n.js'], ['purchase/index.
       f.run(read('docs/assets/' + script));
       assert.equal(f.document.documentElement.lang, 'en');
       assert.deepEqual(f.texts.filter(node => !node.parentElement.closest('script, style, [data-site-switch]')).map(node => node.nodeValue), texts);
-      assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => /\/(terms|refund)\/en\/$/.test(new URL(link.getAttribute('href'), f.window.location).pathname)));
+      assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => /\/(terms|refund|privacy)\/en\/$/.test(new URL(link.getAttribute('href'), f.window.location).pathname)));
     }
     if (route === 'index.html') assert.equal(f.document.querySelector('[data-compare-query]').value, 'Coastal sunset, a person walking along the shore');
   });
@@ -77,7 +77,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
-    ...['terms', 'refund', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
+    ...['terms', 'refund', 'privacy', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(project, file));
@@ -96,6 +96,17 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
     assert.ok(languageVersion(home));
     assert.match(home, edition === 'cn' ? /<h1 id="heroTitle">用一句话，/ : /<h1 id="heroTitle">Describe it\./);
+    const privacy = fs.readFileSync(path.join(output, edition === 'global' ? 'privacy/en/index.html' : 'privacy/index.html'), 'utf8');
+    assert.match(privacy, edition === 'global' ? /ClipKnife Privacy Policy and Connectivity Notice/ : /素刀隐私政策与联网说明/);
+    assert.ok(privacy.includes(`rel="canonical" href="${profiles[edition].origin}/privacy/${edition === 'global' ? 'en/' : ''}"`));
+    const alias = fs.readFileSync(path.join(output, edition === 'global' ? 'privacy/index.html' : 'privacy/en/index.html'), 'utf8');
+    assert.ok(alias.includes(`content="0;url=/privacy/${edition === 'global' ? 'en/' : ''}"`));
+    const metadata = JSON.parse(fs.readFileSync(path.join(output, 'edition.json'), 'utf8'));
+    assert.equal(metadata.downloadReady, true);
+    if (edition === 'global') {
+      assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(facts.globalDownloadUrl));
+      assert.doesNotMatch(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);
+    }
   }
   const globalRoot = path.join(project, '.cache/regions/global');
   const previous = languageVersion(fs.readFileSync(path.join(globalRoot, 'index.html'), 'utf8'));

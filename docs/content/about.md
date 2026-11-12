@@ -10,12 +10,14 @@
 
 ## 官方渠道与作者
 
-- 官网：[clipknife.cn](https://clipknife.cn/)
-- 作者：[qianqianhaiou](https://github.com/qianqianhaiou)
+- 官网：[当前站点首页](../)
+- 作者与运营者：[qianqianhaiou](https://github.com/qianqianhaiou)，所在地：中国上海
 - 官网文档与反馈仓库：[ClipKnife](https://github.com/qianqianhaiou/ClipKnife)
 - 当前版本：[2.8.2 下载与安装说明](../download/)
 
 公开仓库用于官网、手册、更新日志和问题反馈，不包含桌面应用源代码。请从官网提供的入口下载安装包，不根据第三方转载推断软件的开放源码范围或当前功能。
+
+国内官网域名为 clipknife.cn，国际官网域名为 clipknife.net；clipknife.vip 用于客服邮箱。两区订单和授权分别管理，请使用与你的授权相符的发行版本。素刀为独立产品；所提及的第三方软件、模型和商标属于各自权利人，不代表第三方背书。
 
 ## 资料如何维护
 
@@ -31,4 +33,4 @@
 
 如果页面、版本或下载信息有误，请通过[官方 Issue](https://github.com/qianqianhaiou/ClipKnife/issues)提供页面地址、版本和可复现步骤。涉及真实素材或凭据时先脱敏。
 
-[系统要求](../requirements/) · [联网与隐私](../privacy/) · [使用手册](../manual/)
+[系统要求](../requirements/) · [隐私政策](../privacy/) · [使用手册](../manual/)

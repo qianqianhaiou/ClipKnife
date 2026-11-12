@@ -36,7 +36,7 @@ for (const [host, language, target, label] of [
     assert.equal(f.document.documentElement.lang, language);
     assert.deepEqual(f.texts.map(node => node.nodeValue), before);
     assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node =>
-      language === 'en' ? /\/(terms|refund)\/en\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname) : /\/(terms|refund)\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname)));
+      language === 'en' ? /\/(terms|refund|privacy)\/en\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname) : /\/(terms|refund|privacy)\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname)));
   });
 }
 
@@ -90,18 +90,19 @@ test('blocked storage and old preferences cannot override the site language', ()
 
 test('pricing is translated without changing the currency or seven-day trial offer', () => {
   for (const [url, amount, freeLabel] of [
-    ['https://clipknife.cn/', '19.90 美元', '7 天免费'],
-    ['https://clipknife.net/', 'USD 19.90', 'Free for 7 days'],
+    ['https://clipknife.cn/', '14.90 美元', '7 天免费试用'],
+    ['https://clipknife.net/', 'USD 14.90', '7-day free trial'],
   ]) {
     const f = fixture({ url });
     for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
       assert.ok(f.document.querySelector(selector).textContent.includes(amount));
     }
-    assert.equal(f.document.querySelector('[class="home-pricing-price"]').textContent, freeLabel);
-    const originalPrice = f.elements.find(node => node.tagName === 's' && node.closest('[id="pricing"]'));
-    assert.equal(originalPrice.textContent, amount);
+    assert.equal(f.document.querySelector('[class="home-pricing-price"]').textContent, amount);
+    assert.ok(f.document.querySelector('[id="pricing"]').textContent.includes(freeLabel));
+    assert.equal(f.elements.some(node => node.tagName === 's' && node.closest('[id="pricing"]')), false, 'A time-limited trial is not a discount on the license');
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
-    assert.equal(schema.offers.price, '0');
+    assert.equal(schema.offers.price, '14.90');
+    assert.match(schema.offers.url, /\/purchase\/$/);
     assert.equal(schema.offers.priceCurrency, 'USD');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
       const description = f.document.querySelector(selector).getAttribute('content');

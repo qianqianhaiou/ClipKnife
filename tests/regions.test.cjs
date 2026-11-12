@@ -34,6 +34,8 @@ test('global downloads must identify the separate product and exact version', ()
     assert.throws(() => validateGlobalDownload(bad, facts.version));
   }
   assert.match(validateGlobalDownload(`https://downloads.example.test/ClipKnife Global_${facts.version}_x64-setup.exe`, facts.version), /ClipKnife%20Global/);
+  assert.equal(validateGlobalDownload(facts.globalDownloadUrl, facts.version), facts.globalDownloadUrl);
+  assert.match(facts.globalDownloadUrl, /\/ClipKnife\.Global_2\.8\.2_x64-setup\.exe$/);
 });
 
 test('canonical origin and executable links are regional; manual links only contain an edition', () => {
@@ -43,7 +45,7 @@ test('canonical origin and executable links are regional; manual links only cont
     if (edition === 'global') {
       assert.ok(!result.includes(facts.downloadUrl));
       assert.ok(!result.includes('"downloadUrl"'));
-    } else assert.ok(!result.includes('<s>19.90 美元</s>'));
+    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.regularPrice.toFixed(2)} 美元</p>`));
     const other = profiles[edition].other;
     assert.ok(result.includes(`${profiles[other].origin}/?edition=${other}`));
     assert.ok(!result.includes(`${profiles[edition].origin}/?edition=${edition}`));
@@ -51,7 +53,21 @@ test('canonical origin and executable links are regional; manual links only cont
     for (const schema of result.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(schema[1]));
     const dom = fixture({ htmlSource: result });
     assert.equal(dom.document.documentElement.lang, profiles[edition].language);
-    assert.equal(JSON.parse(dom.document.querySelector('script[type="application/ld+json"]').textContent).offers.priceCurrency, edition === 'cn' ? 'CNY' : 'USD');
+    assert.equal(JSON.parse(dom.document.querySelector('script[type="application/ld+json"]').textContent).offers.priceCurrency, 'USD');
+  }
+});
+
+test('both editions retain checkout controls; only the missing global release blocks live purchases', () => {
+  const source = fs.readFileSync('docs/purchase/index.html', 'utf8');
+  for (const edition of ['cn', 'global']) {
+    const result = transformText(source, 'purchase/index.html', edition, facts, null);
+    assert.match(result, /id="create-order"/);
+    assert.match(result, /id="restore-form"/);
+    assert.match(result, /assets\/purchase\.js/);
+    assert.match(result, /Creem/);
+    assert.ok(result.includes(facts.pricing.regularPrice.toFixed(2)));
+    assert.equal(result.includes('data-purchases-ready="false"'), edition === 'global');
+    assert.doesNotMatch(result, /暂无人民币正式售价|国内购买暂未开放/);
   }
 });
 
@@ -65,6 +81,8 @@ test('Nginx geography is confined to an uncached exact homepage location', () =>
     const config = fs.readFileSync(path.join(dir, edition + '.conf'), 'utf8');
     assert.equal((config.match(/home-location.conf/g) || []).length, 1);
     assert.match(config, /location \/api\//);
+    assert.match(config, /location \^~ \/api\/payments\/ \{ include \/etc\/nginx\/clipknife\/proxy-api\.conf; \}/);
+    assert.doesNotMatch(config, /location[^\n]*\/api\/payments\/[^\n]*return 503/);
   }
   const geo = fs.readFileSync(path.join(dir, 'geoip2-country.conf'), 'utf8');
   assert.match(geo, /source=\$remote_addr/);

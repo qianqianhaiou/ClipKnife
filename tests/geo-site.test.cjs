@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 49 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
+test('all 50 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 49);
-  assert.equal(result.reachable, 49);
+  assert.equal(result.pages, 50);
+  assert.equal(result.reachable, 50);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 49, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 50, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 
@@ -37,13 +37,14 @@ test('visible download links, guide versions and public pricing agree with the r
     assert.ok(source.includes(`Windows x64，v${facts.version}`));
     assert.ok(source.includes(`更新时间：${page.reviewedAt}`));
   }
-  assert.match(read('docs/content/download.md'), /USD 19\.90（美元）/);
+  assert.match(read('docs/content/download.md'), /USD 14\.90（美元）/);
   assert.match(read('docs/content/download.md'), /每台设备一次 7 天免费试用/);
   assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|CNY 99|priceCurrency: 'CNY'/);
   assert.match(read('docs/assets/home-i18n.js'), /offers: \{ \.\.\.originalSchema\.offers \}/);
-  assert.equal(facts.pricing.regularPrice, 19.9);
+  assert.equal(facts.pricing.regularPrice, 14.9);
   assert.equal(facts.pricing.currency, 'USD');
-  assert.equal(facts.pricing.currentPrice, 0);
+  assert.equal(facts.pricing.currentPrice, facts.pricing.regularPrice);
+  assert.equal(facts.pricing.trialDays, 7);
 });
 
 test('legacy migration preserves nested paths, queries and fragments without redirecting the primary site', () => {
@@ -138,7 +139,7 @@ test('review rejects CRLF source bytes before Git can normalize their approved h
 });
 
 test('policy translations are prerendered with matching metadata and cross-site navigation', () => {
-  for (const route of ['terms', 'refund']) for (const language of ['zh-CN', 'en']) {
+  for (const route of ['terms', 'refund', 'privacy']) for (const language of ['zh-CN', 'en']) {
     const en = language === 'en';
     const html = read(`docs/${route}/${en ? 'en/' : ''}index.html`);
     assert.match(html, new RegExp(`<html lang="${language}">`));
@@ -150,7 +151,11 @@ test('policy translations are prerendered with matching metadata and cross-site 
     assert.equal(schema['@graph'][0].dateModified, '2026-11-12');
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
-    assert.match(html, en ? /168 hours/ : /168 小时/);
+    if (route === 'privacy') {
+      assert.match(html, en ? /Shanghai, China/ : /中国上海/);
+      assert.match(html, en ? /Retention and deletion/ : /信息保存与删除/);
+      assert.match(html, en ? /Your choices and information rights/ : /你的选择与信息权利/);
+    } else assert.match(html, en ? /168 hours/ : /168 小时/);
     assert.doesNotMatch(html, /aria-label="Language \/ 语言"/);
     assert.ok(html.includes(`data-site-switch href="https://clipknife.${en ? 'cn/?edition=cn' : 'net/?edition=global'}"`));
     assert.ok(html.includes(en ? '>国内站</a>' : '>国际站</a>'));

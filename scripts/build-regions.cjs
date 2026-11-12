@@ -16,7 +16,7 @@ function validateGlobalDownload(value, version) {
   if (!value) return null;
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
-    || !decodeURIComponent(url.pathname).endsWith(`/ClipKnife Global_${version}_x64-setup.exe`)) {
+    || ![`/ClipKnife Global_${version}_x64-setup.exe`, `/ClipKnife.Global_${version}_x64-setup.exe`].some(name => decodeURIComponent(url.pathname).endsWith(name))) {
     throw new Error('Global download must be an HTTPS URL for the independently built ClipKnife Global installer at the current version');
   }
   return url.href;
@@ -30,26 +30,23 @@ function siteSwitch(edition, attributes = '') {
 
 function regionNavigation(edition) {
   const note = edition === 'cn'
-    ? '中国大陆版 · 授权与国际版分别管理。国内购买暂未开放。'
+    ? '中国大陆版 · 订单及授权与国际版分别管理。'
     : 'International edition · Licenses and purchases are separate from the China edition. Some documentation is currently in Chinese.';
   return `<aside class="region-notice" aria-label="${edition === 'global' ? 'Edition' : '发行地区'}"><span>${note}</span><nav aria-label="${edition === 'global' ? 'Switch site' : '站点跳转'}">${siteSwitch(edition)}</nav></aside>`;
 }
 
 function noticePage(edition, route, title, content, redirectTo = null) {
+  const policies = [['privacy', '隐私政策', 'Privacy Policy'], ['terms', '服务条款', 'Terms of Service'], ['refund', '退款说明', 'Refund Policy']]
+    .map(([path, cn, en]) => `<a href="/${path}/${edition === 'global' ? 'en/' : ''}">${edition === 'global' ? en : cn}</a>`).join('');
   return `<!doctype html>
 <html lang="${profiles[edition].language}" data-edition="${edition}" data-default-language="${profiles[edition].language}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="${title} · ${profiles[edition].label} · ClipKnife"><title>${title} · ClipKnife</title><link rel="canonical" href="${profiles[edition].origin}${redirectTo || `/${route}/`}">${redirectTo ? `<meta http-equiv="refresh" content="0;url=${redirectTo}">` : ''}<link rel="stylesheet" href="/assets/purchase.css"><link rel="stylesheet" href="/assets/regions.css"></head>
-<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav><a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer"><a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
+<body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav><a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer">${policies}<a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
 }
 
 function transformText(text, relative, edition, facts, download) {
   const profile = profiles[edition];
   text = text.replaceAll('https://clipknife.cn', profile.origin);
-  if (edition === 'cn' && !relative.includes('changelog/')) {
-    text = text.replaceAll('素刀的 Creem 买断价为', '国际版的 Creem 买断价为')
-      .replaceAll('买断标价为 USD 19.90。', '国际版买断标价为 USD 19.90。国内购买暂未开放，暂无人民币正式售价。')
-      .replaceAll('"priceCurrency": "USD"', '"priceCurrency": "CNY"');
-  }
   if (edition === 'global') {
     // Historical pages must not accidentally deliver a domestic executable either.
     text = text.replace(/https:\/\/[^\s"'<>\])]+\.exe/gi, url => url === facts.downloadUrl && download ? download : `${profile.origin}/download/`);
@@ -58,18 +55,14 @@ function transformText(text, relative, edition, facts, download) {
   // Restore the fixed external destination after origin rewriting, including no-JS navigation.
   text = text.replace(/<a\b([^>]*?)\bdata-site-switch\b[^>]*>[\s\S]*?<\/a>/g,
     (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));
-  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund)(?:\/en)?\/" \/>/g,
+  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund|privacy)(?:\/en)?\/" \/>/g,
     (_, language, policy) => `<link rel="alternate" hreflang="${language}" href="${language === 'en' ? profiles.global.origin : profiles.cn.origin}/${policy}/${language === 'en' ? 'en/' : ''}" />`);
+  // Every page, including untranslated manuals, links directly to this edition's legal pages.
+  text = text.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*\/?)(terms|refund|privacy)\/(?:en\/)?("[^>]*>)/g,
+    (_, start, prefix, policy, end) => `${start}${prefix}${policy}/${edition === 'global' ? 'en/' : ''}${end}`);
   text = text.replace(/<html\b/, `<html data-edition="${edition}" data-default-language="${profile.language}"`)
     .replace('</head>', '<link rel="stylesheet" href="/assets/regions.css">\n</head>')
     .replace(/(<body\b[^>]*>)/, `$1\n${regionNavigation(edition)}`);
-  if (relative === 'index.html' && edition === 'cn') {
-    text = text.replaceAll('买断价19.90美元，', '国内购买暂未开放，')
-      .replaceAll('素刀采用 19.90 美元买断制。', '国内购买暂未开放。')
-      .replaceAll('19.90 美元', '国内购买暂未开放')
-      .replaceAll("'国内购买暂未开放': 'USD 19.90'", "'国内购买暂未开放': 'Purchases for the China edition are not available yet'")
-      .replaceAll('"priceCurrency": "USD"', '"priceCurrency": "CNY"');
-  }
   if (edition === 'global' && !download) {
     text = text.replace(/"downloadUrl"\s*:\s*"[^"]*",?/g, '');
     if (relative === 'purchase/index.html') text = text.replace('<html ', '<html data-purchases-ready="false" ');
@@ -77,10 +70,10 @@ function transformText(text, relative, edition, facts, download) {
   return edition === 'global' ? renderEnglish(text, relative) : text;
 }
 
-function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } = {}) {
+function buildRegion(edition, { projectRoot = root, globalDownloadUrl } = {}) {
   if (!Object.hasOwn(profiles, edition)) throw new Error('Edition must be cn or global');
   const facts = readFacts(projectRoot);
-  const download = validateGlobalDownload(globalDownloadUrl, facts.version);
+  const download = validateGlobalDownload(globalDownloadUrl === undefined ? facts.globalDownloadUrl : globalDownloadUrl, facts.version);
   const source = path.join(projectRoot, 'docs');
   const buildRoot = path.resolve(projectRoot, '.cache', 'regions');
   const output = path.resolve(buildRoot, edition);
@@ -107,10 +100,11 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } =
   copy(source);
   // Keep old policy URLs usable while serving only the site's reviewed language.
   const aliases = [];
-  for (const policy of ['terms', 'refund']) {
+  const policyNames = { terms: ['服务条款', 'Terms of Service'], refund: ['退款说明', 'Refund Policy'], privacy: ['隐私政策', 'Privacy Policy'] };
+  for (const policy of Object.keys(policyNames)) {
     const route = edition === 'global' ? policy : `${policy}/en`;
     const target = `/${policy}/${edition === 'global' ? 'en/' : ''}`;
-    const name = policy === 'terms' ? (edition === 'global' ? 'Terms of Service' : '服务条款') : (edition === 'global' ? 'Refund Policy' : '退款说明');
+    const name = policyNames[policy][edition === 'global' ? 1 : 0];
     const title = edition === 'global' ? `Continue to ${name}` : `前往${name}`;
     const content = `<p><a href="${target}">${edition === 'global' ? 'Continue to the English policy' : '继续阅读中文政策'}</a></p>`;
     fs.writeFileSync(path.join(output, route, 'index.html'), noticePage(edition, route, title, content, target));
@@ -119,24 +113,14 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl = null } =
   const sitemap = path.join(output, 'sitemap.xml');
   fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf8').replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g,
     (entry, url) => aliases.includes(url) ? '' : entry));
-  if (edition === 'cn') {
-    const file = path.join(output, 'assets/home-i18n.js');
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8')
-      .replaceAll('买断价19.90美元，', '国内购买暂未开放，')
-      .replaceAll('素刀采用 19.90 美元买断制。', '国内购买暂未开放。')
-      .replaceAll('19.90 美元', '国内购买暂未开放')
-      .replaceAll('ClipKnife costs USD 19.90 as a one-time purchase.', 'Purchases for the China edition are not available yet.')
-      .replaceAll('The one-time purchase price is USD 19.90.', 'Purchases for the China edition are not available yet.'));
-  }
-  if (edition === 'cn') {
-    fs.writeFileSync(path.join(output, 'purchase/index.html'), noticePage('cn', 'purchase', '国内购买暂未开放', '<p>国内版目前可下载公测体验。付费通道开放后，会在本页公布人民币价格和购买方式。</p><p>国际版 USD 19.90 的 Creem 订单及激活码仅适用于国际版。</p><a class="button-primary" href="/download/">下载国内版</a>'));
-  } else {
+  if (edition === 'global') {
     const content = download
       ? `<p>Windows x64 · Version ${facts.version}</p><p>Use this edition with licenses purchased on clipknife.net.</p><a class="button-primary" href="${escape(download)}">Download ClipKnife Global</a>`
       : '<p>The international installer is being prepared. No download is available yet.</p><p>The China edition installer cannot redeem international licenses. Please wait for the international release.</p>';
     fs.writeFileSync(path.join(output, 'download/index.html'), noticePage('global', 'download', 'International download', content));
   }
-  fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: edition === 'global' ? 'creem' : 'disabled' }, null, 2) + '\n');
+  // The provider identifies the integration; actual availability comes from the server catalog.
+  fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: 'creem' }, null, 2) + '\n');
   // Cached language scripts must agree with the HTML shipped in the same release.
   const versions = new Map();
   for (const name of fs.readdirSync(output, { recursive: true }).filter(name => name.endsWith('.html'))) {

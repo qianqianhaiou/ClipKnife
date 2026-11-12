@@ -31,12 +31,12 @@ node scripts/check-regions.cjs
 - `.cache/regions/global/` → 硅谷官网 web root。
 - `edition.json` 记录地区、主域、语言和安装包就绪状态，部署后可直接核对。
 - 两套页面的 canonical、sitemap、robots、地区入口和下载地址分别生成。每套均检查所有页面和站内链接。
-- 国内站 `clipknife.cn` 固定中文，购买页暂未开放；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
+- 国内站 `clipknife.cn` 固定中文；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。两区购买页均接入 Creem，标价 USD 14.90，真实可购买状态以本区服务端目录为准；配置模板仍默认关闭。`support@clipknife.vip` 仅为客服邮箱。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
 - 国际站首页、付款页和在线演示的初始 HTML 在地区构建时直接生成英文，包括标题、无障碍文案及禁用 JavaScript 时的提示；加载语言脚本前也不显示中文。构建复用现有翻译词典，缺少英文文案时会报错。语言脚本 URL 带内容哈希，防止旧缓存与新页面混用。
-- 旧政策路径保留同站跳转：国内 `/terms/en/`、`/refund/en/` 转到中文路径；国际 `/terms/`、`/refund/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。
+- 隐私政策、服务条款和退款说明均有中英文版本。旧政策路径保留同站跳转：国内 `/privacy/en/`、`/terms/en/`、`/refund/en/` 转到中文路径；国际 `/privacy/`、`/terms/`、`/refund/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。所有页面的法律链接直接指向对应语言，不依赖 JavaScript 翻译法律正文。
 - 国际安装包未发布时，不提供国内安装包作为替代，下载页显示准备中，正式购买不可下单。Test Mode 和已有订单恢复仍可用。
 
-国际安装包完成构建、签名和验收，并上传至受控公开下载地址后，设置地址再构建；文件名和版本必须属于国际产品：
+当前国际版下载使用 `manual/site-facts.json` 中用户确认的 `globalDownloadUrl`：GitHub ClipKnifeGlobal 仓库的 `ClipKnife.Global_2.8.2_x64-setup.exe`。公开附件及 Range 下载已核对；本轮未进行完整文件哈希、签名或安装验证，发布前仍应完成这些检查。日后更换已完成构建和验收的国际包，可更新事实文件，或临时覆盖地址再构建；文件名和版本必须属于国际产品：
 
 ```powershell
 $env:CLIPKNIFE_GLOBAL_DOWNLOAD_URL = 'https://downloads.example.test/ClipKnife%20Global_2.8.2_x64-setup.exe'
@@ -45,6 +45,8 @@ node scripts/check-regions.cjs
 ```
 
 上述地址是不可用于生产的示例。脚本检查 HTTPS、产品名和当前版本，但不证明远端文件实际可下载、哈希正确或可安装；上传后仍需核对真实文件、签名和 HTTP 下载，再开放 Creem Live。
+
+文件名接受已发布的 `ClipKnife.Global_<version>_x64-setup.exe`，以及既有的 `ClipKnife Global_<version>_x64-setup.exe` 命名；不接受国内安装包或不同版本。缺少国际下载地址时继续保留 Live 下单保护，不通过改标志绕过。
 
 ## Nginx / 宝塔
 
@@ -55,6 +57,8 @@ node scripts/check-regions.cjs
 3. 复制 [home-location.conf](nginx/home-location.conf)、[proxy-api.conf](nginx/proxy-api.conf) 到受控 include 目录。
 4. 上海参考 [cn.conf](nginx/cn.conf)，硅谷参考 [global.conf](nginx/global.conf)。证书覆盖 apex/www 和 API 子域；宝塔现有证书续期及 ACME 验证 location 要保留。
 5. 执行 `nginx -t`，通过后 reload，再逐项验收，不直接 restart 中断服务。
+
+官网配置中明确包含 `location ^~ /api/payments/`，同源购买目录、订单和回调都转发至本区 Bun 服务。该路径不得被静态 `try_files`、SPA fallback 或地区跳转接管。仅部署 HTML 不会修复 `/api/payments/catalog` 的 404；必须同时核对准确站点的代理 include 及后端运行状态，不能用前端假目录代替真实接口。
 
 若暂未安装 GeoIP2，先不用 `geoip2-country.conf`，在 `http {}` 定义 `map $remote_addr $clipknife_country { default ZZ; }`，两站和手动地区切换仍能工作，自动地区识别不启用。不能伪称已完成 GeoIP 实测。
 
@@ -78,6 +82,27 @@ Nginx 的地区映射与首页规则已用 Windows Nginx 1.30.6 执行语法检�
 先把两站部署到各自服务器临时目录，在本机 hosts 或受控请求中验证 HTTPS/站内链接/`edition.json`，再原子切换 web root。服务端先更新，再更新客户端，最后开启官网自动选区。未完成国际密钥、组件和安装包验收前保持购买关闭。
 
 发布时须完整使用对应地区目录，不能在旧地区产物上覆盖共用 `docs/`。仅看到 `edition.json` 为 `global` 不能证明页面部署正确：还须直接检查国际站 `/`、`/purchase/`、`/demo/` 的 HTTP 响应 HTML，确认 `lang="en"`、`data-edition="global"`、英文正文及 `clipknife.net` canonical；无需等待 JavaScript 才出现英文。
+
+发布后运行只读 HTTP 检查，不启动浏览器、不创建订单，也不发送邮件：
+
+```powershell
+node scripts/check-deployment.cjs --edition global
+node scripts/check-deployment.cjs --edition cn
+node scripts/check-deployment.cjs --edition global --review
+```
+
+检查覆盖地区产物身份、初始 HTML、canonical、三份法律页面正文与链接、客服邮箱、国际下载地址，以及真实同源购买目录的 HTTP/JSON、地区响应头、USD 14.90 价格和 2 台设备上限。`--review` 进一步要求下载就绪、目录可用；Test Mode 可以通过此项技术检查，不要求审核前收取真实付款。HTTP 404、错区、HTML 错误页和旧价格均返回非零退出码。用 `--origin http://127.0.0.1:<port>` 可检查本地 HTTP 服务；它不验证支付回调、实际发货或 Creem 账号是否获批。
+
+## 提交 Creem 前的账户与交付核对
+
+- 公开运营者为 qianqianhaiou（中国上海），官网主域填 `https://clipknife.net`，产品名使用 ClipKnife。身份或收款资料按 Creem 的实际要求填写，不能把公开作者名当成已完成身份验证。
+- Business Details、客服信息和测试收据均使用 `support@clipknife.vip`；实际验证收信及回复，并能在 3 个工作日内回应支持请求。代码和 DNS 收信记录不能证明具体邮箱已经可用；本轮未代发邮件或修改 Creem 后台。
+- 产品说明如实写本地素材管理、自然语言检索、分镜、转写、图片清晰化、视频增强和配音。当前功能定位不按文生图或文生视频申报；若日后加入这类功能，先核对 Moderation API 和内容政策要求，不能只修改宣传词规避审核。
+- 确认购买币种、金额、设备上限、税费显示及退款规则与官网一致。用 Test Mode 复核付款、回调、订单恢复与退款；正式授权的交付应在准确环境中核验，不能把沙箱“不发正式授权”的结果当作真实激活成功。
+- 核对国际安装包的身份、签名、完整哈希、安装和对应地区授权行为。已发布附件及 HTTP 206 只证明下载入口可达。
+- 产品名称、素材及模型许可按实际销售范围核验。独立产品声明不会自动证明商标无冲突；没有商标检索和权利依据时，不对外声称“已通过商标审核”。
+
+要求来源：[Creem Account Reviews](https://docs.creem.io/merchant-of-record/account-reviews/account-reviews)、[AI Wrapper Compliance](https://docs.creem.io/merchant-of-record/account-reviews/ai-wrapper-compliance)。本轮官网改动及本地检查不代表已提交、已部署或已获批。
 
 异常时先关闭首页自动跳转，回退同区上一个官网目录，保留订单、API 和回调；不交换两区数据库、不把 API 的 DNS 指到另一台。DNS、证书、GeoIP 数据库和线上灰度验收均尚未执行。
 

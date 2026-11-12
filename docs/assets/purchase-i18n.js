@@ -1,6 +1,9 @@
 (function () {
   'use strict';
   const english = {
+    '隐私政策': 'Privacy Policy',
+    '购买服务暂时不可用，请稍后重试或联系客服。': 'Checkout is temporarily unavailable. Please retry later or contact support.',
+    '暂时无法核对付款价格，请重试或联系客服。': 'The payment price could not be verified. Retry or contact support.',
     '素刀': 'ClipKnife',
     '购买和查单需要启用 JavaScript。仍可通过上方链接免费下载体验。': 'Enable JavaScript to purchase or look up orders. You can still download the free trial using the links above.',
     '国际版安装包准备中，暂未开放购买。': 'The international installer is being prepared. Purchases are not open yet.',
