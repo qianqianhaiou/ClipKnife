@@ -210,4 +210,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Site integrity check failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Regional website build failed' }
 & node scripts/check-regions.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Regional website integrity check failed' }
-Write-Host 'docs-site validation passed'
+& node scripts/build-regions.cjs global --upload
+if ($LASTEXITCODE -ne 0) { throw 'International docs-global build failed' }
+& node scripts/check-regions.cjs --upload
+if ($LASTEXITCODE -ne 0) { throw 'International docs-global integrity check failed' }
+Write-Host 'docs-site validation passed; docs-global updated and verified'

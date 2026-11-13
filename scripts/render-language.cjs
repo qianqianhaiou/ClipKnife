@@ -48,6 +48,7 @@ function renderEnglish(html, relative) {
     return token.replace(/(\s)([\w:-]+)(\s*=\s*)(["'])([\s\S]*?)\4/g, (attribute, space, name, equals, quote, value) => {
       let replacement = value;
       if (name === 'lang' && /^<html\b/.test(token)) replacement = 'en';
+      else if ((name === 'src' || name === 'href') && Object.hasOwn(english, value)) replacement = english[value];
       else if (name === 'href' && /\bdata-policy-link\b/.test(token)) replacement = value.replace(/\/(?:en\/)?$/, '/en/');
       else if (name === 'content' && /\bproperty="og:locale"/.test(token)) replacement = 'en_US';
       else if (names.has(name) || name === 'value' && /\bdata-compare-query\b/.test(token)) replacement = translatedHtml(value);

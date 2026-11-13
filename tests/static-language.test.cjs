@@ -77,6 +77,8 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
+    ...['material-library', 'smart-search', 'video-storyboard', 'creative-tools'].flatMap(name =>
+      [`docs/assets/screenshots/${name}.webp`, `docs/assets/screenshots/en/${name}.webp`]),
     ...['terms', 'refund', 'privacy', 'acceptable-use', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
@@ -95,8 +97,15 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
       }
     }
     const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+    assert.match(home, new RegExp(`data-home-contact="${edition}"`));
+    assert.doesNotMatch(home, edition === 'global' ? /wechat|微信/ : /discord\.gg|x\.com\/qianqianhaiou/);
+    for (const [, asset] of home.matchAll(/(?:src|href)="(assets\/screenshots\/[^"\s]+)"/g)) {
+      assert.equal(asset.startsWith('assets/screenshots/en/'), edition === 'global');
+      assert.deepEqual(fs.readFileSync(path.join(output, asset)), fs.readFileSync(path.join(root, 'docs', asset)));
+    }
     assert.ok(languageVersion(home));
-    assert.match(home, edition === 'cn' ? /<h1 id="heroTitle">用一句话，/ : /<h1 id="heroTitle">Describe it\./);
+    assert.equal(fixture({ htmlSource: home, runScripts: false }).document.getElementById('heroTitle').textContent,
+      edition === 'cn' ? '用一句话，找回你散落在硬盘里的每一帧灵感' : 'Describe it in one sentence.Rediscover the inspiration on your drives.');
     const privacy = fs.readFileSync(path.join(output, edition === 'global' ? 'privacy/en/index.html' : 'privacy/index.html'), 'utf8');
     assert.match(privacy, edition === 'global' ? /ClipKnife Privacy Policy and Connectivity Notice/ : /素刀隐私政策与联网说明/);
     assert.ok(privacy.includes(`rel="canonical" href="${profiles[edition].origin}/privacy/${edition === 'global' ? 'en/' : ''}"`));

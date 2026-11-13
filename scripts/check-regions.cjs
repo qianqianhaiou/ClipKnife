@@ -6,13 +6,18 @@ const { readFacts } = require('./site-facts.cjs');
 const { profiles } = require('./build-regions.cjs');
 const { renderEnglish } = require('./render-language.cjs');
 const root = path.resolve(__dirname, '..');
-for (const edition of ['cn', 'global']) {
-  const docs = path.join(root, '.cache/regions', edition);
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length && args[0] !== '--upload')) throw new Error('Usage: node scripts/check-regions.cjs [--upload]');
+const targets = args[0] === '--upload'
+  ? [['global', 'docs-global']]
+  : [['cn', '.cache/regions/cn'], ['global', '.cache/regions/global']];
+for (const [edition, directory] of targets) {
+  const docs = path.join(root, directory);
   const metadata = JSON.parse(fs.readFileSync(path.join(docs, 'edition.json'), 'utf8'));
   if (metadata.edition !== edition || metadata.origin !== profiles[edition].origin) throw new Error('Regional artifact identity mismatch');
   if (metadata.payments !== 'creem') throw new Error('Both editions must use Creem');
   const facts = { ...readFacts(), siteUrl: profiles[edition].origin };
-  console.log(edition, check(root, { docs, facts }));
+  console.log(directory, check(root, { docs, facts }));
   for (const name of fs.readdirSync(docs, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(docs, name), 'utf8');
     if (edition === 'global' && renderEnglish(html, name.replace(/\\/g, '/')) !== html) throw new Error(`English must be present before scripts run: ${name}`);

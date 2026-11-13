@@ -42,7 +42,8 @@ for (const [host, language, target, label] of [
 
 test('international homepage translates content, accessibility labels and metadata', () => {
   const f = fixture({ url: 'https://clipknife.net/' });
-  assert.match(f.document.getElementById('heroTitle').textContent, /Describe it\. Find the shot\./);
+  assert.equal(f.document.getElementById('heroTitle').textContent,
+    'Describe it in one sentence.Rediscover the inspiration on your drives.');
   for (const node of f.texts) {
     if (node.parentElement.closest('script, style, noscript, [data-site-switch]')) continue;
     assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/u, 'Untranslated homepage text: ' + node.nodeValue.trim());

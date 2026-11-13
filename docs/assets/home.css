@@ -218,6 +218,12 @@
 .home-contact a { display:flex; flex-direction:column; align-items:center; gap:8px; color:#9ca0a9; font-size:12px; line-height:20px; }
 .home-contact img { display:block; width:100%; height:112px; object-fit:contain; border-radius:4px; background:#fff; }
 .home-contact a:hover { color:#edf0f4; }
+.home-page .home-contact.home-contact-global > div { grid-template-columns:minmax(0,1fr); width:100%; max-width:320px; }
+.home-page .home-contact-global a.home-social-link { min-width:0; min-height:72px; align-items:stretch; gap:4px; padding:12px 14px; border:1px solid #292b30; border-radius:8px; background:#0b0c0e; text-align:left; text-decoration:none; }
+.home-social-name { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#edf0f4; font-size:14px; font-weight:600; }
+.home-social-name > [aria-hidden] { color:#9ca0a9; }
+.home-social-description { overflow-wrap:anywhere; }
+.home-page .home-contact-global a.home-social-link:hover { border-color:#50545c; background:#17181b; }
 .home-page footer { padding-block:28px; background:#0b0c0e; }
 .home-page footer > div { display:grid; grid-template-columns:auto 1fr; gap:16px 32px; }
 .home-page footer > div > a > span { color:#edf0f4; }

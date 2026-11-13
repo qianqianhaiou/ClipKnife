@@ -5,6 +5,11 @@
   // Source-text keys let us translate text nodes without rebuilding links, icons or controls.
   // The homepage coverage test catches new or changed copy that needs a translation.
   const english = {
+    // Keep displayed screenshots and full-size links aligned in both render paths.
+    'assets/screenshots/material-library.webp': 'assets/screenshots/en/material-library.webp',
+    'assets/screenshots/smart-search.webp': 'assets/screenshots/en/smart-search.webp',
+    'assets/screenshots/video-storyboard.webp': 'assets/screenshots/en/video-storyboard.webp',
+    'assets/screenshots/creative-tools.webp': 'assets/screenshots/en/creative-tools.webp',
     '隐私政策': 'Privacy Policy',
     '买断价': 'License price',
     '一次付费': 'One-time payment',
@@ -61,9 +66,9 @@
     '首次激活与许可验证仍需联网。': 'Initial activation and license verification still require internet access.',
     '本地素材管理': 'Local media library',
     '自然语言检索': 'Natural language search',
-    '用一句话，': 'Describe it. ',
-    '找回你散落在': 'Find the shot.',
-    '硬盘里的每一帧灵感': 'Right on your drives.',
+    '用一句话，': 'Describe it ',
+    '找回你散落在': 'in one sentence.',
+    '硬盘里的每一帧灵感': 'Rediscover the inspiration on your drives.',
     '统一管理散落在硬盘里的图片、视频与音频。用画面描述，找到需要的素材和分镜。': 'Bring your images, videos and audio together. Describe a scene to find the media and shots you need.',
     '海边日落': 'Coastal sunset',
     '雨后街头': 'Rainy streets',
@@ -100,7 +105,7 @@
     '查看原图': 'Full-size image',
     '从整段视频，定位到一个镜头': 'Go from a full video to one shot',
     '预览分镜、查看时间范围和已有描述，找到合适的片段后继续使用。': 'Preview shots, check time ranges and available descriptions, then use the clip that fits.',
-    '截图来自新版素刀，素材、搜索结果与运行状态均为示例。': 'Screenshots show the current ClipKnife interface in Chinese. Media, search results and runtime states are examples.',
+    '截图来自新版素刀，素材、搜索结果与运行状态均为示例。': 'Screenshots show the current ClipKnife interface in English. Media, search results and runtime states are examples.',
     '多素材源管理': 'Multiple media sources',
     '支持文件夹、整盘符与外接硬盘，自动排除系统目录和开发缓存，避免误扫。': 'Add folders, whole drives or external disks. System directories and development caches are excluded automatically.',
     '图片直接入索引': 'Direct image indexing',
@@ -305,7 +310,7 @@
     if (Object.hasOwn(english, source.replace(/\s+/g, ' ').trim())) texts.push({ node, source });
   }
   const attributes = [];
-  const names = ['alt', 'aria-label', 'title', 'data-description', 'data-title', 'content'];
+  const names = ['alt', 'aria-label', 'title', 'data-description', 'data-title', 'content', 'src', 'href'];
   document.querySelectorAll(names.map(name => '[' + name + ']').join(',')).forEach(node => {
     if (node.closest('[data-site-switch]')) return;
     names.forEach(name => {
@@ -322,6 +327,9 @@
 
   function applyLanguage() {
     document.documentElement.lang = language;
+    document.querySelectorAll('[data-home-contact]').forEach(node => {
+      node.hidden = node.getAttribute('data-home-contact') !== window.ClipKnifeSite.edition;
+    });
     texts.forEach(({ node, source }) => {
       node.nodeValue = language === 'zh-CN' ? source : source.replace(/\S[\s\S]*\S|\S/, () => translate(source));
     });

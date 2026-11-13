@@ -840,13 +840,26 @@
 
             </div>
           </div>
-          <div class="home-contact">
-            <h2 class="text-xl md:text-xl font-bold mb-4">有问题可以联系作者，或加入交流群</h2>
+          <aside class="home-contact" data-home-contact="cn" aria-labelledby="homeContactTitleCn">
+            <h2 id="homeContactTitleCn" class="text-xl md:text-xl font-bold mb-4">有问题可以联系作者，或加入交流群</h2>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
               <a href="assets/wechat.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechat.jpg" alt="素刀作者微信二维码" loading="lazy" decoding="async" width="999" height="1272" /><span>联系作者 ↗</span></a>
               <a href="assets/wechatgroup1117.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/wechatgroup1117.jpg" alt="素刀用户交流群二维码" loading="lazy" decoding="async" width="1215" height="1557" /><span>加入交流群 ↗</span></a>
             </div>
-          </div>
+          </aside>
+          <aside class="home-contact home-contact-global" data-home-contact="global" aria-labelledby="homeContactTitleGlobal" hidden>
+            <h2 id="homeContactTitleGlobal">Join the community</h2>
+            <div>
+              <a class="home-social-link" href="https://discord.gg/wFZtnv9sY" target="_blank" rel="noopener noreferrer" aria-label="Join the Discord discussion (opens in a new tab)">
+                <span class="home-social-name">Discord <span aria-hidden="true">↗</span></span>
+                <span class="home-social-description">Join the discussion</span>
+              </a>
+              <a class="home-social-link" href="https://x.com/qianqianhaiou" target="_blank" rel="noopener noreferrer" aria-label="Follow @qianqianhaiou on X (opens in a new tab)">
+                <span class="home-social-name">X <span aria-hidden="true">↗</span></span>
+                <span class="home-social-description">@qianqianhaiou</span>
+              </a>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

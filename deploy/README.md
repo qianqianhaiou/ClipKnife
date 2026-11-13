@@ -4,15 +4,16 @@
 
 ## 直接上传国际站
 
-在 `ClipKnifeDoc` 目录运行一次：
+需要单独生成国际站时，在 `ClipKnifeDoc` 目录运行：
 
 ```powershell
 node scripts/build-regions.cjs global --upload
+node scripts/check-regions.cjs --upload
 ```
 
 这会生成或更新项目根目录下的 **`docs-global/`**。把这个文件夹里面的全部文件和子目录上传到 `clipknife.net` 的网站根目录，让 `index.html` 和 `edition.json` 直接位于网站根目录，不要再套一层 `docs-global`。
 
-该目录已经包含国际站域名、英文首页与购买页、英文法律页面和国际版安装包链接，可直接作为静态网站上传。`docs/` 是共用源文件；后续修改源文件后重新运行上述命令，再上传更新后的 `docs-global/`。目录由脚本生成并加入 Git 忽略，不在其中手工维护正文。
+该目录已经包含国际站域名、英文首页与购买页、英文法律页面和国际版安装包链接，可直接作为静态网站上传。`docs/` 是共用源文件；每次官网修改完成后，必须同步更新 `docs-global/`。完整验证命令 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/docs-site.test.ps1` 已包含这一步：检查通过后重建并校验 `docs-global/`，不能仅更新 `.cache/regions/global/` 就交付。目录由脚本生成并加入 Git 忽略，不在其中手工维护正文；本地生成不会自动上传网站。
 
 上传后运行 `node scripts/check-deployment.cjs --edition global --review` 核对线上结果。
 
@@ -55,12 +56,10 @@ node scripts/build-regions.cjs global --upload
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/docs-site.test.ps1
-node scripts/build-regions.cjs all
-node scripts/check-regions.cjs
 ```
 
 - `.cache/regions/cn/` → 上海官网 web root。
-- `.cache/regions/global/` → 硅谷官网 web root。
+- `docs-global/` → 硅谷官网 web root；`.cache/regions/global/` 为同内容的校验构建。
 - `edition.json` 记录地区、主域、语言和安装包就绪状态，部署后可直接核对。
 - 两套页面的 canonical、sitemap、robots、地区入口和下载地址分别生成。每套均检查所有页面和站内链接。
 - 国内站 `clipknife.cn` 固定中文；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。两区购买页均接入 Creem，标价 USD 14.90，真实可购买状态以本区服务端目录为准；配置模板仍默认关闭。`support@clipknife.vip` 仅为客服邮箱。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
@@ -72,8 +71,8 @@ node scripts/check-regions.cjs
 
 ```powershell
 $env:CLIPKNIFE_GLOBAL_DOWNLOAD_URL = 'https://downloads.example.test/ClipKnife%20Global_2.8.2_x64-setup.exe'
-node scripts/build-regions.cjs global
-node scripts/check-regions.cjs
+node scripts/build-regions.cjs global --upload
+node scripts/check-regions.cjs --upload
 ```
 
 上述地址是不可用于生产的示例。脚本检查 HTTPS、产品名和当前版本，但不证明远端文件实际可下载、哈希正确或可安装；上传后仍需核对真实文件、签名和 HTTP 下载，再开放 Creem Live。

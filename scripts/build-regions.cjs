@@ -50,6 +50,11 @@ function transformText(text, relative, edition, facts, download) {
     text = text.replace(/https:\/\/[^\s"'<>\])]+\.exe/gi, url => url === facts.downloadUrl && download ? download : `${profile.origin}/download/`);
   }
   if (!relative.endsWith('.html')) return text;
+  // Ship only this edition's contact block so the correct links also work without JavaScript.
+  if (relative === 'index.html') {
+    text = text.replace(/<aside\b[^>]*\bdata-home-contact="(cn|global)"[^>]*>[\s\S]*?<\/aside>/g,
+      (block, contactEdition) => contactEdition === edition ? block.replace(/\s+hidden(?=[\s>])/, '') : '');
+  }
   // Restore the fixed external destination after origin rewriting, including no-JS navigation.
   text = text.replace(/<a\b([^>]*?)\bdata-site-switch\b[^>]*>[\s\S]*?<\/a>/g,
     (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));

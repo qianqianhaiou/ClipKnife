@@ -1,0 +1,53 @@
+{
+  "sourceRepository": "clip-knife",
+  "sourceRevision": "8dc187f2416ab077349abb013fb833bd06160c1e",
+  "capture": "Wry / WebView2 isolated React preview",
+  "language": "en-US",
+  "encoding": "lossless WebP",
+  "images": [
+    {
+      "file": "docs/assets/screenshots/en/material-library.webp",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "bytes": 790704,
+      "sha256": "4860494100fe700e1784445195c0b226dbef46342c753282195347442e1502f7",
+      "runtimeErrors": 0,
+      "visibleChineseText": 0,
+      "loadedImages": 33
+    },
+    {
+      "file": "docs/assets/screenshots/en/smart-search.webp",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "bytes": 732298,
+      "sha256": "d9c598071f362139ce648aa6083a270b257e9b474fb975202c12fb407315c4e5",
+      "runtimeErrors": 0,
+      "visibleChineseText": 0,
+      "loadedImages": 14
+    },
+    {
+      "file": "docs/assets/screenshots/en/video-storyboard.webp",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1,
+      "bytes": 520036,
+      "sha256": "3c1522843a64a97524db8794a2f64510eb3970de07b3c278bff786e2a5dd81b6",
+      "runtimeErrors": 0,
+      "visibleChineseText": 0,
+      "loadedImages": 21
+    },
+    {
+      "file": "docs/assets/screenshots/en/creative-tools.webp",
+      "width": 1440,
+      "height": 1080,
+      "dpr": 1,
+      "bytes": 215090,
+      "sha256": "0d43c458a012278d185e45f17f8a82adeb6aaa5699e0ee88a65a27eb918f7055",
+      "runtimeErrors": 0,
+      "visibleChineseText": 0,
+      "loadedImages": 1
+    }
+  ]
+}
