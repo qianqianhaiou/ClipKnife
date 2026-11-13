@@ -44,6 +44,7 @@ $requiredFiles = @(
   'docs/content/changelog/v2.6.0.md',
   'docs/content/changelog/v2.7.0.md',
   'docs/content/changelog/v2.8.6.md',
+  'docs/content/changelog/v2.8.8.md',
   'docs/manual/index.html',
   'docs/faq/index.html',
   'docs/changelog/index.html',
@@ -60,6 +61,7 @@ $requiredFiles = @(
   'docs/changelog/v2.6.0/index.html',
   'docs/changelog/v2.7.0/index.html',
   'docs/changelog/v2.8.6/index.html',
+  'docs/changelog/v2.8.8/index.html',
   'docs/assets/docs.js',
   'manual/website-assets.md'
 )

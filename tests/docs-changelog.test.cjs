@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
-const publishedVersions = ['v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
+const publishedVersions = ['v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
 const releaseIndex = fs.readFileSync(path.join(docsRoot, 'changelog', 'index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(docsRoot, 'sitemap.xml'), 'utf8');
 const releaseItems = [...releaseIndex.matchAll(/<a class="release-item" href="([^"]+)">([\s\S]*?)<\/a>/g)];
@@ -25,6 +25,8 @@ for (const version of publishedVersions) {
     assert.ok(page.includes(`rel="canonical" href="https://clipknife.cn/changelog/${version}/"`));
     assert.ok(page.includes('src="../../assets/docs.js"'));
     assert.ok(page.includes('id="docToc"'));
+    const versionReview = page.match(/<p class="doc-review">适用版本 ([\d.]+)/);
+    if (versionReview) assert.equal(versionReview[1], version.slice(1), 'Historical release labels must retain their own version');
     assert.doesNotMatch(page, /home-particle-scroll\.js|http-equiv="origin-trial"/);
 
     const date = markdown.match(/发布时间：(\d{4}-\d{2}-\d{2})/);
@@ -62,7 +64,7 @@ for (const version of publishedVersions) {
 }
 
 test('the release index lists the newest published versions first', () => {
-  assert.deepEqual(releaseItems.slice(0, 13).map((item) => item[1]), ['v2.8.6/', 'v2.8.2/', 'v2.7.0/', 'v2.6.0/', 'v2.5.0/', 'v2.4.4/', 'v2.4.0/', 'v2.3.0/', 'v2.2.1/', 'v2.2.0/', 'v2.1.0/', 'v2.0.1/', 'v2.0.0/']);
-  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.8\.6/);
-  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.8\.6/);
+  assert.deepEqual(releaseItems.slice(0, 14).map((item) => item[1]), ['v2.8.8/', 'v2.8.6/', 'v2.8.2/', 'v2.7.0/', 'v2.6.0/', 'v2.5.0/', 'v2.4.4/', 'v2.4.0/', 'v2.3.0/', 'v2.2.1/', 'v2.2.0/', 'v2.1.0/', 'v2.0.1/', 'v2.0.0/']);
+  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.8\.8/);
+  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.8\.8/);
 });
