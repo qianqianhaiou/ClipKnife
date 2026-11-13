@@ -5,18 +5,49 @@ const path = require('node:path');
 const test = require('node:test');
 const read = name => fs.readFileSync(path.join(__dirname, '..', 'docs', name), 'utf8');
 
-test('current assistant instructions deliver editable drafts instead of desktop auto-export', () => {
+test('published content and assets omit the creative assistant and its dedicated setup', () => {
+  const docs = path.join(__dirname, '..', 'docs');
+  const removed = /创作助手|智能口播|通用专家|专家与技能|创作模型|creative[- ]assistant|creative models|OpenAI Compatible|deepseek-help|jianying-setting/i;
+  const files = fs.readdirSync(docs, { recursive: true });
+  for (const name of files) {
+    assert.doesNotMatch(name, removed, `Retired public asset: ${name}`);
+    if (!/\.(?:html|md|js|json|xml|txt)$/i.test(name)) continue;
+    // Avoid dumping entire generated pages if this regression guard fails.
+    const match = read(name).match(removed);
+    assert.equal(match?.[0], undefined, `Retired public copy in ${name}`);
+  }
+});
+
+test('screenshots with assistant navigation or descriptions are no longer published', () => {
+  const retired = [
+    'manual/07-settings-diagnostics.png', 'manual/08-diagnostics.png',
+    'manual/09-system-update.png', 'manual/12-toolbox.png',
+    'manual/13-toolbox-tts.png', 'manual/14-toolbox-image-enhance.png',
+    'manual/audio-search.png', 'manual/smart-search.png', 'manual/smart-search2.png',
+    'manual/jianying.png', 'screenshots/creative-tools.webp', 'screenshots/en/creative-tools.webp',
+  ];
+  for (const name of retired) {
+    assert.equal(fs.existsSync(path.join(__dirname, '..', 'docs/assets', name)), false, name);
+  }
+  const manifest = require('../scripts/home-screenshots/manifest.json');
+  for (const image of manifest.images) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', image.file)), image.file);
+  }
+});
+
+test('current guides retain independent creative tools and direct editor integration', () => {
   for (const name of ['content/faq.md', 'content/manual.md']) {
     const text = read(name);
-    assert.match(text, /智能口播/);
-    assert.match(text, /通用专家/);
-    assert.match(text, /不提供成片导出/);
-    assert.match(text, /在剪映中.*导出/);
-    assert.doesNotMatch(text, /最长可能持续约 20 分钟|导出过程可能持续约 20 分钟|剪映草稿目录和导出目录|进入不可取消的导出阶段/);
+    for (const feature of ['文本转语音', '图片清晰化', '视频增强', '批量视频拆分镜', 'Premiere']) {
+      assert.ok(text.includes(feature), `${name}: ${feature}`);
+    }
+    assert.match(text, /WAV/);
   }
   const manual = read('content/manual.md');
-  assert.match(manual, /## 12\. 专家与技能/);
-  assert.doesNotMatch(manual, /等待你确认后写入本地 `SKILL\.md`|修改默认模型不会自动替换已经建立的会话配置/);
+  assert.match(manual, /视频理解与高光/);
+  assert.match(manual, /MCP 与外部 Agent/);
+  const chapters = [...manual.matchAll(/^## (\d+)\./gm)].map(match => Number(match[1]));
+  assert.deepEqual(chapters, Array.from({ length: 18 }, (_, i) => i + 1));
 });
 
 test('video-detail editing is limited to tags and remains distinct from clip export', () => {

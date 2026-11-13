@@ -158,7 +158,8 @@ test('policy translations are prerendered with matching metadata and cross-site 
       assert.match(html, en ? /Retention and deletion/ : /信息保存与删除/);
       assert.match(html, en ? /Your choices and information rights/ : /你的选择与信息权利/);
     } else if (route === 'acceptable-use') {
-      assert.match(html, en ? /Creative assistant rules/ : /创作助手规则/);
+      assert.match(html, en ? /Prohibited content and uses/ : /禁止的内容与用途/);
+      assert.doesNotMatch(html, /creative assistant|创作助手/i);
       assert.match(html, en ? /Voice generation and text-to-speech rules/ : /语音生成与文本转语音规则/);
       assert.match(html, en ? /Media editing, enhancement and generation rules/ : /媒体编辑、增强与生成规则/);
       assert.match(html, en ? /Reporting and enforcement/ : /举报与违规处理/);

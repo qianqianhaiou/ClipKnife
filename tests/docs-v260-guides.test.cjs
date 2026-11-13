@@ -7,11 +7,10 @@ const { renderMarkdown } = require('../docs/assets/docs.js');
 const { version } = require('../manual/site-facts.json');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
-const entry = '系统设置 → 诊断与修复 → 进入创作助手（临时入口）';
 const publicAssets = [
   '/assets/home.css', '/assets/home.js', '/assets/compare.css', '/assets/compare.js',
   '/assets/screenshots/material-library.webp', '/assets/screenshots/smart-search.webp',
-  '/assets/screenshots/video-storyboard.webp', '/assets/screenshots/creative-tools.webp',
+  '/assets/screenshots/video-storyboard.webp',
   '/assets/compare/jianying.ico', '/assets/compare/eagle.png', '/assets/compare/billfish.ico',
 ];
 
@@ -32,7 +31,7 @@ for (const name of ['manual', 'faq']) {
     const page = require('../manual/site-pages.json').find(page => page.route === name);
     assert.ok(md.includes(`更新时间：${page.reviewedAt}`));
     if (name === 'faq') assert.ok(md.includes('从分组中移出素材也只影响分组成员关系'));
-    assert.ok(md.includes(entry));
+    assert.doesNotMatch(md, /创作助手|临时入口/);
     for (const term of ['我的分组', '添加到分组', '一次性导入', '单独添加的文件', '高级初始化', '从素材库移除', '原文件']) assert.ok(md.includes(term), term);
     const publishedStart = md.indexOf('更新时间：');
     assert.ok(publishedStart > 0, 'Published guidance keeps its version and review boundary');
@@ -57,7 +56,7 @@ test('both static guides contain the exact Markdown render, with current sitemap
     const md = read(`docs/content/${name}.md`);
     const html = read(`docs/${name}/index.html`);
     assert.ok(html.includes(renderMarkdown(md).html), `${name} has stale body`);
-    assert.ok(html.includes(entry));
+    assert.doesNotMatch(html, /创作助手|临时入口/);
     assert.match(html, /data-doc-prerendered="true"/);
     const xml = read('docs/sitemap.xml');
     const row = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find((m) => m[1].includes(`<loc>https://clipknife.cn/${name}/</loc>`));
@@ -73,7 +72,7 @@ test('existing FAQ schema does not silently claim changed operational questions'
   const md = read('docs/content/faq.md');
   const strip = (text) => text.replace(/<[^>]+>/g, '').replace(/\s/g, '');
   for (const question of schema.mainEntity) {
-    if (!/项目|分组|初始化|单个文件|永久删除|从素材库移除|创作助手/.test(question.name)) continue;
+    if (!/项目|分组|初始化|单个文件|永久删除|从素材库移除/.test(question.name)) continue;
     const sections = md.split(/^#{2,3} /m);
     const section = sections.find((s) => s.split('\n')[0] === question.name);
     assert.ok(section, question.name);

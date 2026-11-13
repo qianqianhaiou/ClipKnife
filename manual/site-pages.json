@@ -50,16 +50,16 @@
   {
     "route": "acceptable-use",
     "label": "可接受使用政策",
-    "title": "素刀可接受使用政策 — 创作助手、语音与媒体功能",
-    "description": "素刀创作助手、语音生成和媒体编辑或生成的使用规则：禁止色情、露骨性内容、NSFW、有害内容、欺诈冒充和侵权，说明举报与违规处理方式。",
+    "title": "素刀可接受使用政策 — 语音与媒体功能",
+    "description": "素刀语音生成和媒体编辑或生成的使用规则：禁止色情、露骨性内容、NSFW、有害内容、欺诈冒充和侵权，说明举报与违规处理方式。",
     "source": "docs/content/acceptable-use.md",
     "reviewedAt": "2026-11-13"
   },
   {
     "route": "acceptable-use/en",
     "label": "Acceptable Use Policy",
-    "title": "ClipKnife Acceptable Use Policy — Creative Assistant, Voice and Media",
-    "description": "Rules for the creative assistant, voice generation and media editing or generation: no sexually explicit, NSFW, harmful, fraudulent or infringing uses; reporting and enforcement.",
+    "title": "ClipKnife Acceptable Use Policy — Voice and Media",
+    "description": "Rules for voice generation and media editing or generation: no sexually explicit, NSFW, harmful, fraudulent or infringing uses; reporting and enforcement.",
     "source": "docs/content/acceptable-use.en.md",
     "reviewedAt": "2026-11-13"
   },

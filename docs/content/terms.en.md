@@ -36,7 +36,7 @@ Media management, indexing and search do not replace backups of original files. 
 
 ## Acceptable use of creative, voice and media features
 
-The [Acceptable Use Policy](../../acceptable-use/en/) forms part of these terms and applies to free-trial and paid users of the creative assistant, voice generation and text-to-speech, and media editing, enhancement and generation features, including connected third-party models and local or private use.
+The [Acceptable Use Policy](../../acceptable-use/en/) forms part of these terms and applies to free-trial and paid users of voice generation and text-to-speech, and media editing, enhancement and generation features, including connected third-party models and local or private use.
 
 You must not use these features to request, create, generate, edit, enhance, transform, export or distribute sexually explicit, pornographic, sexually suggestive or NSFW content, including erotic narration and sexualized images or video. Sexual content involving minors, non-consensual intimate content, face-swapping, deceptive deepfakes, fraudulent voice impersonation, harmful content generation, harassment and rights violations are also prohibited. Obtain the necessary rights and consent for voices and source media; consent or disclosure does not permit prohibited uses.
 

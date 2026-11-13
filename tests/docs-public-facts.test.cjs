@@ -43,7 +43,7 @@ test('homepage scopes CPU support and separates local, LAN and external-model da
   for (const fact of ['激活', '许可验证', '组件下载', '局域网', '外部视觉模型']) {
     assert.ok(network.includes(fact), `Missing connectivity boundary: ${fact}`);
   }
-  for (const fact of ['素刀公网服务', '默认关闭', '可信局域网', 'HTTP 明文', '查询图片', '原文件', '外部视觉 API', '采样帧', '对话和描述文字']) {
+  for (const fact of ['素刀公网服务', '默认关闭', '可信局域网', 'HTTP 明文', '查询图片', '原文件', '外部视觉 API', '采样帧', '不是完全离线处理']) {
     assert.ok(privacy.includes(fact), `Missing privacy boundary: ${fact}`);
   }
   const descriptions = [...html.matchAll(/<meta\b[^>]*(?:name="description"|property="og:description"|name="twitter:description")[^>]*content="([^"]*)"/g)].map(match => match[1]);

@@ -26,7 +26,7 @@ test('current guides contain user instructions, without unpublished notes or imp
 test('editing keeps operational prerequisites and original-file boundaries in both guides', () => {
   for (const name of ['manual', 'faq']) {
     const text = read(`docs/content/${name}.md`);
-    for (const fact of ['HTTP 明文', '默认关闭', '系统文件管理器', '原文件', '词级时间戳', '近似模式', '6～8 GB', '8 GB', '16 GB', '不提供成片导出']) {
+    for (const fact of ['HTTP 明文', '默认关闭', '系统文件管理器', '原文件', '词级时间戳', '近似模式', '6～8 GB', '8 GB', '16 GB', '批量视频拆分镜']) {
       assert.ok(text.includes(fact), `${name}: ${fact}`);
     }
     assert.match(text, /没有过期日/);
@@ -78,6 +78,14 @@ test('bilingual privacy copy distinguishes public identifiers from secrets and o
 test('renamed sections retain old fragments in static and runtime Markdown output', () => {
   const sections = [
     ['manual', '10.-分组管理与旧项目迁移', '10.-分组管理'],
+    ['manual', '13.-工具箱', '11.-工具箱'],
+    ['manual', '14.-任务中心', '12.-任务中心'],
+    ['manual', '15.-系统设置', '13.-系统设置'],
+    ['manual', '16.-诊断与修复', '14.-诊断与修复'],
+    ['manual', '17.-更新通知和关于', '15.-更新通知和关于'],
+    ['manual', '18.-隐私与本地文件边界', '16.-隐私与本地文件边界'],
+    ['manual', '19.-已知限制', '17.-已知限制'],
+    ['manual', '20.-建议的日常使用方式', '18.-建议的日常使用方式'],
     ['manual', '高级初始化与旧版流程', '高级初始化'],
     ['manual', 'clipknife-使用手册', '素刀使用手册'],
     ['faq', '可以用-vbs-加载-pr-插件吗', '素刀连接pr-插件如何安装双击-ccx-没有反应怎么办'],

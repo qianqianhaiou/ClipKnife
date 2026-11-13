@@ -77,7 +77,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
-    ...['material-library', 'smart-search', 'video-storyboard', 'creative-tools'].flatMap(name =>
+    ...['material-library', 'smart-search', 'video-storyboard'].flatMap(name =>
       [`docs/assets/screenshots/${name}.webp`, `docs/assets/screenshots/en/${name}.webp`]),
     ...['terms', 'refund', 'privacy', 'acceptable-use', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
   for (const file of files) {

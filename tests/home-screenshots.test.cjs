@@ -7,7 +7,7 @@ const { readFacts } = require('../scripts/site-facts.cjs');
 const { dimensions } = require('../scripts/image-metadata.cjs');
 const { fixture, html, root } = require('./helpers/home-language-fixture.cjs');
 
-const screenshots = ['material-library', 'smart-search', 'video-storyboard', 'creative-tools'];
+const screenshots = ['material-library', 'smart-search', 'video-storyboard'];
 const facts = readFacts();
 function references(f) {
   return f.elements.flatMap(node => ['src', 'href'].map(name => node.getAttribute(name)))

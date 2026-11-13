@@ -4,7 +4,7 @@ Updated: November 13, 2026. This policy forms part of the [Terms of Service](../
 
 ## Scope
 
-These rules cover the creative assistant, voice generation and text-to-speech, and all available media editing, enhancement and generation features. They apply to prompts, scripts, conversations, reference material, input media, generated or edited output, exports and sharing. They also apply when you connect a third-party model or service through ClipKnife, and when processing runs locally or is for private use.
+These rules cover voice generation and text-to-speech, and all available media editing, enhancement and generation features. They apply to prompts, scripts, reference material, input media, generated or edited output, exports and sharing. They also apply when you connect a third-party model or service through ClipKnife, and when processing runs locally or is for private use.
 
 Use these features only for lawful work with media and voices you are authorized to use, such as planning a video, editing your own footage or producing authorized narration. Review outputs before using or publishing them; automated results may be inaccurate or misleading.
 
@@ -19,10 +19,6 @@ You must not use ClipKnife to request, create, generate, edit, enhance, transfor
 - **Harmful or unlawful content.** Do not promote hatred or violence against protected groups, encourage self-harm, glorify sexual or graphic violence, or provide instructions that facilitate terrorism, violent crime or other illegal harm.
 - **Rights and privacy violations.** Do not infringe copyright, trademark, publicity or privacy rights, expose private personal information, or process stolen or unlawfully obtained media. Do not present third-party material or generated results as something you have rights to when you do not.
 - **Circumvention.** Do not bypass provider safeguards, licensing restrictions or these rules, including by splitting requests, disguising prohibited prompts or routing them through connected models and services.
-
-## Creative assistant rules
-
-The creative assistant must not be used to develop prohibited prompts, scripts, dialogue, storyboards, editing instructions or workflows. You must not ask it to obtain, reorganize or prepare media for any prohibited purpose, or use a connected model to carry out such a request. You remain responsible for the rights to the input material and for checking outputs before further editing or publication.
 
 ## Voice generation and text-to-speech rules
 

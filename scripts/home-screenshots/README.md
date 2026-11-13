@@ -1,8 +1,10 @@
 # 英文首页截图
 
-`docs/assets/screenshots/en/` 的四张 WebP 来自相邻 `clip-knife/` 的真实 React 组件，在独立 Wry / WebView2 宿主中捕获。使用英文应用语言、隔离接口和示例素材，不启动浏览器实例、Bun 服务或真实用户素材库。
+`docs/assets/screenshots/en/` 的三张 WebP 来自相邻 `clip-knife/` 的真实 React 组件，在独立 Wry / WebView2 宿主中捕获。使用英文应用语言、隔离接口和示例素材，不启动浏览器实例、Bun 服务或真实用户素材库。
 
 示例照片复用 `docs/assets/demo/`。`fixtures.en.json` 只翻译预览夹具中的文件名、目录、搜索词、标签和描述；应用控件使用桌面端现有英文翻译。搜索截图展示图片与视频结果。安装状态、统计和检索结果均为示例，首页保留相应说明。
+
+创作工具总览截图因卡片说明含创作助手文字，已从官网及本清单移除。重新截图时须检查导航与卡片文案，符合当前官网展示范围后才能发布。
 
 ## 重新截图
 
@@ -12,7 +14,7 @@
 
 ```powershell
 node scripts/home-screenshots/serve.mjs search
-# 或 library、tools；固定监听 127.0.0.1:41387
+# 或 library；固定监听 127.0.0.1:41387
 ```
 
 在另一个终端进入 `clip-knife/`，执行当前模式的截图命令：
@@ -23,13 +25,11 @@ node scripts/home-screenshots/serve.mjs search
 & scripts/search-visual/capture.ps1 -Inspect roaming-video-dialog -Width 1440 -Height 900 -Run website-en-storyboard -DeviceScaleFactor 1
 # library
 & scripts/material-library-visual/capture.ps1 -Inspect overview -Shell -Photographic -Port 41387 -Width 1440 -Height 900 -Run website-en-library -DeviceScaleFactor 1
-# tools
-& scripts/settings-visual/capture.ps1 -Tab toolbox-home -Shell -Language en-US -Port 41387 -Width 1440 -Height 1080 -Run website-en-tools
 ```
 
 Windows 自动化命令按工作区约定使用 `tty: true, login: false`；后台启动使用隐藏窗口。原生截图脚本只关闭自己创建的预览窗口。
 
-检查每张 PNG 及同名 JSON：运行错误和中文残留为空、图片加载成功、DPR 为 1；逐张确认文字、构图与示例内容。语言切换前的原有交互报告不能代替英文截图的目视检查。工具页头图允许局部装饰超出容器，不应裁切正文或按钮。预览依赖 `@ant-design/x` 的动态语法高亮导入会触发 Vite 分析警告，不影响这四个页面的截图。
+检查每张 PNG 及同名 JSON：运行错误和中文残留为空、图片加载成功、DPR 为 1；逐张确认文字、构图与示例内容。语言切换前的原有交互报告不能代替英文截图的目视检查。预览依赖 `@ant-design/x` 的动态语法高亮导入会触发 Vite 分析警告，不影响这三个页面的截图。
 
 ## 编码与校验
 
@@ -40,7 +40,6 @@ Windows 自动化命令按工作区约定使用 `tty: true, login: false`；后�
 | `material-library-ui-review/library-website-en-library.png` | `material-library.webp` | 1440 × 900 |
 | `search-ui-review/library-website-en-search.png` | `smart-search.webp` | 1440 × 900 |
 | `search-ui-review/library-website-en-storyboard.png` | `video-storyboard.webp` | 1440 × 900 |
-| `settings-ui-review/toolbox-home-website-en-tools.png` | `creative-tools.webp` | 1440 × 1080 |
 
 ```powershell
 ffmpeg -hide_banner -loglevel error -y -i ../clip-knife/.cache/search-ui-review/library-website-en-search.png -c:v libwebp -lossless 1 -compression_level 6 docs/assets/screenshots/en/smart-search.webp

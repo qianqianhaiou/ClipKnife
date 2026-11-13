@@ -37,17 +37,6 @@
       "runtimeErrors": 0,
       "visibleChineseText": 0,
       "loadedImages": 21
-    },
-    {
-      "file": "docs/assets/screenshots/en/creative-tools.webp",
-      "width": 1440,
-      "height": 1080,
-      "dpr": 1,
-      "bytes": 215090,
-      "sha256": "0d43c458a012278d185e45f17f8a82adeb6aaa5699e0ee88a65a27eb918f7055",
-      "runtimeErrors": 0,
-      "visibleChineseText": 0,
-      "loadedImages": 1
     }
   ]
 }

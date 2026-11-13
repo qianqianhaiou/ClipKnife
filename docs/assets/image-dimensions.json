@@ -119,22 +119,6 @@
     "width": 426,
     "height": 240
   },
-  "assets/faq/deepseek-help1.png": {
-    "width": 1912,
-    "height": 1033
-  },
-  "assets/faq/deepseek-help2.png": {
-    "width": 1912,
-    "height": 996
-  },
-  "assets/faq/deepseek-help3.png": {
-    "width": 1912,
-    "height": 996
-  },
-  "assets/faq/deepseek-help4.png": {
-    "width": 1400,
-    "height": 900
-  },
   "assets/icon.png": {
     "width": 512,
     "height": 512
@@ -163,71 +147,15 @@
     "width": 1400,
     "height": 929
   },
-  "assets/manual/07-settings-diagnostics.png": {
-    "width": 1402,
-    "height": 932
-  },
-  "assets/manual/08-diagnostics.png": {
-    "width": 1400,
-    "height": 930
-  },
-  "assets/manual/09-system-update.png": {
-    "width": 1400,
-    "height": 928
-  },
-  "assets/manual/10-creative-assistant.png": {
-    "width": 1920,
-    "height": 1032
-  },
-  "assets/manual/11-creative-assistant-settings.png": {
-    "width": 1920,
-    "height": 1032
-  },
-  "assets/manual/12-toolbox.png": {
-    "width": 1920,
-    "height": 1032
-  },
-  "assets/manual/13-toolbox-tts.png": {
-    "width": 1920,
-    "height": 1032
-  },
-  "assets/manual/14-toolbox-image-enhance.png": {
-    "width": 1920,
-    "height": 1032
-  },
   "assets/manual/15-toolbox-video-enhance.png": {
     "width": 1920,
     "height": 1032
-  },
-  "assets/manual/audio-search.png": {
-    "width": 1400,
-    "height": 930
-  },
-  "assets/manual/jianying-setting1.png": {
-    "width": 972,
-    "height": 649
-  },
-  "assets/manual/jianying-setting2.png": {
-    "width": 969,
-    "height": 715
-  },
-  "assets/manual/jianying.png": {
-    "width": 1400,
-    "height": 822
   },
   "assets/manual/project-manage.png": {
     "width": 1400,
     "height": 930
   },
   "assets/manual/similar-search.png": {
-    "width": 1402,
-    "height": 932
-  },
-  "assets/manual/smart-search.png": {
-    "width": 1400,
-    "height": 933
-  },
-  "assets/manual/smart-search2.png": {
     "width": 1402,
     "height": 932
   },
@@ -238,14 +166,6 @@
   "assets/qqgroup.jpg": {
     "width": 999,
     "height": 1272
-  },
-  "assets/screenshots/creative-tools.webp": {
-    "width": 1440,
-    "height": 1080
-  },
-  "assets/screenshots/en/creative-tools.webp": {
-    "width": 1440,
-    "height": 1080
   },
   "assets/screenshots/en/material-library.webp": {
     "width": 1440,
@@ -300,14 +220,6 @@
     "height": 1024
   },
   "assets/site/effects/04-semantic-search-results-effect.webp": {
-    "width": 1536,
-    "height": 1024
-  },
-  "assets/site/effects/05-creative-assistant-effect.png": {
-    "width": 1536,
-    "height": 1024
-  },
-  "assets/site/effects/05-creative-assistant-effect.webp": {
     "width": 1536,
     "height": 1024
   },

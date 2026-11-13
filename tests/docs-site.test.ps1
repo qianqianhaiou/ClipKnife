@@ -82,7 +82,7 @@ $homepage = Get-Content -Raw -Encoding UTF8 -LiteralPath 'docs/index.html'
 foreach ($retired in @('id="assistantTitle"', '10-creative-assistant.png', 'smart-search2.png', 'assets/manual/video-detail.png', 'assets/manual/12-toolbox.png')) {
   if ($homepage.Contains($retired)) { throw "Homepage still references retired content: $retired" }
 }
-foreach ($screenshot in @('material-library.webp', 'smart-search.webp', 'video-storyboard.webp', 'creative-tools.webp')) {
+foreach ($screenshot in @('material-library.webp', 'smart-search.webp', 'video-storyboard.webp')) {
   Assert-FileExists "docs/assets/screenshots/$screenshot"
   Assert-TextContains 'docs/index.html' "assets/screenshots/$screenshot"
 }
@@ -168,24 +168,24 @@ Assert-TextContains 'docs/content/manual.md' $manualTitle
 Assert-TextContains 'docs/content/manual.md' ([string]([char]0x8FD1) + [string]([char]0x4F3C) + [string]([char]0x6A21) + [string]([char]0x5F0F))
 Assert-TextContains 'docs/content/manual.md' ([string]([char]0x8BCD) + [string]([char]0x7EA7) + [string]([char]0x65F6) + [string]([char]0x95F4) + [string]([char]0x6233))
 Assert-TextContains 'docs/content/manual.md' '../assets/manual/01-first-launch.png'
-Assert-TextContains 'docs/content/manual.md' 'Openverse'
-Assert-TextContains 'docs/content/manual.md' 'OpenAI Compatible'
+Assert-TextContains 'docs/content/manual.md' '50,000'
+Assert-TextContains 'docs/content/manual.md' 'MCP'
 Assert-TextContains 'docs/content/manual.md' 'Real-ESRGAN'
 Assert-TextContains 'docs/content/manual.md' 'Video2X'
 Assert-TextContains 'docs/content/faq.md' $faqTitle
 Assert-TextContains 'docs/content/faq.md' ([string]([char]0x8FD1) + [string]([char]0x4F3C) + [string]([char]0x6A21) + [string]([char]0x5F0F))
 Assert-TextContains 'docs/content/faq.md' ([string]([char]0x8BCD) + [string]([char]0x7EA7) + [string]([char]0x65F6) + [string]([char]0x95F4) + [string]([char]0x6233))
-Assert-TextContains 'docs/content/faq.md' '../assets/manual/08-diagnostics.png'
-Assert-TextContains 'docs/content/faq.md' 'Openverse'
-Assert-TextContains 'docs/content/faq.md' 'OpenAI Compatible'
+Assert-TextContains 'docs/content/faq.md' '../privacy/'
+Assert-TextContains 'docs/content/faq.md' 'WAV'
+Assert-TextContains 'docs/content/faq.md' 'Vulkan'
 Assert-TextContains 'docs/content/faq.md' ([string]([char]0x56FE) + [string]([char]0x7247) + [string]([char]0x6E05) + [string]([char]0x6670) + [string]([char]0x5316))
 Assert-TextContains 'docs/content/faq.md' ([string]([char]0x89C6) + [string]([char]0x9891) + [string]([char]0x589E) + [string]([char]0x5F3A))
-Assert-TextContains 'manual/website-assets.md' '10-creative-assistant.png'
+Assert-TextContains 'manual/website-assets.md' '06-task-center.png'
 Assert-TextContains 'manual/website-assets.md' '15-toolbox-video-enhance.png'
 Assert-TextContains 'docs/content/changelog/v1.0.1.md' '# v1.0.1'
 Assert-TextContains 'docs/content/changelog/v1.0.1.md' '2026-06-24'
 Assert-TextContains 'docs/content/changelog/v2.0.0.md' '# v2.0.0'
-Assert-TextContains 'docs/content/changelog/v2.0.0.md' 'Openverse'
+Assert-TextContains 'docs/content/changelog/v2.0.0.md' 'WAV'
 Assert-TextContains 'docs/content/changelog/v2.0.0.md' 'Real-ESRGAN'
 Assert-TextContains 'docs/content/changelog/v2.0.0.md' 'Video2X'
 Assert-TextContains 'docs/content/changelog/v2.0.0.md' '50,000'

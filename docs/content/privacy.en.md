@@ -56,9 +56,9 @@ This data is not relayed through ClipKnife's public services. LAN transfers curr
 
 ## External models and media services
 
-If you enable an external vision API, selected images or sampled video frames are sent to the provider you configure. This does not send the entire video. Remote creative models receive the relevant conversations, descriptions and information required for the task. These features are controlled in their respective settings.
+If you enable an external vision API, selected images or sampled video frames are sent to the provider you configure. This does not send the entire video. External vision processing is controlled in its settings.
 
-The external media-library option in the creative assistant is off by default. Enabling it allows searches and downloads of external images, videos and audio as needed. Some sources require your own API key. Review each provider's charges, retention practices and licensing terms.
+External media searches and downloads send requests to the relevant third-party sources. Some sources require your own API key. Review each provider's charges, retention practices and licensing terms.
 
 A failed local vision request does not automatically send images to an external API. Model API keys are kept in private local desktop configuration. Do not include them in public issues, screenshots or diagnostic descriptions.
 
@@ -68,7 +68,7 @@ Diagnostic exports redact paths by default, do not copy original media, and excl
 
 When you email support, we receive your sender address, message and any order ID or attachment you choose to provide. We use them to respond, verify an order and handle your request. Public issues may be visible to others; use email for privacy and order matters.
 
-[Public issue tracker](https://github.com/qianqianhaiou/ClipKnife/issues) · [Diagnostics guide (Chinese)](../../manual/#16.-诊断与修复)
+[Public issue tracker](https://github.com/qianqianhaiou/ClipKnife/issues) · [Diagnostics guide (Chinese)](../../manual/#14.-诊断与修复)
 
 ## Service providers and processing locations
 
