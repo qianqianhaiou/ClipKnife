@@ -13,7 +13,7 @@
     '买断价': 'License price',
     '一次付费': 'One-time payment',
     '试用自动激活，无需手动输入激活码': 'Trials activate automatically, with no activation code to enter',
-    '试用需联网自动激活，购买后领取激活码。': 'Trials activate online automatically. Purchases provide an activation code.',
+    '试用时联网自动激活，下载即用': 'Trials activate automatically online. Download and get started.',
     '开启 JavaScript 可操作演示，也可以': 'Enable JavaScript to use the demo, or ',
     '查看体验页': 'open the demo page',
     '资料核对': 'Source review',
