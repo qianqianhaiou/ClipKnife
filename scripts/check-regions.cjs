@@ -29,7 +29,7 @@ for (const edition of ['cn', 'global']) {
     const requiresSwitch = edition === 'cn' || sourceHasSwitch;
     if ((requiresSwitch && !switches.length) || switches.some(([tag]) => !tag.includes(`href="${profiles[other].origin}/?edition=${other}"`))) throw new Error(`Incorrect site destination: ${name}`);
     if (edition === 'global' && html.includes('class="region-notice"')) throw new Error(`International notice banner must not be rendered: ${name}`);
-    if (/^(terms|refund|privacy)[/\\]/.test(name) && html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] !== profiles[edition].language) throw new Error(`Incorrect policy language: ${name}`);
+    if (/^(terms|refund|privacy|acceptable-use)[/\\]/.test(name) && html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1] !== profiles[edition].language) throw new Error(`Incorrect policy language: ${name}`);
     for (const script of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
     if (edition === 'global' && /https:\/\/[^\s"'<>]+(?:%E7%B4%A0%E5%88%80|素刀)_[^\s"'<>]+\.exe/i.test(html)) throw new Error(`Domestic installer leaked into international site: ${name}`);
   }

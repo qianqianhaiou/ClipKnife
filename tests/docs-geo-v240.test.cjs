@@ -17,7 +17,7 @@ test('homepage schema follows its actual installer and records this metadata upd
   assert.equal(app.softwareVersion, versions[0]);
   const entry = read('docs/sitemap.xml').match(/<url>\s*<loc>https:\/\/clipknife.cn\/<\/loc>([\s\S]*?)<\/url>/);
   assert.ok(entry);
-  assert.ok(entry[1].includes('<lastmod>2026-11-12</lastmod>'), 'Pricing and legal navigation were updated for merchant review');
+  assert.ok(entry[1].includes('<lastmod>2026-11-13</lastmod>'), 'Acceptable-use rules and legal navigation were updated for merchant re-review');
 });
 
 test('root changelog preserves the published v2.4.0 facts and scoped CUDA migration', () => {

@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 50 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
+test('all 52 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 50);
-  assert.equal(result.reachable, 50);
+  assert.equal(result.pages, 52);
+  assert.equal(result.reachable, 52);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 50, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 52, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 
@@ -139,7 +139,7 @@ test('review rejects CRLF source bytes before Git can normalize their approved h
 });
 
 test('policy translations are prerendered with matching metadata and cross-site navigation', () => {
-  for (const route of ['terms', 'refund', 'privacy']) for (const language of ['zh-CN', 'en']) {
+  for (const route of ['terms', 'refund', 'privacy', 'acceptable-use']) for (const language of ['zh-CN', 'en']) {
     const en = language === 'en';
     const html = read(`docs/${route}/${en ? 'en/' : ''}index.html`);
     assert.match(html, new RegExp(`<html lang="${language}">`));
@@ -148,14 +148,25 @@ test('policy translations are prerendered with matching metadata and cross-site 
     assert.ok(html.includes(`hreflang="en" href="https://clipknife.cn/${route}/en/"`));
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema['@graph'][0].inLanguage, language);
-    assert.equal(schema['@graph'][0].dateModified, '2026-11-12');
+    assert.equal(schema['@graph'][0].dateModified, ['terms', 'acceptable-use'].includes(route) ? '2026-11-13' : '2026-11-12');
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
     if (route === 'privacy') {
       assert.match(html, en ? /Shanghai, China/ : /中国上海/);
       assert.match(html, en ? /Retention and deletion/ : /信息保存与删除/);
       assert.match(html, en ? /Your choices and information rights/ : /你的选择与信息权利/);
+    } else if (route === 'acceptable-use') {
+      assert.match(html, en ? /Creative assistant rules/ : /创作助手规则/);
+      assert.match(html, en ? /Voice generation and text-to-speech rules/ : /语音生成与文本转语音规则/);
+      assert.match(html, en ? /Media editing, enhancement and generation rules/ : /媒体编辑、增强与生成规则/);
+      assert.match(html, en ? /Reporting and enforcement/ : /举报与违规处理/);
     } else assert.match(html, en ? /168 hours/ : /168 小时/);
+    if (['terms', 'acceptable-use'].includes(route)) {
+      assert.match(html, /NSFW/);
+      assert.match(html, en ? /sexually explicit/i : /露骨性内容/);
+      assert.match(html, en ? /harmful/i : /有害/);
+      assert.match(html, en ? /impersonation/i : /冒充/);
+    }
     assert.doesNotMatch(html, /aria-label="Language \/ 语言"/);
     assert.ok(html.includes(`data-site-switch href="https://clipknife.${en ? 'cn/?edition=cn' : 'net/?edition=global'}"`));
     assert.ok(html.includes(en ? '>国内站</a>' : '>国际站</a>'));

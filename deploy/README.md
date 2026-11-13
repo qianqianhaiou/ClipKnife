@@ -16,6 +16,24 @@ node scripts/build-regions.cjs global --upload
 
 上传后运行 `node scripts/check-deployment.cjs --edition global --review` 核对线上结果。
 
+## 2026-11-13 Creem 请求变更
+
+本轮针对创作助手、语音生成及媒体编辑或生成补齐中英文可接受使用政策，并在政策和服务条款中明确禁止色情、露骨性内容、性暗示、NSFW 及有害用途。入口位于首页创作工具区、首页页脚、购买前政策提示和各法律页。发布后核对：
+
+- `https://clipknife.net/acceptable-use/en/`：无需登录可读的英文政策，覆盖提示词、输入素材、输出、外部模型、本地及私人使用；含声音授权、禁止冒充、举报及复核说明。
+- `https://clipknife.net/terms/en/`：更新日期 2026-11-13，包含明确禁令并将 AUP 纳入服务条款。
+- `node scripts/check-deployment.cjs --edition global --review`：包含 AUP 的 9 项检查全部通过后，再到 Creem 的 Balance → Payout Account → Request re-review。
+
+只有部署后才可使用以下复审说明；本地生成不代表已发布或已申请复审：
+
+> We have published an Acceptable Use Policy covering the creative assistant, voice generation/text-to-speech, and media editing, enhancement and generation features: https://clipknife.net/acceptable-use/en/
+>
+> The policy and our updated Terms of Service explicitly prohibit sexually explicit, pornographic, sexually suggestive and NSFW content, as well as harmful uses, deceptive impersonation and rights violations: https://clipknife.net/terms/en/
+>
+> The AUP also explains voice consent requirements, reporting and enforcement, and is linked from the homepage, creative-tools section, purchase page and legal pages. Please re-review our store.
+
+这是公开政策与入口更新，不代表新增自动内容审核、对本机原始素材的监控或远程删除能力。
+
 ## DNSPod / 腾讯云解析
 
 在两个域名各自的 DNS 区域配置固定归属，解析套餐不负责修改浏览器地址：
@@ -47,7 +65,7 @@ node scripts/check-regions.cjs
 - 两套页面的 canonical、sitemap、robots、地区入口和下载地址分别生成。每套均检查所有页面和站内链接。
 - 国内站 `clipknife.cn` 固定中文；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。两区购买页均接入 Creem，标价 USD 14.90，真实可购买状态以本区服务端目录为准；配置模板仍默认关闭。`support@clipknife.vip` 仅为客服邮箱。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
 - 国际站首页、付款页和在线演示的初始 HTML 在地区构建时直接生成英文，包括标题、无障碍文案及禁用 JavaScript 时的提示；加载语言脚本前也不显示中文。构建复用现有翻译词典，缺少英文文案时会报错。语言脚本 URL 带内容哈希，防止旧缓存与新页面混用。
-- 隐私政策、服务条款和退款说明均有中英文版本。旧政策路径保留同站跳转：国内 `/privacy/en/`、`/terms/en/`、`/refund/en/` 转到中文路径；国际 `/privacy/`、`/terms/`、`/refund/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。所有页面的法律链接直接指向对应语言，不依赖 JavaScript 翻译法律正文。
+- 隐私政策、服务条款、退款说明和可接受使用政策均有中英文版本。旧政策路径保留同站跳转：国内 `/privacy/en/`、`/terms/en/`、`/refund/en/` 转到中文路径；国际 `/privacy/`、`/terms/`、`/refund/`、`/acceptable-use/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。所有页面的法律链接直接指向对应语言，不依赖 JavaScript 翻译法律正文。
 - 国际安装包未发布时，不提供国内安装包作为替代，下载页显示准备中，正式购买不可下单。Test Mode 和已有订单恢复仍可用。
 
 当前国际版下载使用 `manual/site-facts.json` 中用户确认的 `globalDownloadUrl`：GitHub ClipKnifeGlobal 仓库的 `ClipKnife.Global_2.8.2_x64-setup.exe`。公开附件及 Range 下载已核对；本轮未进行完整文件哈希、签名或安装验证，发布前仍应完成这些检查。日后更换已完成构建和验收的国际包，可更新事实文件，或临时覆盖地址再构建；文件名和版本必须属于国际产品：
@@ -105,7 +123,7 @@ node scripts/check-deployment.cjs --edition cn
 node scripts/check-deployment.cjs --edition global --review
 ```
 
-检查覆盖地区产物身份、初始 HTML、canonical、三份法律页面正文与链接、客服邮箱、国际下载地址，以及真实同源购买目录的 HTTP/JSON、地区响应头、USD 14.90 价格和 2 台设备上限。`--review` 进一步要求下载就绪、目录可用；Test Mode 可以通过此项技术检查，不要求审核前收取真实付款。HTTP 404、错区、HTML 错误页和旧价格均返回非零退出码。用 `--origin http://127.0.0.1:<port>` 可检查本地 HTTP 服务；它不验证支付回调、实际发货或 Creem 账号是否获批。
+检查覆盖地区产物身份、初始 HTML、canonical、四份法律页面正文与链接、客服邮箱、国际下载地址，以及真实同源购买目录的 HTTP/JSON、地区响应头、USD 14.90 价格和 2 台设备上限。`--review` 进一步要求下载就绪、目录可用；Test Mode 可以通过此项技术检查，不要求审核前收取真实付款。HTTP 404、错区、HTML 错误页和旧价格均返回非零退出码。用 `--origin http://127.0.0.1:<port>` 可检查本地 HTTP 服务；它不验证支付回调、实际发货或 Creem 账号是否获批。
 
 ## 提交 Creem 前的账户与交付核对
 

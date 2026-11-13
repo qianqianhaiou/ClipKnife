@@ -1,7 +1,7 @@
 {
   "approved_version": "2.8.2",
-  "reviewed_at": "2026-11-12",
-  "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained. Trial policy updated with the coordinated server/client rollout; prior release notes remain historical. Pending offline V6 policy is explicitly separated from currently released guidance. Bilingual privacy policy and operator location reviewed with the user on 2026-11-12; retention is purpose-based without invented automatic deletion periods. Paid license pricing is distinct from the free trial. Global installer metadata and partial HTTP download were checked; installation and merchant account approval were not verified.",
+  "reviewed_at": "2026-11-13",
+  "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained. Trial policy updated with the coordinated server/client rollout; prior release notes remain historical. Pending offline V6 policy is explicitly separated from currently released guidance. Bilingual privacy policy and operator location reviewed with the user on 2026-11-12; retention is purpose-based without invented automatic deletion periods. Paid license pricing is distinct from the free trial. Global installer metadata and partial HTTP download were checked; installation and merchant account approval were not verified. Creem changes requested on 2026-11-13: reviewed bilingual acceptable-use policies and Terms of Service additions covering the creative assistant, voice generation and media editing/generation, with explicit NSFW and harmful-use prohibitions, reporting and qualified enforcement. This is a policy change, not a claim of automated content moderation.",
   "sources": {
     "docs/content/about.md": "9e3242e7e678715330dd0b5938c82b13f450ddc869675e466a0c70ad6c7595cb",
     "docs/content/changelog/v1.0.1.md": "5c101e9638e80a4b9e48898b9b258b81a80bb98758e705bad96f4b6fa4a48450",
@@ -43,8 +43,10 @@
     "docs/content/scenes/search-video-dialogue.md": "26b4d8ad53e8965f35e6353700a6283dcb2f275a7754ef2471ccb81fb3322d53",
     "docs/content/scenes/send-shots-to-editors.md": "54f83d1c60675ae5b3eee94cef9539a2d6c8c4e3735cd29100ccd6ca309b2057",
     "docs/content/scenes/share-media-on-lan.md": "3e6aa10863f5058e1908881000a439139760d48d89f6d87ca6d216f5df5cb490",
-    "docs/content/terms.en.md": "abf70561dcaca460e0e7e684a71731315ba735f7bd650bb895b28fc46b9471e7",
-    "docs/content/terms.md": "ac119407ce2ad9a56aba30fe7319160a650aed095620c247596455400e293647",
-    "docs/content/privacy.en.md": "62e87f06160ba57d94f855edecb9d2f0048ef2dc2e40792daa8b927641585fd1"
+    "docs/content/terms.en.md": "fab389b636d7e00a8745546901ad62c67bad1cce8b3fc0485fa48a436cde8108",
+    "docs/content/terms.md": "e41fc5e812ec6b5be3f8fdc3a51733e1357e34a1d183bcb60bc60a23304e4a39",
+    "docs/content/privacy.en.md": "62e87f06160ba57d94f855edecb9d2f0048ef2dc2e40792daa8b927641585fd1",
+    "docs/content/acceptable-use.md": "45244fbb868e141b4ec646fb26607b2a03f12de483463939b12cf94512cd01f3",
+    "docs/content/acceptable-use.en.md": "5d4a00913ad30f25d4c77983a748781aed95556b84ecc7c1e08ce4a048107e12"
   }
 }

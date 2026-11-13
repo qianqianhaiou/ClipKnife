@@ -1,6 +1,6 @@
 # ClipKnife Terms of Service
 
-Updated: November 12, 2026. These terms cover the ClipKnife website and software licenses purchased through it. The operator is qianqianhaiou, based in Shanghai, China, and can be contacted at [support@clipknife.vip](mailto:support@clipknife.vip). Before purchasing, read these terms, the [Refund Policy](../../refund/en/) and the [Privacy Policy](../../privacy/en/).
+Updated: November 13, 2026. These terms cover the ClipKnife website and software licenses purchased through it. The operator is qianqianhaiou, based in Shanghai, China, and can be contacted at [support@clipknife.vip](mailto:support@clipknife.vip). Before purchasing, read these terms, the [Acceptable Use Policy](../../acceptable-use/en/), the [Refund Policy](../../refund/en/) and the [Privacy Policy](../../privacy/en/).
 
 ## Product and license
 
@@ -34,6 +34,14 @@ ClipKnife is an independent product. Third-party software, model names and trade
 
 Media management, indexing and search do not replace backups of original files. Check the scope of file operations, exports and cleanup, and keep appropriate backups. Features, updates and compatibility are described in the relevant version's documentation.
 
+## Acceptable use of creative, voice and media features
+
+The [Acceptable Use Policy](../../acceptable-use/en/) forms part of these terms and applies to free-trial and paid users of the creative assistant, voice generation and text-to-speech, and media editing, enhancement and generation features, including connected third-party models and local or private use.
+
+You must not use these features to request, create, generate, edit, enhance, transform, export or distribute sexually explicit, pornographic, sexually suggestive or NSFW content, including erotic narration and sexualized images or video. Sexual content involving minors, non-consensual intimate content, face-swapping, deceptive deepfakes, fraudulent voice impersonation, harmful content generation, harassment and rights violations are also prohibited. Obtain the necessary rights and consent for voices and source media; consent or disclosure does not permit prohibited uses.
+
+Report suspected misuse to [support@clipknife.vip](mailto:support@clipknife.vip). Confirmed violations may lead to restrictions or termination of access to services we control, as permitted by law, with review available through the same address. The Acceptable Use Policy explains prohibited uses, reporting and enforcement; these provisions do not waive statutory consumer rights.
+
 ## Refunds and license termination
 
 You may request a refund within seven days (168 hours) after successful payment if the order's license has not been activated. Activated orders are not eligible under this voluntary refund policy. See the [Refund Policy](../../refund/en/) for timing, eligibility and the request process.
@@ -50,4 +58,4 @@ These terms do not exclude consumer rights that applicable law does not allow to
 
 Email [support@clipknife.vip](mailto:support@clipknife.vip) with your order ID and a description of the issue. Do not send card passwords, activation codes, full order recovery receipts or unrelated original media files.
 
-[Buy a license](../../purchase/) · [Refund Policy](../../refund/en/) · [Privacy Policy](../../privacy/en/) · [About ClipKnife (Chinese)](../../about/)
+[Buy a license](../../purchase/) · [Acceptable Use Policy](../../acceptable-use/en/) · [Refund Policy](../../refund/en/) · [Privacy Policy](../../privacy/en/) · [About ClipKnife (Chinese)](../../about/)

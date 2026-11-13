@@ -16,7 +16,7 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
   const profile = profiles[edition];
   const target = validateOrigin(origin || profile.origin);
   const suffix = edition === 'global' ? 'en/' : '';
-  const legal = ['privacy', 'terms', 'refund'].map(route => `/${route}/${suffix}`);
+  const legal = ['privacy', 'terms', 'refund', 'acceptable-use'].map(route => `/${route}/${suffix}`);
   const routes = ['/edition.json', `/?edition=${edition}`, '/purchase/', ...legal, '/download/', '/api/payments/catalog'];
   const results = await Promise.allSettled(routes.map(async route => {
     const response = await fetchImpl(target + route, {

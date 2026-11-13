@@ -27,7 +27,7 @@ function faqEntities(markdown) {
 function template(page, facts, markdown) {
   const prefix = '../'.repeat(page.route.split('/').length);
   const url = `${facts.siteUrl}/${page.route}/`;
-  const policy = page.route.match(/^(terms|refund|privacy)(?:\/en)?$/)?.[1];
+  const policy = page.route.match(/^(terms|refund|privacy|acceptable-use)(?:\/en)?$/)?.[1];
   const en = Boolean(policy && page.route.endsWith('/en'));
   const language = en ? 'en' : 'zh-CN';
   const labels = { '首页': 'Home', '使用场景': 'Use cases', '使用手册': 'User manual', '常见问题': 'FAQ', '更新日志': 'Changelog', '下载': 'Download' };
@@ -93,7 +93,7 @@ ${policy ? `      <nav class="doc-nav" aria-label="${en ? 'Switch site' : '站�
   </main>
   <footer class="geo-footer" aria-label="${en ? 'Product information' : '产品资料'}">
     <a href="${prefix}download/">${en ? 'Download and pricing' : '下载与价格'}</a><a href="${prefix}requirements/">${en ? 'System requirements' : '系统要求'}</a><a href="${prefix}privacy/${en ? 'en/' : ''}">${en ? 'Privacy Policy' : '隐私政策'}</a><a href="${prefix}about/">${en ? 'About ClipKnife' : '关于素刀'}</a>
-    <a href="${prefix}terms/${en ? 'en/' : ''}">${en ? 'Terms of Service' : '服务条款'}</a><a href="${prefix}refund/${en ? 'en/' : ''}">${en ? 'Refund Policy' : '退款说明'}</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="${prefix}terms/${en ? 'en/' : ''}">${en ? 'Terms of Service' : '服务条款'}</a><a href="${prefix}refund/${en ? 'en/' : ''}">${en ? 'Refund Policy' : '退款说明'}</a><a href="${prefix}acceptable-use/${en ? 'en/' : ''}">${en ? 'Acceptable Use Policy' : '可接受使用政策'}</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
     <a href="${facts.repositoryUrl}/issues">${en ? 'Report an issue' : '反馈问题'}</a>
   </footer>
   <script src="${prefix}assets/docs.js"></script>

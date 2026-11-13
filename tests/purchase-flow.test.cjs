@@ -168,7 +168,9 @@ test('international checkout translates static text and ignores stale preference
   assert.match(f.nodes.get('purchase-title').textContent, /Buy once/);
   assert.match(f.nodes.get('restore-receipt').getAttribute('placeholder'), /Paste/);
   assert.match(f.nodes.get('purchase-policy').textContent, /seven days.*unactivated/);
-  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund|privacy)\/en\/$/.test(node.getAttribute('href'))));
+  assert.match(f.nodes.get('purchase-policy').textContent, /Acceptable Use Policy/);
+  assert.match(f.nodes.get('acceptable-use-summary').textContent, /sexually explicit or NSFW content/);
+  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund|privacy|acceptable-use)\/en\/$/.test(node.getAttribute('href'))));
   for (const node of f.texts) {
     if (node.parentElement.closest('script, style, noscript, [data-site-switch], [class="purchase-brand"]')) continue;
     assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/, 'Untranslated checkout text: ' + node.nodeValue);
@@ -181,7 +183,7 @@ test('international checkout translates static text and ignores stale preference
   f.storage.set('clipknife-home-language', 'zh-CN');
   f.dispatchWindow('storage', { key: 'clipknife-home-language' });
   assert.equal(f.nodes.get('order-state').textContent, 'Awaiting payment');
-  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund|privacy)\/en\/$/.test(node.getAttribute('href'))));
+  assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node => /\/(terms|refund|privacy|acceptable-use)\/en\/$/.test(node.getAttribute('href'))));
   const switchLink = f.document.querySelector('[data-site-switch]');
   assert.equal(switchLink.tagName, 'a');
   assert.equal(switchLink.getAttribute('href'), 'https://clipknife.cn/?edition=cn');

@@ -445,7 +445,7 @@ test('historical log dates stay unchanged while newly optimized pages have valid
     assert.equal(new Date(date).toISOString().slice(0, 10), date);
     assert.ok(date <= today, 'Sitemap cannot claim a future modification');
     if (version === 'v2.8.2') {
-      assert.equal(date, '2026-11-12', 'The shared Privacy Policy link changed; the release body did not');
+      assert.equal(date, '2026-11-13', 'The shared Acceptable Use Policy link changed; the release body did not');
       const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.8.2.md'), 'utf8');
       assert.match(source, /2026-11-09/, 'Keep the original release publication date');
     }

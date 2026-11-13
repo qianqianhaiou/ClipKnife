@@ -26,6 +26,8 @@
     "系统要求": "System requirements",
     "联网与隐私": "Network and privacy",
     "关于素刀": "About ClipKnife",
+    '可接受使用政策': 'Acceptable Use Policy',
+    '创作助手、语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。': 'The creative assistant, voice generation, and media editing or generation must not be used for pornographic, sexually explicit or NSFW content.',
     '服务条款': 'Terms of Service',
     '退款说明': 'Refund Policy',
 

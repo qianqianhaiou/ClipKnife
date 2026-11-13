@@ -63,6 +63,8 @@
     '保留当前订单，刷新付款结果。换浏览器时，可粘贴已保存的订单凭证恢复查询。': 'Keep this order and refresh its payment status. In another browser, paste your saved receipt to restore the order.',
     '需要退款或帮助？': 'Need a refund or help?',
     '付款后 7 天内且未激活可申请退款。购买前请阅读': 'Refunds are available within seven days of payment for unactivated orders. Before buying, read the ',
+    '可接受使用政策': 'Acceptable Use Policy',
+    '创作助手、语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。': 'The creative assistant, voice generation, and media editing or generation must not be used for pornographic, sexually explicit or NSFW content.',
     '服务条款': 'Terms of Service',
     '退款说明': 'Refund Policy',
     '隐私说明': 'Privacy Notice',

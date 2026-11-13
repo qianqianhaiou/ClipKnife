@@ -36,7 +36,7 @@ for (const [host, language, target, label] of [
     assert.equal(f.document.documentElement.lang, language);
     assert.deepEqual(f.texts.map(node => node.nodeValue), before);
     assert.ok(f.document.querySelectorAll('[data-policy-link]').every(node =>
-      language === 'en' ? /\/(terms|refund|privacy)\/en\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname) : /\/(terms|refund|privacy)\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname)));
+      language === 'en' ? /\/(terms|refund|privacy|acceptable-use)\/en\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname) : /\/(terms|refund|privacy|acceptable-use)\/$/.test(new URL(node.getAttribute('href'), f.window.location).pathname)));
   });
 }
 

@@ -51,7 +51,7 @@ for (const [route, script] of [['index.html', 'home-i18n.js'], ['purchase/index.
       f.run(read('docs/assets/' + script));
       assert.equal(f.document.documentElement.lang, 'en');
       assert.deepEqual(f.texts.filter(node => !node.parentElement.closest('script, style, [data-site-switch]')).map(node => node.nodeValue), texts);
-      assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => /\/(terms|refund|privacy)\/en\/$/.test(new URL(link.getAttribute('href'), f.window.location).pathname)));
+      assert.ok(f.document.querySelectorAll('[data-policy-link]').every(link => /\/(terms|refund|privacy|acceptable-use)\/en\/$/.test(new URL(link.getAttribute('href'), f.window.location).pathname)));
     }
     if (route === 'index.html') assert.equal(f.document.querySelector('[data-compare-query]').value, 'Coastal sunset, a person walking along the shore');
   });
@@ -77,7 +77,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
-    ...['terms', 'refund', 'privacy', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
+    ...['terms', 'refund', 'privacy', 'acceptable-use', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(project, file));

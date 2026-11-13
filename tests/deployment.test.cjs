@@ -15,7 +15,7 @@ function fixture(overrides = {}) {
     if (overrides.fail === path) return new Response('<html>Unavailable</html>', { status: overrides.status || 404, headers: { 'content-type': 'text/html' } });
     if (path === '/edition.json') return Response.json(metadata);
     if (path === '/api/payments/catalog') return Response.json({ code: 'OK', data: catalog }, { headers: { 'X-ClipKnife-Edition': overrides.serverEdition || 'global' } });
-    const legal = ['privacy', 'terms', 'refund'].map(name => `<a href="/${name}/en/">${name}</a>`).join('');
+    const legal = ['privacy', 'terms', 'refund', 'acceptable-use'].filter(name => name !== overrides.omitPolicy).map(name => `<a href="/${name}/en/">${name}</a>`).join('');
     const html = `<html lang="${overrides.language || 'en'}" data-edition="global"><head><link rel="canonical" href="${overrides.canonicalOrigin || 'https://clipknife.net'}${path}"></head><body><main data-doc-prerendered="true">Reviewed policy</main><button id="create-order"></button><form id="restore-form"></form>${legal}<a href="mailto:support@clipknife.vip">Support</a><a href="${facts.globalDownloadUrl}">Download</a></body></html>`;
     return new Response(html, { headers: { 'content-type': 'text/html' } });
   };
@@ -26,19 +26,27 @@ test('deployment verification reads all public review pages and catalog without 
   const f = fixture();
   const results = await checkDeployment({ edition: 'global', review: true, fetchImpl: f.fetchImpl });
   assert.ok(results.every(result => result.ok), JSON.stringify(results));
-  assert.equal(results.length, 8);
+  assert.equal(results.length, 9);
+  assert.ok(f.calls.some(call => call.url === 'https://clipknife.net/acceptable-use/en/'));
   assert.ok(f.calls.some(call => call.url === 'https://clipknife.net/privacy/en/'));
   assert.ok(f.calls.every(call => call.options.method === 'GET' && call.options.credentials === 'omit' && call.options.redirect === 'manual'));
   assert.ok(f.calls.every(call => !call.url.includes('/orders')));
 });
 
 test('missing proxy, English policy and unexpected redirects cannot pass deployment checks', async () => {
-  for (const [fail, status] of [['/api/payments/catalog', 404], ['/privacy/en/', 404], ['/', 302]]) {
+  for (const [fail, status] of [['/api/payments/catalog', 404], ['/privacy/en/', 404], ['/acceptable-use/en/', 404], ['/', 302]]) {
     const results = await checkDeployment({ edition: 'global', fetchImpl: fixture({ fail, status }).fetchImpl });
     const problem = results.find(result => result.route.split('?')[0] === fail);
     assert.equal(problem.ok, false);
     assert.match(problem.message, new RegExp(`HTTP ${status}`));
   }
+});
+
+test('a policy page without a visible AUP link cannot pass review checks', async () => {
+  const results = await checkDeployment({ edition: 'global', review: true, fetchImpl: fixture({ omitPolicy: 'acceptable-use' }).fetchImpl });
+  const home = results.find(result => result.route === '/?edition=global');
+  assert.equal(home.ok, false);
+  assert.match(home.message, /Missing direct legal link: \/acceptable-use\/en\//);
 });
 
 test('a shared-source deployment, wrong region and price mismatch are rejected', async () => {

@@ -34,7 +34,7 @@ function regionNavigation(edition) {
 }
 
 function noticePage(edition, route, title, content, redirectTo = null) {
-  const policies = [['privacy', '隐私政策', 'Privacy Policy'], ['terms', '服务条款', 'Terms of Service'], ['refund', '退款说明', 'Refund Policy']]
+  const policies = [['privacy', '隐私政策', 'Privacy Policy'], ['terms', '服务条款', 'Terms of Service'], ['refund', '退款说明', 'Refund Policy'], ['acceptable-use', '可接受使用政策', 'Acceptable Use Policy']]
     .map(([path, cn, en]) => `<a href="/${path}/${edition === 'global' ? 'en/' : ''}">${edition === 'global' ? en : cn}</a>`).join('');
   return `<!doctype html>
 <html lang="${profiles[edition].language}" data-edition="${edition}" data-default-language="${profiles[edition].language}">
@@ -53,10 +53,10 @@ function transformText(text, relative, edition, facts, download) {
   // Restore the fixed external destination after origin rewriting, including no-JS navigation.
   text = text.replace(/<a\b([^>]*?)\bdata-site-switch\b[^>]*>[\s\S]*?<\/a>/g,
     (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));
-  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund|privacy)(?:\/en)?\/" \/>/g,
+  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund|privacy|acceptable-use)(?:\/en)?\/" \/>/g,
     (_, language, policy) => `<link rel="alternate" hreflang="${language}" href="${language === 'en' ? profiles.global.origin : profiles.cn.origin}/${policy}/${language === 'en' ? 'en/' : ''}" />`);
   // Every page, including untranslated manuals, links directly to this edition's legal pages.
-  text = text.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*\/?)(terms|refund|privacy)\/(?:en\/)?("[^>]*>)/g,
+  text = text.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*\/?)(terms|refund|privacy|acceptable-use)\/(?:en\/)?("[^>]*>)/g,
     (_, start, prefix, policy, end) => `${start}${prefix}${policy}/${edition === 'global' ? 'en/' : ''}${end}`);
   text = text.replace(/<html\b/, `<html data-edition="${edition}" data-default-language="${profile.language}"`)
     .replace('</head>', '<link rel="stylesheet" href="/assets/regions.css">\n</head>')
@@ -101,7 +101,7 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
   copy(source);
   // Keep old policy URLs usable while serving only the site's reviewed language.
   const aliases = [];
-  const policyNames = { terms: ['服务条款', 'Terms of Service'], refund: ['退款说明', 'Refund Policy'], privacy: ['隐私政策', 'Privacy Policy'] };
+  const policyNames = { terms: ['服务条款', 'Terms of Service'], refund: ['退款说明', 'Refund Policy'], privacy: ['隐私政策', 'Privacy Policy'], 'acceptable-use': ['可接受使用政策', 'Acceptable Use Policy'] };
   for (const policy of Object.keys(policyNames)) {
     const route = edition === 'global' ? policy : `${policy}/en`;
     const target = `/${policy}/${edition === 'global' ? 'en/' : ''}`;
