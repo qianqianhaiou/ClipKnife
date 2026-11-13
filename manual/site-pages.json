@@ -3,7 +3,7 @@
     "route": "manual",
     "label": "使用手册",
     "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
-    "description": "素刀 2.8.6 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
+    "description": "素刀 2.8.6 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
     "source": "docs/content/manual.md",
     "reviewedAt": "2026-11-13"
   },
@@ -37,7 +37,7 @@
     "title": "素刀隐私政策 — 联网、数据保存与信息权利",
     "description": "素刀隐私政策：运营者 qianqianhaiou（中国上海）、本机素材与联网数据、设备及订单记录、Cookie、信息保存和隐私申请渠道。",
     "source": "docs/content/privacy.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "privacy/en",
@@ -45,7 +45,7 @@
     "title": "ClipKnife Privacy Policy — Data, Connectivity and Your Rights",
     "description": "ClipKnife privacy policy: operator qianqianhaiou in Shanghai, China; local media, online services, device and order records, cookies, retention and privacy requests.",
     "source": "docs/content/privacy.en.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "acceptable-use",
@@ -85,7 +85,7 @@
     "title": "素刀退款说明 — 付款 7 天内未激活可申请",
     "description": "素刀买断授权退款条件与流程：付款成功 7 天内且未激活可申请退款，已激活订单不适用自愿退款。联系客服 support@clipknife.vip，并保留法定权利。",
     "source": "docs/content/refund.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "refund/en",
@@ -93,13 +93,13 @@
     "title": "ClipKnife Refund Policy — Seven Days for Unactivated Orders",
     "description": "Request a ClipKnife refund within seven days of payment if your license is unactivated. Activated orders are excluded from voluntary refunds. Contact support@clipknife.vip; statutory rights remain.",
     "source": "docs/content/refund.en.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "about",
     "label": "关于素刀",
     "title": "关于素刀 ClipKnife — 产品定位、作者与官方渠道",
-    "description": "素刀是 Windows 本地素材管理与自然语言检索工具。了解产品适用任务、作者、官方文档与反馈渠道，以及当前能力和兼容性说明的维护方式。",
+    "description": "素刀是面向创作者的 Windows 本地素材管理与自然语言检索工具。了解适用场景、官方下载、购买与支持渠道。",
     "source": "docs/content/about.md",
     "reviewedAt": "2026-11-13"
   },
@@ -117,7 +117,7 @@
     "title": "如何搜索视频里说过的一句话 — 素刀语音检索",
     "description": "在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。",
     "source": "docs/content/scenes/search-video-dialogue.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/find-similar-images",
@@ -125,7 +125,7 @@
     "title": "如何在本地素材库查找相似图片 — 素刀以图搜图",
     "description": "用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。",
     "source": "docs/content/scenes/find-similar-images.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/manage-multiple-drives",
@@ -133,7 +133,7 @@
     "title": "如何管理分散在多块硬盘的素材 — 素刀素材源",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/share-media-on-lan",
@@ -141,7 +141,7 @@
     "title": "如何在局域网共享和搜索素材 — 素刀 Windows 主机",
     "description": "在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。",
     "source": "docs/content/scenes/share-media-on-lan.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/send-shots-to-editors",
@@ -149,7 +149,7 @@
     "title": "如何将找到的素材发送到剪映或 Premiere — 素刀",
     "description": "从素刀找到候选分镜或素材后，送到剪映或 Premiere 的目标时间线。核对草稿服务、素刀连接插件、已验证版本、片段范围和失败处理。",
     "source": "docs/content/scenes/send-shots-to-editors.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/organize-media-by-person",
@@ -157,7 +157,7 @@
     "title": "如何按人物整理本地图片与视频 — 素刀人物索引",
     "description": "在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。",
     "source": "docs/content/scenes/organize-media-by-person.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "changelog/v2.8.6",

@@ -18,11 +18,11 @@ When you pay through Creem, Creem acts as the Merchant of Record, processes paym
 
 ## Delivery and activation
 
-After the server verifies payment, the purchase page provides the activation code for your order. Save the order receipt so you can restore the order and retrieve the code. A redirect or return page alone does not confirm payment. If you have been charged but the result has not updated, contact support instead of paying again.
+Once payment is confirmed, the purchase page provides the activation code for your order. Save the order receipt so you can restore the order and retrieve the code. A redirect or return page alone does not confirm payment. If you have been charged but the result has not updated, contact support instead of paying again.
 
 Receiving, viewing or copying an activation code is not activation. An order is considered activated once its purchased license has been successfully redeemed on any device. Uninstalling, unbinding or changing devices does not make it unactivated again. Automatic free-trial activation alone does not redeem a purchased order.
 
-Initial activation and license verification require internet access. Keep your order receipt and activation code private; do not publish, resell or share them with others. Contact support about order or license issues without posting these credentials publicly.
+Online activation and online license verification require internet access. Keep your order receipt and activation code private; do not publish, resell or share them with others. Contact support about order or license issues without posting these credentials publicly.
 
 ## Your responsibilities
 

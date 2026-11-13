@@ -77,28 +77,28 @@
       <p class="doc-kicker"><a href="../">首页</a> / 系统与硬件要求</p>
       <p class="doc-review">适用版本 2.8.6 · 核对日期 <time datetime="2026-11-13">2026-11-13</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/requirements.md" data-doc-prerendered="true" data-doc-source-sha256="8cd393c2f5723c0fae5a6bb4cce380f52f0759980509e1dd2312e8ea76f3b0cc">
+      <div class="doc-content" data-doc-src="../content/requirements.md" data-doc-prerendered="true" data-doc-source-sha256="8badf933b92e78de9b9b227941f8cabdf187a416786abc506cf262198d00bdde">
 <h1 id="素刀的系统硬件与组件要求">素刀的系统、硬件与组件要求</h1>
 <p>当前公开版本 2.8.6 面向 <strong>Windows 10 22H2 / Windows 11 x64</strong>，运行内存至少 <strong>16GB</strong>。基础图像检索支持 CPU；可选功能需要分别检查硬件，不能把某个模型的显卡门槛理解为全部功能的要求。</p>
 <h2 id="按功能检查">按功能检查</h2>
 <table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">功能</th><th scope="col">使用前需要什么</th><th scope="col">需要知道的边界</th></tr></thead><tbody>
 <tr><td>图片与视频画面检索</td><td>完成对应视觉索引，基础图像检索可用 CPU</td><td>首次建库时间取决于素材、格式和设备，搜索不是逐帧理解视频</td></tr>
-<tr><td>语音检索</td><td>开启对应转写，安装并通过 Qwen3-ASR / Aligner 的设备自检</td><td>音频和视频分别控制，默认关闭；近似与精确时间戳要求不同</td></tr>
+<tr><td>语音检索</td><td>开启对应转写，安装语音模型并通过设备自检</td><td>音频和视频分别控制，默认关闭；近似与精确时间戳要求不同</td></tr>
 <tr><td>本地视觉描述</td><td>兼容的 NVIDIA 显卡，至少 4GB 显存、推荐 6GB</td><td>不提供 CPU 推理；显存容量不代表所有参数都能运行</td></tr>
 <tr><td>CUDA 13 组件</td><td>NVIDIA 计算能力至少 7.5、Windows 驱动至少 580.88</td><td>旧卡不因安装新驱动而获得新的计算能力；实际组件以应用目录为准</td></tr>
 <tr><td>图片清晰化与视频增强</td><td>支持 Vulkan 的显卡及对应已安装工具</td><td>与核心搜索的 CPU 路径、CUDA 组件范围分别判断</td></tr>
 <tr><td>剪映与 PR 衔接</td><td>配套剪辑软件、草稿服务或插件以及目标时间线</td><td>不是所有版本均已验证，见专门的兼容说明</td></tr>
 </tbody></table>
-<p>图像检索、人物索引、语音和视觉描述可能使用不同组件。请以设置页的当前可用后端、安装方案和自检结果判断，不手工混装不同版本的运行库。</p>
+<p>图像检索、人物索引、语音和视觉描述可能使用不同组件。请以设置页的设备选项、安装提示和自检结果判断，不手工混装不同版本的运行库。</p>
 <h2 id="语音转写的设备选择">语音转写的设备选择</h2>
-<p>语音转写固定使用 Qwen3-ASR-0.6B Q8_0，精确时间戳额外使用 Qwen3-ForcedAligner-0.6B Q8_0。安装前显示下载量、磁盘与显存说明，通过校验和自检后才开启。</p>
+<p>语音转写可选择近似或精确时间戳。近似模式用于定位一段话，精确模式可查看词级时间戳并需额外下载模型。安装前查看下载量、磁盘和显存要求，完成安装与设备自检后启用。</p>
 <p>无兼容 GPU 时，符合内存要求的设备可使用 CPU 近似模式，不承诺实时速度。兼容 GPU 的精确模式和实验性模式以实际显存预算、自检及可用组件为准；6GB 显卡不能直接理解为精确模式保证。详见<a href="../manual/#9.-音频与语音检索">语音转写手册</a>。</p>
 <h2 id="存储与联网">存储与联网</h2>
 <p>素材原文件、模型、索引、缩略图、临时处理文件和导出结果分别占用空间。应用数据目录不应与要清理的素材目录混淆。大规模建库前先用小目录验证，并为数据盘保留余量。</p>
-<p>首次激活、许可验证、组件下载、工具目录与更新等需要联网。本机核心检索不依赖云端推理；共享和外部模型另有<a href="../privacy/">数据传输范围</a>。</p>
+<p>在线激活、在线许可验证、组件下载、工具目录与更新等需要联网。本机核心检索不依赖云端推理；共享和外部模型另有<a href="../privacy/">数据传输范围</a>。</p>
 <h2 id="剪辑软件兼容性">剪辑软件兼容性</h2>
-<p>剪映已记录的适配版本包括 5.9.0.11632 与 11.6.0.14552；PR 需要配套“素刀连接”插件，当前记录已验证 Windows Premiere Pro 26.0.0。其他版本未逐版验证，不能把版本号范围当作逐版本测试结果。</p>
-<p><a href="../scenes/send-shots-to-editors/">查看剪映与 PR 的完整前提条件</a> · <a href="../changelog/v2.4.0/">查看 v2.4.0 兼容记录</a></p>
+<p>剪映已适配 5.9.0.11632 与 11.6.0.14552。Premiere Pro 需要“素刀连接”插件，已验证 Windows 26.0.0；其他版本未逐版验证，请先确认兼容性。</p>
+<p><a href="../scenes/send-shots-to-editors/">查看剪映与 PR 的完整前提条件</a></p>
 <h2 id="如何判断自己的电脑是否适合">如何判断自己的电脑是否适合</h2>
 <p>先核对系统、内存和磁盘，再选择确实需要的能力。安装后通过应用的组件检查与小样本处理验证实际环境；失败时保留错误信息并查阅<a href="../faq/">常见问题</a>，不要通过禁用校验或更换来源不明的组件来继续运行。</p>
 <p><a href="../download/">下载当前 Windows 版本</a> · <a href="../scenes/">查看使用场景</a></p>

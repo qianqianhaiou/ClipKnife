@@ -47,7 +47,7 @@ test('functional FAQ schema answers match their complete source sections', () =>
 
 test('search scene provides reproducible steps and labels query examples without invented measurements', () => {
   const html = read('scenes/search-video-content/index.html');
-  assert.ok(html.includes('适用版本：v2.8.2'));
+  assert.ok(html.includes(`适用版本：v${require('../manual/site-facts.json').version}`));
   assert.ok(html.includes('描述方式示例，不是检索成功率测试'));
   assert.ok(html.includes('<ol>'));
   assert.ok(html.includes('先用一个素材目录走完搜索流程'));

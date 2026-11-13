@@ -26,7 +26,7 @@
       "headline": "搜到的视频分镜，如何继续在剪映或 Premiere Pro 中使用？",
       "description": "从素刀找到候选分镜或素材后，送到剪映或 Premiere 的目标时间线。核对草稿服务、素刀连接插件、已验证版本、片段范围和失败处理。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-09",
+      "dateModified": "2026-11-13",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -80,12 +80,12 @@
 <a class="toc-link toc-level-2" href="#%E6%B7%BB%E5%8A%A0%E5%88%B0-premiere-pro">添加到 Premiere Pro</a>
 <a class="toc-link toc-level-2" href="#%E5%93%AA%E4%BA%9B%E6%83%85%E5%86%B5%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E5%A5%97%E7%94%A8">哪些情况不能直接套用</a>
 <a class="toc-link toc-level-2" href="#%E6%B2%A1%E6%9C%89%E9%85%8D%E5%A5%97%E7%8E%AF%E5%A2%83%E6%97%B6">没有配套环境时</a>
-<a class="toc-link toc-level-2" href="#%E8%B5%84%E6%96%99%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5">资料与下一步</a></nav></aside>
+<a class="toc-link toc-level-2" href="#%E7%BB%A7%E7%BB%AD%E4%BA%86%E8%A7%A3">继续了解</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 发送素材到剪辑软件</p>
-      <p class="doc-review">适用版本 2.8.6 · 核对日期 <time datetime="2026-11-09">2026-11-09</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.8.6 · 核对日期 <time datetime="2026-11-13">2026-11-13</time> · <a href="../../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../../content/scenes/send-shots-to-editors.md" data-doc-prerendered="true" data-doc-source-sha256="54f83d1c60675ae5b3eee94cef9539a2d6c8c4e3735cd29100ccd6ca309b2057">
+      <div class="doc-content" data-doc-src="../../content/scenes/send-shots-to-editors.md" data-doc-prerendered="true" data-doc-source-sha256="6dd51bedd6340c4ab41b842038a280e5bc1f5ca419d224781cb3e33cb2732687">
 <h1 id="搜到的视频分镜如何继续在剪映或-premiere-pro-中使用">搜到的视频分镜，如何继续在剪映或 Premiere Pro 中使用？</h1>
 <p>素刀可以在配套环境满足条件时，把一项本地图片、完整视频或分镜添加到已有剪映时间线或 Premiere Pro 活动序列。分镜携带完整原视频及选定范围，便于在原素材范围内继续调整首尾。</p>
 <h2 id="先找到并核对镜头">先找到并核对镜头</h2>
@@ -99,15 +99,15 @@
 <li>在素刀选择一张本地图片、一个完整视频或一个分镜，使用“添加到 → 剪映”。</li>
 <li>返回剪映，检查时间线末尾的新轨道与选定范围。</li>
 </ol>
-<p>已记录的适配版本包括剪映 5.9.0.11632 和 11.6.0.14552，并需要配套新版分镜组件。其他版本未逐版验证，不能据此保证兼容。</p>
+<p>已适配版本包括剪映 5.9.0.11632 和 11.6.0.14552，并需要配套组件。其他版本未逐版验证，不能据此保证兼容。</p>
 <h2 id="添加到-premiere-pro">添加到 Premiere Pro</h2>
-<p>需要“素刀连接”0.2.0 或更新的配套插件、Windows Premiere Pro 26.0 及以上；当前记录已验证 26.0.0，其他版本未逐版验证，首版不支持 PR 25.x 和 macOS。</p>
+<p>需要“素刀连接”0.2.0 或更新的配套插件、Windows Premiere Pro 26.0 及以上；已验证 26.0.0，其他版本未逐版验证，不支持 PR 25.x 和 macOS。</p>
 <ol>
-<li>准备配套插件，按<a href="../../faq/#素刀连接pr-插件如何安装双击-ccx-没有反应怎么办">插件安装与验收说明</a>确认安装方式。</li>
+<li>准备配套插件，按<a href="../../faq/#素刀连接pr-插件如何安装双击-ccx-没有反应怎么办">插件安装说明</a>确认安装方式。</li>
 <li>在 PR 中打开目标项目和活动序列，并保持“素刀连接”面板打开。</li>
 <li>从素刀发起一次添加，回到活动序列核对结果。</li>
 </ol>
-<p>插件的安装包分发和正常安装路径仍需以对应发布说明为准；不要把开发加载脚本当作通用安装包。</p>
+<p>请通过官方配套渠道获取插件；未找到可用安装包或安装失败时，可联系支持，或先导出片段再导入 PR。</p>
 <h2 id="哪些情况不能直接套用">哪些情况不能直接套用</h2>
 <ul>
 <li>每次处理一项，不自动新建剪映草稿、PR 项目或序列。</li>
@@ -117,8 +117,9 @@
 </ul>
 <h2 id="没有配套环境时">没有配套环境时</h2>
 <p>可以先保留原文件拖拽或主动导出片段的工作方式，再按目标剪辑软件的要求导入。导出的片段文件与“原视频加选定范围”的交接方式不同，请核对实际输入。</p>
-<h2 id="资料与下一步">资料与下一步</h2>
-<p>兼容依据：<a href="../../changelog/v2.4.0/">v2.4.0 发布说明</a>、<a href="../../manual/">当前手册</a>、<a href="../../faq/#pr-没有连接或者添加结果未确认怎么办">PR 常见问题</a>。</p>
+<span class="anchor-alias" aria-hidden="true" id="资料与下一步"></span>
+<h2 id="继续了解">继续了解</h2>
+<p>相关帮助：<a href="../../requirements/">系统与硬件要求</a>、<a href="../../manual/">当前手册</a>、<a href="../../faq/#pr-没有连接或者添加结果未确认怎么办">PR 常见问题</a>。</p>
 <p><a href="../../download/">下载素刀</a> · <a href="../">查看全部使用场景</a></p>
 </div>
     </article>

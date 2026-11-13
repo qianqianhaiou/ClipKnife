@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="素刀 ClipKnife v2.0.0 更新日志：新增创作助手、本地工具箱。" />
+  <meta name="description" content="素刀 v2.0.0 更新日志：新增创作助手、配音、图片清晰化、视频增强和视频拆分镜。" />
   <title>素刀 ClipKnife v2.0.0 更新日志</title>
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="icon" type="image/png" href="../../assets/icon.png" />
@@ -36,11 +36,10 @@
     <article class="doc-article">
       <p class="doc-kicker"><a href="../../">首页</a> / <a href="../">更新日志</a> / v2.0.0</p>
       <div id="docStatus" class="doc-status" hidden>正在加载更新日志...</div>
-      <div class="doc-content" data-doc-src="../../content/changelog/v2.0.0.md" data-doc-prerendered="true" data-doc-source-sha256="0cfbf77b5562df011b6356e34ea1ae60de78727b5a8530beebd6afbe5d272db6">
+      <div class="doc-content" data-doc-src="../../content/changelog/v2.0.0.md" data-doc-prerendered="true" data-doc-source-sha256="4db0c55e28f1205ad9f576618ca150a7ebef6ce3f805404b3b70c8c808a0ad0c">
 <h1 id="v2.0.0">v2.0.0</h1>
 <p>发布时间：2026-08-30</p>
 <p>适用系统：Windows</p>
-<p>发布通道：stable</p>
 <h2 id="版本概览">版本概览</h2>
 <p>v2.0.0 是素刀（ClipKnife）面向创作工作流的一次重大更新。在原有本地素材管理、AI 索引、智能搜索和视频分镜能力之上，本版本新增对话式创作助手与本地工具箱，让“找到素材”可以继续衔接到剪映草稿编辑、配音、图片清晰化、视频增强和镜头导出。</p>
 <h2 id="创作助手">创作助手</h2>
@@ -58,7 +57,7 @@
 <li>新增“文本转语音”，支持从本机工具读取音色、处理最长 50,000 个字符的文本并生成 WAV 文件。</li>
 <li>新增“图片清晰化”，使用 Real-ESRGAN 在本机处理 JPG、PNG 和 WebP 图片，支持照片与动漫模型、2×/3×/4× 放大和多种输出格式。</li>
 <li>新增“视频增强”，使用 Video2X 在本机提升视频分辨率或帧率，也可以组合处理并输出 MP4。</li>
-<li>新增“视频拆分镜”，使用内置 TransNetV2 分析镜头边界，支持调整阈值、选择镜头并通过 FFmpeg 逐帧精确导出。</li>
+<li>新增“视频拆分镜”，自动识别镜头边界，支持调整识别阈值、选择镜头并精确导出片段。</li>
 <li>工具支持按需安装、独立更新、完整性校验、实时进度、取消和最近结果记录；处理结果不会覆盖原始文件。</li>
 <li>工具箱中的文本、图片和视频内容均在本机处理。素刀远程服务只参与工具目录查询与安装包下载，不接收输入正文、原始媒体或本机输入路径。</li>
 </ol>

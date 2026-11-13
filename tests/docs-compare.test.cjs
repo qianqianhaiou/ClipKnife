@@ -166,7 +166,7 @@ for (const name of pages) {
     const image = html.match(/<img[^>]*fetchpriority="high"[^>]*>/)[0];
     assert.match(image, /width="1440" height="900"/);
     assert.match(image, /alt="[^"]+"/);
-    assert.match(text(html), /隔离示例数据/);
+    assert.match(text(html), /示例素材，搜索结果与状态用于展示操作/);
   });
 
   test(`${name}: claims disclose indexing, platform, optional processing and unverified capability boundaries`, () => {

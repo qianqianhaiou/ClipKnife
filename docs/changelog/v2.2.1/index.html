@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="素刀 ClipKnife v2.2.1 更新日志：应用数据迁移、图片清晰化修复与任务中心排序改进。" />
+  <meta name="description" content="素刀 v2.2.1 更新日志：支持迁移应用数据，修复图片清晰化，并改善任务排序。" />
   <title>素刀 ClipKnife v2.2.1 更新日志</title>
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="icon" type="image/png" href="../../assets/icon.png" />
@@ -35,19 +35,17 @@
     <article class="doc-article">
       <p class="doc-kicker"><a href="../../">首页</a> / <a href="../">更新日志</a> / v2.2.1</p>
       <div id="docStatus" class="doc-status" hidden>正在加载更新日志...</div>
-      <div class="doc-content" data-doc-src="../../content/changelog/v2.2.1.md" data-doc-prerendered="true" data-doc-source-sha256="bdfe44bb58c1a0ee7c9df02ed8b2d6052210ed75ebd69ad212bed8708045d200">
+      <div class="doc-content" data-doc-src="../../content/changelog/v2.2.1.md" data-doc-prerendered="true" data-doc-source-sha256="8ad05da6b45317dd61d7d505b07449109d76a982bb1bf125b46cba2f3e44dd82">
 <h1 id="v2.2.1">v2.2.1</h1>
 <p>发布时间：2026-09-28</p>
 <p>适用系统：Windows x64</p>
-<p>发布通道：stable</p>
-<p>发布状态：已发布</p>
 <h2 id="版本概览">版本概览</h2>
 <p>v2.2.1 为素刀（ClipKnife）加入建库后的应用数据迁移，并修复图片清晰化的倍率处理问题。任务中心也调整了已结束任务的排序，方便查看最近的处理结果。</p>
 <h2 id="应用数据迁移">应用数据迁移</h2>
 <ul>
 <li>在“系统设置 → 数据与备份”中，可以把应用数据迁移到其他本地固定磁盘上的空目录。数据库、AI 组件、搜索索引、缓存、项目和日志会一起迁移；原始图片、视频和音频仍留在各自的素材源。</li>
 <li>迁移会等待正在进行的任务暂停，并显示复制与校验进度。切换前可以取消；全部校验完成后，点击“切换并重启”才会启用新目录。</li>
-<li>新目录首次启动验证失败时，应用会继续使用旧目录，并保留目标副本以便排查。验证成功后，应用会在后台确认旧目录内容未变化，再尝试清理；无法安全确认的旧目录会保留。独立存放在旧根目录之外的组件目录也会保留。</li>
+<li>新位置无法正常启动时继续使用旧目录，并保留已复制的文件供排查。旧目录无法安全清理时也会保留；原先单独存放的组件目录不删除。</li>
 </ul>
 <h2 id="图片清晰化与任务中心">图片清晰化与任务中心</h2>
 <ul>

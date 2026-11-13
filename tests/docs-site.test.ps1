@@ -61,14 +61,14 @@ $requiredFiles = @(
   'docs/changelog/v2.7.0/index.html',
   'docs/changelog/v2.8.6/index.html',
   'docs/assets/docs.js',
-  'docs/assets/manual/README.md'
+  'manual/website-assets.md'
 )
 
 foreach ($file in $requiredFiles) {
   Assert-FileExists $file
 }
 
-$manualTitle = '# ClipKnife ' + [string]([char]0x4F7F) + [string]([char]0x7528) + [string]([char]0x624B) + [string]([char]0x518C)
+$manualTitle = '# ' + [string]([char]0x7D20) + [string]([char]0x5200) + [string]([char]0x4F7F) + [string]([char]0x7528) + [string]([char]0x624B) + [string]([char]0x518C)
 $faqTitle = '# ' + [string]([char]0x7D20) + [string]([char]0x5200) + ' ' + [string]([char]0x5E38) + [string]([char]0x89C1) + [string]([char]0x95EE) + [string]([char]0x9898)
 $memoryRequirement = [string]([char]0x8FD0) + [string]([char]0x884C) + [string]([char]0x5185) + [string]([char]0x5B58) + [string]([char]0xFF1A) + '16GB ' + [string]([char]0x53CA) + [string]([char]0x4EE5) + [string]([char]0x4E0A)
 $minimumMemoryRequirement = [string]([char]0x8FD0) + [string]([char]0x884C) + [string]([char]0x5185) + [string]([char]0x5B58) + [string]([char]0x81F3) + [string]([char]0x5C11) + [string]([char]0x9700) + [string]([char]0x8981) + ' 16GB'
@@ -87,8 +87,8 @@ foreach ($screenshot in @('material-library.webp', 'smart-search.webp', 'video-s
   Assert-TextContains 'docs/index.html' "assets/screenshots/$screenshot"
 }
 Assert-TextContains 'docs/index.html' 'id="toolboxTitle"'
-Assert-TextContains 'docs/index.html' 'Real-ESRGAN'
-Assert-TextContains 'docs/index.html' 'Video2X'
+Assert-TextContains 'docs/index.html' ([string]([char]0x56FE) + [string]([char]0x7247) + [string]([char]0x6E05) + [string]([char]0x6670) + [string]([char]0x5316))
+Assert-TextContains 'docs/index.html' ([string]([char]0x89C6) + [string]([char]0x9891) + [string]([char]0x589E) + [string]([char]0x5F3A))
 Assert-TextContains 'docs/index.html' '50,000'
 Assert-TextContains 'docs/index.html' $memoryRequirement
 Assert-TextContains 'docs/index.html' '"memoryRequirements": "16 GB RAM or more"'
@@ -165,23 +165,23 @@ Assert-TextContains 'docs/assets/docs.js' 'data-doc-src'
 Assert-TextContains 'docs/assets/docs.js' 'function scrollToLocationHash'
 
 Assert-TextContains 'docs/content/manual.md' $manualTitle
-Assert-TextContains 'docs/content/manual.md' 'Qwen3-ASR-0.6B Q8_0'
-Assert-TextContains 'docs/content/manual.md' 'Qwen3-ForcedAligner-0.6B Q8_0'
+Assert-TextContains 'docs/content/manual.md' ([string]([char]0x8FD1) + [string]([char]0x4F3C) + [string]([char]0x6A21) + [string]([char]0x5F0F))
+Assert-TextContains 'docs/content/manual.md' ([string]([char]0x8BCD) + [string]([char]0x7EA7) + [string]([char]0x65F6) + [string]([char]0x95F4) + [string]([char]0x6233))
 Assert-TextContains 'docs/content/manual.md' '../assets/manual/01-first-launch.png'
 Assert-TextContains 'docs/content/manual.md' 'Openverse'
 Assert-TextContains 'docs/content/manual.md' 'OpenAI Compatible'
 Assert-TextContains 'docs/content/manual.md' 'Real-ESRGAN'
 Assert-TextContains 'docs/content/manual.md' 'Video2X'
 Assert-TextContains 'docs/content/faq.md' $faqTitle
-Assert-TextContains 'docs/content/faq.md' 'Qwen3-ASR-0.6B Q8_0'
-Assert-TextContains 'docs/content/faq.md' 'ASR/Aligner'
+Assert-TextContains 'docs/content/faq.md' ([string]([char]0x8FD1) + [string]([char]0x4F3C) + [string]([char]0x6A21) + [string]([char]0x5F0F))
+Assert-TextContains 'docs/content/faq.md' ([string]([char]0x8BCD) + [string]([char]0x7EA7) + [string]([char]0x65F6) + [string]([char]0x95F4) + [string]([char]0x6233))
 Assert-TextContains 'docs/content/faq.md' '../assets/manual/08-diagnostics.png'
 Assert-TextContains 'docs/content/faq.md' 'Openverse'
 Assert-TextContains 'docs/content/faq.md' 'OpenAI Compatible'
-Assert-TextContains 'docs/content/faq.md' 'Real-ESRGAN'
-Assert-TextContains 'docs/content/faq.md' 'Video2X'
-Assert-TextContains 'docs/assets/manual/README.md' '10-creative-assistant.png'
-Assert-TextContains 'docs/assets/manual/README.md' '15-toolbox-video-enhance.png'
+Assert-TextContains 'docs/content/faq.md' ([string]([char]0x56FE) + [string]([char]0x7247) + [string]([char]0x6E05) + [string]([char]0x6670) + [string]([char]0x5316))
+Assert-TextContains 'docs/content/faq.md' ([string]([char]0x89C6) + [string]([char]0x9891) + [string]([char]0x589E) + [string]([char]0x5F3A))
+Assert-TextContains 'manual/website-assets.md' '10-creative-assistant.png'
+Assert-TextContains 'manual/website-assets.md' '15-toolbox-video-enhance.png'
 Assert-TextContains 'docs/content/changelog/v1.0.1.md' '# v1.0.1'
 Assert-TextContains 'docs/content/changelog/v1.0.1.md' '2026-06-24'
 Assert-TextContains 'docs/content/changelog/v2.0.0.md' '# v2.0.0'

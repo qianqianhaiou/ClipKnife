@@ -1,6 +1,12 @@
-# 使用手册图片放置说明
+# 官网截图维护说明
 
-把使用手册截图放在本目录，文件名如下：
+本文件供网站维护者使用，不发布到 docs/。下列图片继续保留原资源路径。
+
+## 手册截图：docs/assets/manual/
+
+### 使用手册图片放置说明
+
+把使用手册截图放在 `docs/assets/manual/`，文件名如下：
 
 - `01-first-launch.png`：首次启动与初始化界面。
 - `02-add-source.png`：添加素材源和预检提示。
@@ -12,7 +18,7 @@
 - `08-diagnostics.png`：诊断与修复检查结果。
 - `09-system-update.png`：系统更新与组件更新提示。
 
-以下创作功能截图已在手册中预留位置，补图前不会出现在正文页面：
+创作功能截图沿用以下文件名；正文引用和文件是否存在应一起核对：
 
 - `10-creative-assistant.png`：创作助手对话、素材引用和草稿执行状态。
 - `11-creative-assistant-settings.png`：创作助手通用设置与模型配置。
@@ -20,3 +26,11 @@
 - `13-toolbox-tts.png`：文本转语音配置与最近生成列表。
 - `14-toolbox-image-enhance.png`：图片清晰化参数和处理结果。
 - `15-toolbox-video-enhance.png`：视频增强参数、进度和处理结果。
+
+## FAQ 截图：docs/assets/faq/
+
+### 常见问题图片放置说明
+
+把常见问题截图放在 `docs/assets/faq/`，文件名如下：
+
+- `01-diagnostics.png`：诊断与修复入口示意。

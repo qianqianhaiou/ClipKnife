@@ -444,35 +444,9 @@ test('historical log dates stay unchanged while newly optimized pages have valid
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(new Date(date).toISOString().slice(0, 10), date);
     assert.ok(date <= today, 'Sitemap cannot claim a future modification');
-    if (version === 'v2.8.6') {
-      assert.equal(date, '2026-11-13', 'The 2.8.6 release notes were added on this date');
-      const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.8.6.md'), 'utf8');
-      assert.match(source, /发布时间：2026-11-12/);
-    }
-    else if (version === 'v2.8.2') {
-      assert.equal(date, '2026-11-13', 'The shared Acceptable Use Policy link changed; the release body did not');
-      const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.8.2.md'), 'utf8');
-      assert.match(source, /2026-11-09/, 'Keep the original release publication date');
-    }
-    else if (version === 'v2.7.0') {
-      assert.equal(date, '2026-11-02');
-      const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.7.0.md'), 'utf8');
-      assert.match(source, /发布时间：2026-11-02/);
-    }
-    else if (version === 'v2.6.0') {
-      assert.equal(date, '2026-11-09', 'Static-body correction date; original publication date stays unchanged');
-      const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.6.0.md'), 'utf8');
-      assert.match(source, /发布时间：2026-10-30/);
-    }
-    else if (version === 'v2.5.0') assert.equal(date, '2026-10-23');
-    else if (version === 'v2.4.4') assert.equal(date, '2026-10-21');
-    else if (version === 'v2.4.0') {
-      assert.equal(date, '2026-10-17', 'Sitemap records the static-body repair date, not publication');
-      const source = fs.readFileSync(path.join(docsRoot, 'content/changelog/v2.4.0.md'), 'utf8');
-      assert.match(source, /发布时间：2026-10-16/, 'Repair must preserve the release publication date');
-    }
-    else if (version === 'v2.3.0') assert.ok(date >= '2026-10-14', 'New log was generated in the third optimization batch');
-    else assert.equal(date, '2026-10-10', 'Untouched historical logs retain their audited batch date');
+    assert.equal(date, '2026-11-13', 'Sitemap records the user-facing copy review');
+    const source = fs.readFileSync(path.join(docsRoot, 'content/changelog', version + '.md'), 'utf8');
+    assert.equal(source.match(/20\d{2}-\d{2}-\d{2}/)?.[0], require('./fixtures/release-dates.json')[version], 'Original publication date stays unchanged');
   }
   for (const name of ['manual', 'faq']) {
     const date = entries.get(`https://clipknife.cn/${name}/`);

@@ -82,7 +82,7 @@ test('scene hardware text uses the FAQ distinction between basic CPU search and 
   assert.ok(fact);
   assert.ok(html.includes(`<p>${fact}</p>`), 'Hardware paragraph must match its fact source');
   assert.doesNotMatch(html, /有支持 Vulkan 的显卡时自动加速/);
-  assert.ok(html.includes('href="../../changelog/v2.4.0/"'));
+  assert.ok(html.includes('href="../../requirements/"'));
 });
 
 test('scene social summary scopes data handling without adding performance claims', () => {
@@ -100,7 +100,7 @@ test('trial policy has a fixed claim window and preserves consumed eligibility a
   assert.match(faq, /首次成功领取起连续计算 168 小时/);
   assert.match(faq, /每台设备在国内版和国际版各可领取一次/);
   assert.match(faq, /重装系统或应用、换 Windows 账户、解绑或重建凭据均不恢复资格/);
-  assert.match(faq, /手动、付费和离线专用许可保持原有条款/);
+  assert.match(faq, /手动、付费和离线专用许可按各自条款使用/);
   assert.doesNotMatch(read('docs/content/download.md'), /未公布免费体验结束日期|限时免费体验/);
   const terms = read('docs/content/terms.md');
   assert.match(terms, /每台设备在每个发行地区可自动领取一次 7 天免费试用/);
@@ -109,5 +109,5 @@ test('trial policy has a fixed claim window and preserves consumed eligibility a
   assert.match(englishTerms, /one free 7-day trial per regional edition/);
   assert.match(englishTerms, /168 consecutive hours after the first successful claim/);
   assert.match(englishTerms, /Reinstalling, unbinding or switching accounts does not restore eligibility/);
-  assert.match(read('manual/product-baseline.md'), /尚未部署[\s\S]*发布顺序[\s\S]*切换前不得单独上线本轮试用说明/);
+  assert.match(read('manual/product-baseline.md'), /试用政策核对（2026-11-13 用户确认已发布）/);
 });

@@ -19,8 +19,7 @@ for (const version of publishedVersions) {
     const markdown = fs.readFileSync(markdownPath, 'utf8');
 
     assert.equal(markdown.split(/\r?\n/)[0], `# ${version}`);
-    assert.match(markdown, /发布通道：stable/);
-    assert.match(markdown, /发布状态：已发布/);
+    assert.doesNotMatch(markdown, /发布通道：|发布状态：|对比版本：/);
     assert.doesNotMatch(markdown, /待发布|尚未发布|将在正式发布时|发布计划/);
     assert.ok(page.includes(`<title>素刀 ClipKnife ${version} 更新日志</title>`));
     assert.ok(page.includes(`rel="canonical" href="https://clipknife.cn/changelog/${version}/"`));

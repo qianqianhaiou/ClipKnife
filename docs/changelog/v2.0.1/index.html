@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="素刀 ClipKnife v2.0.1 更新日志：一键更新、首次建库期间搜索，以及设备许可与组件运行改进。" />
+  <meta name="description" content="素刀 v2.0.1 更新日志：支持一键更新及建库期间搜索，减少组件重复占用磁盘空间。" />
   <title>素刀 ClipKnife v2.0.1 更新日志</title>
   <meta name="theme-color" content="#0a0a0a" />
   <link rel="icon" type="image/png" href="../../assets/icon.png" />
@@ -35,12 +35,10 @@
     <article class="doc-article">
       <p class="doc-kicker"><a href="../../">首页</a> / <a href="../">更新日志</a> / v2.0.1</p>
       <div id="docStatus" class="doc-status" hidden>正在加载更新日志...</div>
-      <div class="doc-content" data-doc-src="../../content/changelog/v2.0.1.md" data-doc-prerendered="true" data-doc-source-sha256="60bf41c9edc371f9178fcd7b4c8e477f4060312924f5d7cd83c3987e01f58cc1">
+      <div class="doc-content" data-doc-src="../../content/changelog/v2.0.1.md" data-doc-prerendered="true" data-doc-source-sha256="aa0a6c83224ff3315c90130204cf72be55496f57b570271bde50f176fd4fc2d5">
 <h1 id="v2.0.1">v2.0.1</h1>
 <p>发布时间：2026-09-02</p>
 <p>适用系统：Windows x64</p>
-<p>发布通道：stable</p>
-<p>发布状态：已发布</p>
 <h2 id="版本概览">版本概览</h2>
 <p>v2.0.1 为素刀（ClipKnife）带来一键更新和首次建库期间的部分搜索能力，让安装、升级和开始检索更加顺畅。</p>
 <h2 id="一键更新">一键更新</h2>
@@ -54,8 +52,9 @@
 <ol>
 <li>首次建库期间，只要已有素材完成索引，即可在智能搜索中检索这部分素材，无需等待整个素材库处理完成。</li>
 <li>搜索界面会提示索引仍在构建，可检索范围随建库进度逐步扩大。继续建库后重新搜索即可获得更多结果，当前结果列表不会自动跳动刷新。</li>
-<li>修复智能搜索组件多次解压运行造成磁盘空间持续占用的问题，并完善组件检查与修复流程。</li>
+<li>修复智能搜索组件重复准备时持续占用磁盘空间的问题。</li>
 </ol>
+<span class="anchor-alias" aria-hidden="true" id="组件版本"></span>
 <h2 id="下载与升级">下载与升级</h2>
 <ul>
 <li>安装入口见<a href="../../#download">官网首页下载区</a>。从尚不具备一键更新能力的V1旧版本升级时，需要先手动安装一次支持该能力的版本，后续更新即可在应用内完成。</li>

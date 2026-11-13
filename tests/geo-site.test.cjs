@@ -148,7 +148,9 @@ test('policy translations are prerendered with matching metadata and cross-site 
     assert.ok(html.includes(`hreflang="en" href="https://clipknife.cn/${route}/en/"`));
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema['@graph'][0].inLanguage, language);
-    assert.equal(schema['@graph'][0].dateModified, ['terms', 'acceptable-use'].includes(route) ? '2026-11-13' : '2026-11-12');
+    const page = require('../manual/site-pages.json').find(page => page.route === `${route}${en ? '/en' : ''}`);
+    assert.equal(schema['@graph'][0].dateModified, page.reviewedAt);
+    assert.ok(html.includes(en ? 'November 13, 2026' : '2026-11-13'), 'Visible policy date matches this review');
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
     if (route === 'privacy') {

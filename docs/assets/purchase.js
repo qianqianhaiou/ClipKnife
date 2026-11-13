@@ -19,7 +19,7 @@
     const values = { provider: providerName(provider) };
     $('payment-provider').textContent = t('{provider} 付款', values);
     $('pay-order').textContent = t('前往 {provider} 付款', values);
-    $('payment-note').textContent = t('支付由 {provider} 处理。若已扣款但结果未更新，请勿重复付款，服务端会继续核对。', values);
+    $('payment-note').textContent = t('支付由 {provider} 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。', values);
     $('environment').hidden = mode !== 'sandbox';
   }
   function persist(value) {
@@ -92,7 +92,7 @@
     if (current.state === 'pending' && current.checkoutRecoveryRequired) message('付款创建结果待确认，请联系支持并提供订单号，勿重复付款。');
     else if (current.state === 'disputed') message('订单存在付款争议，授权已暂停。请联系支持核对。');
     else if (current.state === 'pending' && current.expiresAt && Date.parse(current.expiresAt) <= Date.now()) message('订单已超过付款时间，正在核对最终状态。若已扣款，请勿重复付款。');
-    else if (current.state === 'pending' && current.confirmationPending) message('付款结果尚未确认，服务端会继续核对。若已扣款，请勿重复付款。');
+    else if (current.state === 'pending' && current.confirmationPending) message('付款结果尚未确认，请稍后刷新。若已扣款，请勿重复付款。');
     else message(current.state === 'paid' ? '付款已确认，请保存订单凭证与激活码。' : '');
     controls();
     schedule();

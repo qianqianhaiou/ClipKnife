@@ -1,6 +1,6 @@
 # ClipKnife Refund Policy
 
-Updated: November 12, 2026. This policy applies to perpetual licenses purchased through the ClipKnife website. Read it together with the [Terms of Service](../../terms/en/).
+Updated: November 13, 2026. This policy applies to perpetual licenses purchased through the ClipKnife website. Read it together with the [Terms of Service](../../terms/en/).
 
 ## Which orders are eligible?
 
@@ -30,6 +30,6 @@ Contact support if you experience a duplicate charge, failure to receive the pur
 
 ## Try before purchasing
 
-Each device can claim one [free 7-day trial](../../download/) with automatic activation. Check the system requirements and try the features before deciding to buy. Test Mode payments and refunds are for testing only and do not grant a production license.
+Each device can claim one [free 7-day trial](../../download/) with automatic activation. Check the system requirements and try the features before deciding to buy.
 
 [Terms of Service](../../terms/en/) · [Privacy Policy](../../privacy/en/) · [Purchase and order lookup](../../purchase/)

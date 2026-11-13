@@ -1,6 +1,6 @@
 # ClipKnife Privacy Policy and Connectivity Notice
 
-Updated: November 12, 2026. This policy covers the ClipKnife website, desktop software, and related licensing, purchase and support services.
+Updated: November 13, 2026. This policy covers the ClipKnife website, desktop software, and related licensing, purchase and support services.
 
 ## Operator and contact
 
@@ -10,7 +10,7 @@ The China website uses clipknife.cn and the international website uses clipknife
 
 ## Scope and purposes
 
-ClipKnife is local-first: core library creation and search run on your computer. Initial activation, license verification and component downloads require internet access. Optional LAN sharing, external models and external media services transfer information according to the features you enable.
+ClipKnife is local-first: core library creation and search run on your computer. Online activation, online license verification and component downloads require internet access. Optional LAN sharing, external models and external media services transfer information according to the features you enable.
 
 This policy describes the handling of media, device, order and support information. Information is processed to provide the media tools, licensing and purchases you request, maintain service security and respond to support requests. Where optional processing requires consent under applicable law, review the transfer involved before enabling it. Disabling an optional feature does not cause local processing to switch to cloud processing. This policy does not replace third-party providers' privacy policies.
 
@@ -22,13 +22,13 @@ Adding media to a library or group is not a backup. Removing a source, removing 
 
 ## Online product services
 
-Initial activation, license verification, update checks, notifications, component downloads and the tool catalog access online services. Opening the toolbox requires its current catalog; a failed catalog request does not imply that installed tools have a complete offline entry point.
+Online activation, online license verification, update checks, notifications, component downloads and the tool catalog access online services. Opening the toolbox requires its current catalog; a failed catalog request does not imply that installed tools have a complete offline entry point.
 
 Product operation may also send defined status or event reports. The statement that core processing does not upload original media must not be read as a promise that no information ever leaves your device.
 
 ## Device records for automatic trials
 
-The seven-day automatic trial sends a stable device code, an installation public-key identifier and native hardware digests to prevent repeated claims. Raw system installation identifiers, motherboard serial numbers and device private keys are not uploaded. Digests can still link activity to the same device and are not fully anonymous. The service keeps a minimal claim record; unbinding, reinstalling or upgrading to a paid license does not clear trial eligibility history. The claim endpoint also uses source network information for a rolling 24-hour request limit; this is separate from service-log retention.
+The seven-day automatic trial sends a device code, installation public-key identifier and hardware digests to prevent repeated claims. Raw system installation identifiers, motherboard serial numbers and device private keys are not uploaded. Digests can still identify the same device and are not fully anonymous. We keep the necessary claim record; reinstalling, unbinding or purchasing a license does not restore trial eligibility. Source network information also limits claims within a rolling 24-hour window; this is separate from service-log retention.
 
 Trial claims do not upload media, indexes, search terms or creative content. If required hardware information cannot be read, the claim fails with guidance to retry or contact support; it does not substitute a random device identity.
 
@@ -36,7 +36,7 @@ Trial claims do not upload media, indexes, search terms or creative content. If 
 
 When checkout is available, the [purchase page](../../purchase/) identifies the payment provider, currency and price. Creem checkout collects the email, billing and payment information needed for the transaction, processes payment and handles applicable taxes.
 
-ClipKnife stores the order ID, currency, amount, payment/refund/dispute status, payment-provider transaction identifiers and encrypted activation code needed for verification and delivery. Checkout creation sends product and order identifiers and a return URL. Webhook handling persists the event summary required for reconciliation rather than a full customer profile. The purchase page does not collect original media, search terms or card passwords. Abuse prevention uses a digest of the source network address; service logs may also contain request times, network addresses, request paths and processing results. See [Creem's Privacy Policy](https://www.creem.io/privacy) for its independent handling of checkout, payment and transaction information.
+To verify payment, deliver licenses and handle refunds or disputes, we store the necessary order ID, currency, amount, transaction status, payment-provider transaction identifiers and encrypted activation code. We provide Creem with the product and order information needed for checkout and keep necessary transaction confirmations, not a full customer profile. The purchase page does not collect original media, search terms or card passwords. Abuse prevention uses a digest of the network address; service logs may contain request times, network addresses, pages or services accessed, and processing results. See [Creem’s Privacy Policy](https://www.creem.io/privacy) for its independent handling of checkout, payment and transaction information.
 
 The browser stores an order recovery receipt on this website so you can check payment status and retrieve your activation code. You can save a recovery file before paying. Keep recovery receipts and activation codes private. Save your receipt before clearing browser data; you can use it to restore an order in another browser.
 

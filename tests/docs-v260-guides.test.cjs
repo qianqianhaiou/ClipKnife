@@ -36,22 +36,19 @@ for (const name of ['manual', 'faq']) {
     for (const term of ['我的分组', '添加到分组', '一次性导入', '单独添加的文件', '高级初始化', '从素材库移除', '原文件']) assert.ok(md.includes(term), term);
     const publishedStart = md.indexOf('更新时间：');
     assert.ok(publishedStart > 0, 'Published guidance keeps its version and review boundary');
-    const preview = md.slice(0, publishedStart);
-    assert.match(preview, /待发布/);
-    assert.match(preview, /不代表当前公开安装包/);
-    assert.match(preview, /没有过期日/);
-    assert.match(preview, /无需联网复验或定期续期/);
-    assert.match(preview, /1／3／7／30 天/);
-    assert.match(preview, /官方签发时起算/);
-    assert.match(preview, /到期停止使用/);
-    assert.doesNotMatch(md.slice(publishedStart), /待发布|尚未发布|开发版/);
+    assert.match(md, /没有过期日/);
+    assert.match(md, /无需联网复验或定期续期/);
+    assert.match(md, /1／3／7／30 天/);
+    assert.match(md, /官方签发时起算/);
+    assert.match(md, /到期停止使用/);
+    assert.doesNotMatch(md, /待发布|尚未发布|开发版/);
     assert.match(md, /保留原文件|不会删除.*原始素材/);
     assert.match(md, /系统文件管理器/);
     assert.doesNotMatch(md, /项目用于|使用项目的一般流程|以下说明适用于已发布的 v2\.5\.0 项目管理/);
-    assert.match(md, /不再自动.*项目片段|取消项目专用的自动片段准备/);
-    assert.match(md, /旧项目导出文件|已有导出文件保留/);
-    assert.match(md, /重启不会|重启后.*不会|重启不会自动/);
-    assert.ok(md.includes('../changelog/v2.6.0/'));
+    assert.match(md, /拖拽原文件/);
+    assert.match(md, /导出片段/);
+    assert.match(md, /已导出的文件/);
+    assert.doesNotMatch(md, /旧项目迁移|v2\.6\.0 把项目改为分组后/);
   });
 }
 
