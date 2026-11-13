@@ -30,12 +30,12 @@ test('global purchase fixes English and exposes a link to the domestic site', ()
 
 test('global downloads must identify the separate product and exact version', () => {
   assert.equal(validateGlobalDownload(null, facts.version), null);
-  for (const bad of [facts.downloadUrl, 'javascript:alert(1)', 'https://user:password@example.test/ClipKnife Global_2.8.2_x64-setup.exe', 'http://example.test/ClipKnife Global_2.8.2_x64-setup.exe', 'https://example.test/ClipKnife Global_0.0.1_x64-setup.exe']) {
+  for (const bad of [facts.downloadUrl, 'javascript:alert(1)', `https://user:password@example.test/ClipKnife Global_${facts.version}_x64-setup.exe`, `http://example.test/ClipKnife Global_${facts.version}_x64-setup.exe`, 'https://example.test/ClipKnife Global_0.0.1_x64-setup.exe']) {
     assert.throws(() => validateGlobalDownload(bad, facts.version));
   }
   assert.match(validateGlobalDownload(`https://downloads.example.test/ClipKnife Global_${facts.version}_x64-setup.exe`, facts.version), /ClipKnife%20Global/);
   assert.equal(validateGlobalDownload(facts.globalDownloadUrl, facts.version), facts.globalDownloadUrl);
-  assert.match(facts.globalDownloadUrl, /\/ClipKnife\.Global_2\.8\.2_x64-setup\.exe$/);
+  assert.ok(new URL(facts.globalDownloadUrl).pathname.endsWith(`/ClipKnife.Global_${facts.version}_x64-setup.exe`));
 });
 
 test('canonical origin and executable links are regional; manual links only contain an edition', () => {

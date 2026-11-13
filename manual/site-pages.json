@@ -3,9 +3,9 @@
     "route": "manual",
     "label": "使用手册",
     "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
-    "description": "素刀 2.8.2 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
+    "description": "素刀 2.8.6 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
     "source": "docs/content/manual.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "faq",
@@ -13,15 +13,15 @@
     "title": "素刀常见问题 — 价格、激活、配置、搜索与隐私",
     "description": "查阅素刀当前版本的价格、自动激活、系统配置、素材索引、搜索无结果和数据传输说明。按功能核对组件与兼容条件，定位常见问题。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "download",
     "label": "下载与安装",
-    "title": "素刀 2.8.2 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.8.2 Windows x64 安装包。买断价 USD 14.90，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "title": "素刀 2.8.6 下载 — Windows x64 安装、价格与激活",
+    "description": "下载素刀 2.8.6 Windows x64 安装包。买断价 USD 14.90，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "requirements",
@@ -29,7 +29,7 @@
     "title": "素刀系统要求 — CPU、显卡、内存和可选组件",
     "description": "素刀支持 Windows 10 22H2 / Windows 11 x64，至少 16GB 内存。分别核对基础 CPU 检索、语音、本地视觉、CUDA 与 Vulkan 工具的条件。",
     "source": "docs/content/requirements.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "privacy",
@@ -101,7 +101,7 @@
     "title": "关于素刀 ClipKnife — 产品定位、作者与官方渠道",
     "description": "素刀是 Windows 本地素材管理与自然语言检索工具。了解产品适用任务、作者、官方文档与反馈渠道，以及当前能力和兼容性说明的维护方式。",
     "source": "docs/content/about.md",
-    "reviewedAt": "2026-11-12"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes",
@@ -109,7 +109,7 @@
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
     "description": "按实际任务了解素刀：搜索视频画面和说话内容、查找相似图片、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-11-09"
+    "reviewedAt": "2026-11-13"
   },
   {
     "route": "scenes/search-video-dialogue",
@@ -160,11 +160,11 @@
     "reviewedAt": "2026-11-09"
   },
   {
-    "route": "changelog/v2.8.2",
-    "label": "v2.8.2 发布记录",
-    "title": "素刀 v2.8.2 — Windows 安装包与当前使用条件",
-    "description": "素刀 v2.8.2 Windows x64 安装包发布记录，包含下载入口、系统要求、当前公测价格与自动激活说明，并链接当前手册和兼容性资料。",
-    "source": "docs/content/changelog/v2.8.2.md",
-    "reviewedAt": "2026-11-09"
+    "route": "changelog/v2.8.6",
+    "label": "v2.8.6 更新日志",
+    "title": "素刀 ClipKnife v2.8.6 更新日志",
+    "description": "素刀 v2.8.6 更新日志：优化大数据量下的应用响应，改善大量素材下的操作流畅度，并提供国内版与国际版的下载和升级入口。",
+    "source": "docs/content/changelog/v2.8.6.md",
+    "reviewedAt": "2026-11-13"
   }
 ]

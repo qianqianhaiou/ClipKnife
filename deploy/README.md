@@ -67,10 +67,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/docs-site.test.ps1
 - 隐私政策、服务条款、退款说明和可接受使用政策均有中英文版本。旧政策路径保留同站跳转：国内 `/privacy/en/`、`/terms/en/`、`/refund/en/` 转到中文路径；国际 `/privacy/`、`/terms/`、`/refund/`、`/acceptable-use/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。所有页面的法律链接直接指向对应语言，不依赖 JavaScript 翻译法律正文。
 - 国际安装包未发布时，不提供国内安装包作为替代，下载页显示准备中，正式购买不可下单。Test Mode 和已有订单恢复仍可用。
 
-当前国际版下载使用 `manual/site-facts.json` 中用户确认的 `globalDownloadUrl`：GitHub ClipKnifeGlobal 仓库的 `ClipKnife.Global_2.8.2_x64-setup.exe`。公开附件及 Range 下载已核对；本轮未进行完整文件哈希、签名或安装验证，发布前仍应完成这些检查。日后更换已完成构建和验收的国际包，可更新事实文件，或临时覆盖地址再构建；文件名和版本必须属于国际产品：
+当前国际版下载使用 `manual/site-facts.json` 中的 `globalDownloadUrl`：GitHub ClipKnifeGlobal 仓库的 `ClipKnife.Global_2.8.6_x64-setup.exe`。2026-11-13 已核对公开附件及 Range 下载；本轮未进行完整文件哈希、签名或安装验证，发布前仍应完成这些检查。日后更换已完成构建和验收的国际包，可更新事实文件，或临时覆盖地址再构建；文件名和版本必须属于国际产品：
 
 ```powershell
-$env:CLIPKNIFE_GLOBAL_DOWNLOAD_URL = 'https://downloads.example.test/ClipKnife%20Global_2.8.2_x64-setup.exe'
+$env:CLIPKNIFE_GLOBAL_DOWNLOAD_URL = 'https://downloads.example.test/ClipKnife%20Global_2.8.6_x64-setup.exe'
 node scripts/build-regions.cjs global --upload
 node scripts/check-regions.cjs --upload
 ```

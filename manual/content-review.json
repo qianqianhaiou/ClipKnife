@@ -1,9 +1,9 @@
 {
-  "approved_version": "2.8.2",
+  "approved_version": "2.8.6",
   "reviewed_at": "2026-11-13",
-  "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained. Trial policy updated with the coordinated server/client rollout; prior release notes remain historical. Pending offline V6 policy is explicitly separated from currently released guidance. Bilingual privacy policy and operator location reviewed with the user on 2026-11-12; retention is purpose-based without invented automatic deletion periods. Paid license pricing is distinct from the free trial. Global installer metadata and partial HTTP download were checked; installation and merchant account approval were not verified. Creem changes requested on 2026-11-13: reviewed bilingual acceptable-use policies and Terms of Service additions covering the creative assistant, voice generation and media editing/generation, with explicit NSFW and harmful-use prohibitions, reporting and qualified enforcement. This is a policy change, not a claim of automated content moderation.",
+  "basis": "Current content reviewed against product-baseline.md and merchant-confirmed support and refund terms; historical release Markdown retained. Trial policy updated with the coordinated server/client rollout; prior release notes remain historical. Pending offline V6 policy is explicitly separated from currently released guidance. Bilingual privacy policy and operator location reviewed with the user on 2026-11-12; retention is purpose-based without invented automatic deletion periods. Paid license pricing is distinct from the free trial. Global installer metadata and partial HTTP download were checked; installation and merchant account approval were not verified. Creem changes requested on 2026-11-13: reviewed bilingual acceptable-use policies and Terms of Service additions covering the creative assistant, voice generation and media editing/generation, with explicit NSFW and harmful-use prohibitions, reporting and qualified enforcement. This is a policy change, not a claim of automated content moderation. Version 2.8.6 was confirmed by the user on 2026-11-13, with responsiveness improvements for large media libraries. Both regional installer URLs returned HTTP 206 and an MZ prefix; release date 2026-11-12 follows the published GitHub asset timestamp. No benchmark percentage or full binary verification is claimed. Existing release bodies are preserved.",
   "sources": {
-    "docs/content/about.md": "9e3242e7e678715330dd0b5938c82b13f450ddc869675e466a0c70ad6c7595cb",
+    "docs/content/about.md": "e29eefdf908942db6bac67905022d9d089c284e5de4b252d3c9af1f008771b50",
     "docs/content/changelog/v1.0.1.md": "5c101e9638e80a4b9e48898b9b258b81a80bb98758e705bad96f4b6fa4a48450",
     "docs/content/changelog/v1.0.3.md": "566759f6bb38785d36400b3684bf6a13ff3a8e3f3d8dfd572bd03e8adf89dc2b",
     "docs/content/changelog/v1.0.4.md": "e39b9f1672e53ed1251b8988fcc697e16c402f2ffd127586aca4c37efbe8a187",
@@ -29,15 +29,15 @@
     "docs/content/changelog/v2.6.0.md": "488e00c2c536abe80e950bb57c48ff86b7c0d9bc4c60e121bcce319a28e7d752",
     "docs/content/changelog/v2.7.0.md": "8bee07db36cbf08a46a066655fa43e943430d6a5122b160147366b1cf8e29e39",
     "docs/content/changelog/v2.8.2.md": "96fb9a0697b3039ab66586c27a423a45ad328efef3b98512bf9b6e4b8c7c716c",
-    "docs/content/download.md": "7b3825c52299257515bd4757d41b5b533e6265e0485ca342d9bcf82ede719928",
-    "docs/content/faq.md": "e54b6dac901ca639532b15a60c179216cff4d3bcbe82165fa5e5bb61763202f7",
-    "docs/content/manual.md": "9d8a08d76a9ace7993c67bf9e81a81d31fc5a05df5f40e590ef6dd243f296c7a",
+    "docs/content/download.md": "438ed14e95075d03ec7f923fb239888b846756a1564c969a74e2a1213584dbb3",
+    "docs/content/faq.md": "fee7c1c0f21291c9abf49f55db1e80966bd61ede792e16ab12abfec41c3abf34",
+    "docs/content/manual.md": "8c2391f9885e9e1b797f746947c842cd34d8ee3b8b25f7d9e0ddf675d029ae95",
     "docs/content/privacy.md": "7d8526a8029adc4366b06c47ef4605940e1c0a4c4ed25c2b1ca4ff15d1829ce0",
     "docs/content/refund.en.md": "fe6c16b77ff243091740a2753fe40ec6a4d84d1c1fcfebb02b04702660c21312",
     "docs/content/refund.md": "7cfdf46c860b99b6e18a5c251ec5679a266c4dfdadda6861449187092b091f75",
-    "docs/content/requirements.md": "cf959eb2f3f9ae30144cea1850fdd312bfb86d59a4fffeeab4641ef9ee4cf46c",
+    "docs/content/requirements.md": "8cd393c2f5723c0fae5a6bb4cce380f52f0759980509e1dd2312e8ea76f3b0cc",
     "docs/content/scenes/find-similar-images.md": "74b4fc6fb886b93c46645a96ad9bf586ea62124719fba2863571832b5f3acbbe",
-    "docs/content/scenes/index.md": "f67b15a56a77ce1ad0e50bb0d4f51412d674a04f76a51c265005aa1995b6c6b8",
+    "docs/content/scenes/index.md": "813e9bb5923e6c1119594e0bbdecc87ef1fb00b6344685cce12bff85fd29938d",
     "docs/content/scenes/manage-multiple-drives.md": "5fde29d0bc8974f1e36de93fd3056ee85edfe93effe157d2909dc980870821c4",
     "docs/content/scenes/organize-media-by-person.md": "a0d69cf1d6ec7fafd29cb1cfc8eccb6ddbbde20d3fb8d71a7e21128cdc5fc15c",
     "docs/content/scenes/search-video-dialogue.md": "26b4d8ad53e8965f35e6353700a6283dcb2f275a7754ef2471ccb81fb3322d53",
@@ -47,6 +47,7 @@
     "docs/content/terms.md": "e41fc5e812ec6b5be3f8fdc3a51733e1357e34a1d183bcb60bc60a23304e4a39",
     "docs/content/privacy.en.md": "62e87f06160ba57d94f855edecb9d2f0048ef2dc2e40792daa8b927641585fd1",
     "docs/content/acceptable-use.md": "45244fbb868e141b4ec646fb26607b2a03f12de483463939b12cf94512cd01f3",
-    "docs/content/acceptable-use.en.md": "5d4a00913ad30f25d4c77983a748781aed95556b84ecc7c1e08ce4a048107e12"
+    "docs/content/acceptable-use.en.md": "5d4a00913ad30f25d4c77983a748781aed95556b84ecc7c1e08ce4a048107e12",
+    "docs/content/changelog/v2.8.6.md": "a731ffa4b5e8fba820ced3e65c5b26c54ccbc9f92cb8f242860c7e1c4f890268"
   }
 }

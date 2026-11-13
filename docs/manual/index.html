@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组</title>
-  <meta name="description" content="素刀 2.8.2 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。" />
+  <meta name="description" content="素刀 2.8.6 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="https://clipknife.cn/manual/" />
   <link rel="icon" type="image/png" href="../assets/icon.png" />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../assets/styles.css" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组" />
-  <meta property="og:description" content="素刀 2.8.2 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。" />
+  <meta property="og:description" content="素刀 2.8.6 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。" />
   <meta property="og:url" content="https://clipknife.cn/manual/" />
   <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
   <script type="application/ld+json">{
@@ -23,9 +23,9 @@
       "@id": "https://clipknife.cn/manual/#page",
       "url": "https://clipknife.cn/manual/",
       "name": "ClipKnife 使用手册",
-      "description": "素刀 2.8.2 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
+      "description": "素刀 2.8.6 使用手册：初始化、添加素材源、索引、自然语言搜索、分镜、语音转写、分组与诊断。说明本机处理、联网条件和可选组件的边界。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-12",
+      "dateModified": "2026-11-13",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -114,14 +114,14 @@
 <a class="toc-link toc-level-2" href="#20.-%E5%BB%BA%E8%AE%AE%E7%9A%84%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F">20. 建议的日常使用方式</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../">首页</a> / 使用手册</p>
-      <p class="doc-review">适用版本 2.8.2 · 核对日期 <time datetime="2026-11-12">2026-11-12</time> · <a href="../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.8.6 · 核对日期 <time datetime="2026-11-13">2026-11-13</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/manual.md" data-doc-prerendered="true" data-doc-source-sha256="9d8a08d76a9ace7993c67bf9e81a81d31fc5a05df5f40e590ef6dd243f296c7a">
+      <div class="doc-content" data-doc-src="../content/manual.md" data-doc-prerendered="true" data-doc-source-sha256="8c2391f9885e9e1b797f746947c842cd34d8ee3b8b25f7d9e0ddf675d029ae95">
 <h1 id="clipknife-使用手册">ClipKnife 使用手册</h1>
 <blockquote>待发布功能说明（2026-11-12）：离线永久许可没有过期日，导入后无需联网复验或定期续期；离线试用可选 1／3／7／30 天，从官方签发时起算，到期停止使用。此调整需要新版应用和配套组件，不代表当前公开安装包已经提供。</blockquote>
 <p>离线许可证通过目标电脑导出申请、官方审核签发、原设备导入的方式办理。许可证仍绑定本机密钥；设备凭据丢失时须重新申请并经人工审核。移除后重新导入不重置试用期限。无需联网复验不等于所有功能完全离线，远程模型、外部素材及组件下载仍可能需要网络。</p>
-<p>更新时间：2026-11-12</p>
-<p>适用版本：Windows x64，v2.8.2；需要配套组件的能力以该版本发布清单为准</p>
+<p>更新时间：2026-11-13</p>
+<p>适用版本：Windows x64，v2.8.6；需要配套组件的能力以该版本发布清单为准</p>
 <p>ClipKnife（素刀）是一款本地素材管理、智能检索与辅助创作工具。你可以把分散在文件夹、盘符和外接硬盘里的图片、视频、音频素材加入素材库，通过自然语言快速找回内容，再使用创作助手整理素材、生成文本或配音、创建和编辑剪映草稿。工具箱还提供文本转语音、图片清晰化、视频增强和批量视频拆分镜能力。</p>
 <p>本手册按使用流程说明操作；截图用于识别入口，布局和示例状态可能随版本变化。下载前先查看<a href="../requirements/">系统要求</a>和<a href="../privacy/">联网与隐私说明</a>。</p>
 <figure class="doc-image"><img src="../assets/manual/01-first-launch.png" alt="首次启动与初始化界面" width="1400" height="926" loading="lazy" data-placeholder="../assets/manual/01-first-launch.png"><figcaption>首次启动与初始化界面</figcaption></figure>

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { renderMarkdown } = require('../docs/assets/docs.js');
+const { version } = require('../manual/site-facts.json');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 const entry = '系统设置 → 诊断与修复 → 进入创作助手（临时入口）';
@@ -25,9 +26,9 @@ test('robots keeps published resources crawlable, including guide images and lan
 });
 
 for (const name of ['manual', 'faq']) {
-  test(`${name}: published 2.8.2 operational guidance replaces development labels`, () => {
+  test(`${name}: current published operational guidance replaces development labels`, () => {
     const md = read(`docs/content/${name}.md`);
-    assert.match(md, /适用(?:版本|范围)：Windows x64，v2\.8\.2/);
+    assert.match(md, new RegExp(`适用(?:版本|范围)：Windows x64，v${version.replaceAll('.', '\\.')}；`));
     const page = require('../manual/site-pages.json').find(page => page.route === name);
     assert.ok(md.includes(`更新时间：${page.reviewedAt}`));
     if (name === 'faq') assert.ok(md.includes('从分组中移出素材也只影响分组成员关系'));
