@@ -20,6 +20,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
   const storage = new Map(), redirects = [], calls = [], submissions = [], timers = new Map();
   let now = 0, timerId = 0, releasePay, releaseCreate;
+  const clockOrigin = Date.UTC(2026, 10, 16, 0, 0);
+  class ClockDate extends Date { static now() { return clockOrigin + now; } }
   const payReady = new Promise(resolve => { releasePay = resolve; });
   const createReady = new Promise(resolve => { releaseCreate = resolve; });
   storage.set('clipknife-home-language', language);
@@ -30,7 +32,10 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   if (nodes.has('buyer-email')) nodes.get('buyer-email').value = email;
   for (const node of dom.elements) node.removeAttribute = name => { delete node.attributes[name]; };
   if (nodes.has('create-order-form')) nodes.get('create-order-form').reset = () => { nodes.get('buyer-email').value = ''; };
-  dom.window.ClipKnifePurchase = core;
+  dom.window.ClipKnifePurchase = { ...core,
+    stateLabel: order => core.stateLabel(order, ClockDate.now()),
+    canPay: (order, catalog) => core.canPay(order, catalog, ClockDate.now()),
+  };
   dom.window.location = { assign: (url) => redirects.push(url) };
   dom.window.localStorage.removeItem = key => storage.delete(key);
   const body = dom.document.querySelector('body');
@@ -76,7 +81,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     }
   }
   dom.run(fs.readFileSync('docs/assets/purchase.js', 'utf8'), {
-    Error, AbortController, AbortSignal, URL, Uint8Array, crypto: webcrypto, btoa, DOMParser, HTMLFormElement,
+    Error, AbortController, AbortSignal, URL, Uint8Array, crypto: webcrypto, btoa, DOMParser, HTMLFormElement, Date: ClockDate,
     setTimeout: (callback, delay) => { const id = ++timerId; timers.set(id, { callback, at: now + delay }); return id; },
     clearTimeout: id => timers.delete(id),
     navigator: { clipboard: { writeText: async () => {} } },
@@ -128,6 +133,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     available: (value) => { available = value; },
     catalogResponse: (status, json = true) => { catalogStatus = status; catalogJson = json; },
     serverError: value => { serverError = value; },
+    networkError: value => { networkError = value; },
     inputEmail: async value => { nodes.get('buyer-email').value = value; await fire('buyer-email', 'input'); },
     click: id => fire(id, 'click'), dispatchClick: id => fire(id, 'click', false), submit: id => fire(id, 'submit'),
     cspViolation: (event = {}) => dom.document.dispatchEvent({ type: 'securitypolicyviolation', effectiveDirective: 'form-action', violatedDirective: 'form-action', disposition: 'enforce', ...event }),
@@ -279,6 +285,80 @@ test('restored orders show only their recorded email and another purchase requir
     await legacy.settle();
     assert.doesNotMatch(legacy.nodes.get('order-email').textContent, /unrelated@example\.com/);
     assert.equal(legacy.nodes.get('pay-order').disabled, false);
+  }
+});
+
+test('expired pending orders retain their receipt until the server confirms closure, then allow a fresh purchase', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    const f = fixture({ provider, edition, language, restored: true });
+    await f.settle();
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const previousReceipt = f.storage.get(key), previousOrderId = f.order.id;
+    f.order.expiresAt = '2026-11-16T00:00:00.000Z';
+    await f.click('refresh-order');
+    assert.equal(f.nodes.get('order-state').textContent, language === 'en' ? 'Expired, awaiting confirmation' : '已超时，待核对');
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    assert.equal(f.nodes.get('new-order').hidden, true);
+    await f.dispatchClick('new-order');
+    assert.equal(f.storage.get(key), previousReceipt);
+    assert.equal(f.nodes.get('create-order-form').hidden, true);
+    f.networkError(true); await f.click('refresh-order');
+    assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+    assert.equal(f.storage.get(key), previousReceipt);
+    assert.equal(f.nodes.get('new-order').hidden, true);
+    f.networkError(false); f.order.state = 'closed'; await f.click('refresh-order');
+    assert.equal(f.nodes.get('checkout-title').textContent, language === 'en' ? 'Order closed' : '订单已关闭');
+    assert.equal(f.nodes.get('checkout-message').textContent, language === 'en' ? 'This order is closed. You can start a new purchase.' : '订单已关闭，可以重新购买。');
+    assert.equal(f.nodes.get('checkout-message').dataset.error, 'false');
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    assert.equal(f.nodes.get('new-order').hidden, false);
+    assert.equal(f.nodes.get('new-order').textContent, language === 'en' ? 'Start a new purchase' : '重新购买');
+    assert.equal(f.storage.get(key), previousReceipt, 'Confirmed closure alone must not discard the recoverable receipt');
+    await f.click('new-order');
+    assert.equal(f.storage.has(key), false);
+    assert.equal(f.nodes.get('order-panel').hidden, true);
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    assert.equal(f.nodes.get('buyer-email').value, '');
+    assert.equal(f.nodes.get('checkout-message').textContent, language === 'en' ? 'Enter your purchase email to start a new purchase.' : '请填写购买邮箱，重新购买授权。');
+    await f.submit('create-order-form');
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0);
+    f.order.id = (provider === 'alipay' ? 'CK' : 'CR') + 'b'.repeat(32);
+    f.order.state = 'pending'; f.order.expiresAt = '2026-11-16T00:30:00.000Z';
+    await f.inputEmail('retry@example.com'); await f.submit('create-order-form');
+    const created = f.calls.find(call => call.path === '/api/payments/orders');
+    assert.equal(JSON.parse(created.options.body).buyerEmail, 'retry@example.com');
+    assert.notEqual(created.options.headers.authorization, 'Bearer ' + JSON.parse(previousReceipt).token);
+    const nextReceipt = JSON.parse(f.storage.get(key));
+    assert.notEqual(nextReceipt.orderId, previousOrderId);
+    assert.equal(nextReceipt.orderId, f.order.id);
+    assert.equal(f.nodes.get('order-email').textContent, 'retry@example.com');
+    assert.equal(f.nodes.get('pay-order').disabled, false);
+  }
+});
+
+test('unconfirmed or malformed expiry never unlocks a new order, and later confirmed payment remains recoverable', async () => {
+  for (const [provider, edition] of [['alipay', 'cn'], ['creem', 'global']]) {
+    const f = fixture({ provider, edition, restored: true, mode: 'production' });
+    await f.settle();
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const previousReceipt = f.storage.get(key);
+    for (const expiresAt of ['not-a-date', '2026-11-16T00:00:00.000Z']) {
+      f.order.expiresAt = expiresAt; f.order.confirmationPending = true;
+      await f.click('refresh-order');
+      assert.equal(f.nodes.get('pay-order').disabled, true);
+      assert.equal(f.nodes.get('new-order').hidden, true);
+      await f.dispatchClick('new-order');
+      assert.equal(f.storage.get(key), previousReceipt);
+      assert.equal(f.nodes.get('create-order-form').hidden, true);
+    }
+    f.order.state = 'closed'; await f.click('refresh-order');
+    f.order.state = 'paid'; f.order.activationCode = 'TEST-ACTIVATION'; await f.click('refresh-order');
+    assert.equal(f.nodes.get('delivery-panel').hidden, false);
+    assert.equal(f.nodes.get('activation-code').textContent, 'TEST-ACTIVATION');
+    assert.equal(f.nodes.get('order-state').textContent, edition === 'global' ? 'Paid' : '已付款');
+    assert.equal(f.nodes.get('new-order').textContent, edition === 'global' ? 'Buy another license' : '购买另一份授权');
+    assert.equal(f.storage.get(key), previousReceipt);
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders' || call.path.endsWith('/pay')).length, 0);
   }
 });
 

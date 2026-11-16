@@ -108,7 +108,7 @@
     order = current;
     renderAvailability();
     $('create-order-form').hidden = true;
-    $('checkout-title').textContent = t('订单已创建');
+    $('checkout-title').textContent = t(current.state === 'closed' ? '订单已关闭' : '订单已创建');
     $('order-panel').hidden = false;
     $('order-email-row').hidden = !current.buyerEmail;
     $('order-email').textContent = typeof current.buyerEmail === 'string' ? current.buyerEmail : '';
@@ -118,6 +118,7 @@
     renderProvider(current.provider, current.mode);
     $('receipt-panel').hidden = current.state !== 'pending';
     $('new-order').hidden = !['paid', 'closed', 'refunded'].includes(current.state);
+    $('new-order').textContent = t(current.state === 'closed' ? '重新购买' : '购买另一份授权');
     $('delivery-panel').hidden = current.state !== 'paid';
     $('activation-code').hidden = !current.activationCode;
     $('copy-code').hidden = !current.activationCode;
@@ -130,7 +131,7 @@
     // Background status polling must not erase a failed checkout or a pending navigation.
     else if (current.state === 'pending' && (currentMessage.error || handoffPending)) { /* retain feedback */ }
     else if (current.state === 'pending' && current.confirmationPending) message('付款结果尚未确认，请稍后刷新。若已扣款，请勿重复付款。');
-    else message(current.state === 'paid' ? '付款已确认，请保存订单凭证与激活码。' : '');
+    else message(current.state === 'paid' ? '付款已确认，请保存订单凭证与激活码。' : current.state === 'closed' ? '订单已关闭，可以重新购买。' : '');
     controls();
     schedule();
   }
@@ -223,13 +224,15 @@
   });
   $('new-order').addEventListener('click', () => {
     if (!order || !['paid', 'closed', 'refunded'].includes(order.state)) return;
+    const wasClosed = order.state === 'closed';
     try { localStorage.removeItem(storageKey); } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
     receipt = null; order = null; polls = 0; clearTimeout(timer);
     $('order-panel').hidden = true; $('create-order-form').hidden = false;
     $('buyer-email').value = ''; emailError();
     $('checkout-title').textContent = t('购买买断授权');
     renderAvailability();
-    message('请先保留上一份订单凭证，再创建新订单。'); controls();
+    message(wasClosed ? '请填写购买邮箱，重新购买授权。' : '请先保留上一份订单凭证，再创建新订单。'); controls();
+    $('buyer-email').focus();
   });
   $('restore-form').addEventListener('submit', (event) => {
     event.preventDefault();

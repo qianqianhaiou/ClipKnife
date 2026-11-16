@@ -39,7 +39,8 @@
         biz.total_amount !== (order.amountFen / 100).toFixed(2)) throw new Error('付款订单校验失败。');
     return { action: url.href, fields };
   }
-  function stateLabel(order) {
+  function stateLabel(order, now = Date.now()) {
+    if (order.state === 'pending' && order.expiresAt && Date.parse(order.expiresAt) <= now) return '已超时，待核对';
     return ({ pending: '待确认付款', paid: order.mode === 'sandbox' ? '沙箱付款已确认' : '已付款', closed: '已关闭', refunded: '已全额退款', disputed: '订单争议处理中' })[order.state] || '状态待核对';
   }
   function validateCheckoutRedirect(response, order) {
@@ -59,10 +60,10 @@
     if (!Number.isSafeInteger(amountMinor) || amountMinor < 0 || !/^[A-Z]{3}$/.test(currency)) throw new Error('订单金额尚未确认。');
     return currency + ' ' + (amountMinor / 100).toFixed(2);
   }
-  function canPay(order, catalog) {
+  function canPay(order, catalog, now = Date.now()) {
     return Boolean(order && catalog?.available && order.state === 'pending' && !order.checkoutRecoveryRequired &&
       (order.provider || 'alipay') === (catalog.provider || 'alipay') && order.mode === catalog.mode &&
-      (!order.expiresAt || Date.parse(order.expiresAt) > Date.now()));
+      (!order.expiresAt || Date.parse(order.expiresAt) > now));
   }
   const api = { normalizeBuyerEmail, parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel };
   if (typeof module === 'object' && module.exports) module.exports = api;

@@ -63,6 +63,23 @@ test('currency is explicit and pending recovery or environment mismatch cannot s
   assert.equal(core.canPay(order, { ...catalog, available: false }), false);
   assert.equal(core.stateLabel({ state: 'disputed' }), '订单争议处理中');
 });
+
+test('local expiry only marks pending orders as awaiting confirmation and never closes them', () => {
+  const expiresAt = '2026-11-16T00:30:00.000Z', expiry = Date.parse(expiresAt);
+  const catalog = { provider: 'alipay', mode: 'production', available: true };
+  const order = { provider: 'alipay', state: 'pending', mode: 'production', expiresAt };
+  assert.equal(core.stateLabel(order, expiry - 1), '待确认付款');
+  assert.equal(core.canPay(order, catalog, expiry - 1), true);
+  for (const now of [expiry, expiry + 30 * 60_000]) {
+    assert.equal(core.stateLabel(order, now), '已超时，待核对');
+    assert.equal(core.canPay(order, catalog, now), false);
+    assert.equal(order.state, 'pending');
+    assert.equal(core.stateLabel({ ...order, state: 'closed' }, now), '已关闭');
+    assert.equal(core.stateLabel({ ...order, state: 'paid' }, now), '已付款');
+  }
+  assert.equal(core.canPay({ ...order, expiresAt: 'not-a-date' }, catalog, expiry), false);
+  assert.equal(core.stateLabel({ ...order, expiresAt: 'not-a-date' }, expiry), '待确认付款');
+});
 test('payment form is POST-only, environment-pinned and bound to the exact order amount', () => {
   const order = { id: 'CK' + 'a'.repeat(32), mode: 'sandbox', amountFen: 9900 };
   const fields = [
