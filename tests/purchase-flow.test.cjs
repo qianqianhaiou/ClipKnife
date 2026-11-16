@@ -14,18 +14,22 @@ function alipayForm(order) {
 }
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
-  const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
+  const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
   const storage = new Map(), redirects = [], calls = [], submissions = [], timers = new Map();
-  let now = 0, timerId = 0, releasePay;
+  let now = 0, timerId = 0, releasePay, releaseCreate;
   const payReady = new Promise(resolve => { releasePay = resolve; });
+  const createReady = new Promise(resolve => { releaseCreate = resolve; });
   storage.set('clipknife-home-language', language);
   if (restored) storage.set(edition === 'global' || language === 'en' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
   const url = edition === 'global' || language === 'en' ? 'https://clipknife.net/purchase/?order=private&token=private' : 'https://clipknife.cn/purchase/';
   const dom = languageFixture({ htmlSource: html, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8'), url, storage, readError, writeError });
   const nodes = new Map(dom.elements.filter(node => node.attributes.id).map(node => [node.attributes.id, node]));
+  if (nodes.has('buyer-email')) nodes.get('buyer-email').value = email;
+  for (const node of dom.elements) node.removeAttribute = name => { delete node.attributes[name]; };
+  if (nodes.has('create-order-form')) nodes.get('create-order-form').reset = () => { nodes.get('buyer-email').value = ''; };
   dom.window.ClipKnifePurchase = core;
   dom.window.location = { assign: (url) => redirects.push(url) };
   dom.window.localStorage.removeItem = key => storage.delete(key);
@@ -81,9 +85,9 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       const responseEdition = serverEdition === undefined ? dom.window.ClipKnifeSite.edition : serverEdition;
       if (networkError) throw new TypeError('Failed to fetch');
       if (path.endsWith('/catalog') && (catalogStatus !== 200 || !catalogJson)) return new Response(catalogJson ? JSON.stringify({ code: 'INTERNAL_ERROR' }) : '<html>404 Not Found</html>', { status: catalogStatus, headers: { 'content-type': catalogJson ? 'application/json' : 'text/html' } });
-      if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示' }, { status: 503, headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
+      if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示', ...(serverFields ? { data: { fields: serverFields } } : {}) }, { status: 503, headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
       let data;
-      if (path.endsWith('/catalog')) data = { provider, mode, available,
+      if (path.endsWith('/catalog')) data = { provider, mode, available, buyerEmailRequired,
         product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
       else if (path.endsWith('/pay')) {
         if (deferPay) await payReady;
@@ -91,7 +95,14 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
           : { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode,
             checkoutId: 'ch_Test', checkoutUrl: badRedirect ? 'https://evil.invalid/ch_Test' : 'https://creem.io/test/checkout/prod_Test/ch_Test' };
       }
-      else data = order;
+      else {
+        if (path.endsWith('/orders') && options.method === 'POST') {
+          if (deferCreate) await createReady;
+          const submitted = JSON.parse(options.body);
+          order.buyerEmail = returnedEmail === undefined ? submitted.buyerEmail : returnedEmail;
+        }
+        data = order;
+      }
       return Response.json({ code: 'OK', data }, { headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
     },
   });
@@ -99,6 +110,9 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   const fire = async (id, event, respectDisabled = true) => {
     if (event === 'click' && respectDisabled && nodes.get(id).disabled) return;
     for (const handler of nodes.get(id).listeners.get(event) || []) handler({ preventDefault() {} });
+    if (event === 'click' && id === 'create-order' && nodes.has('create-order-form')) {
+      for (const handler of nodes.get('create-order-form').listeners.get('submit') || []) handler({ preventDefault() {} });
+    }
     await settle();
   };
   const advance = async milliseconds => {
@@ -110,22 +124,171 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     }
     throw new Error('Fixture timer loop exceeded its limit');
   };
-  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay,
+  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay, releaseCreate,
     available: (value) => { available = value; },
     catalogResponse: (status, json = true) => { catalogStatus = status; catalogJson = json; },
+    serverError: value => { serverError = value; },
+    inputEmail: async value => { nodes.get('buyer-email').value = value; await fire('buyer-email', 'input'); },
     click: id => fire(id, 'click'), dispatchClick: id => fire(id, 'click', false), submit: id => fire(id, 'submit'),
     cspViolation: (event = {}) => dom.document.dispatchEvent({ type: 'securitypolicyviolation', effectiveDirective: 'form-action', violatedDirective: 'form-action', disposition: 'enforce', ...event }),
-    confirmReceipt: () => { nodes.get('receipt-saved').checked = true; for (const handler of nodes.get('receipt-saved').listeners.get('change') || []) handler(); },
   };
 }
+
+test('both storefronts bind the required email to the server order without storing it in receipts or URLs', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    const f = fixture({ provider, edition, language, email: '  Creator+license@EXAMPLE.COM  ' });
+    await f.settle();
+    assert.equal(f.nodes.get('create-order').textContent, language === 'en' ? 'Buy license' : '购买授权');
+    assert.equal(f.nodes.has('receipt-saved'), false);
+    assert.equal(f.nodes.get('buyer-email').getAttribute('type'), 'email');
+    assert.notEqual(f.nodes.get('buyer-email').getAttribute('required'), null);
+    assert.equal(f.nodes.get('buyer-email').getAttribute('maxlength'), '254');
+    await f.submit('create-order-form');
+    const creates = f.calls.filter(call => call.path === '/api/payments/orders');
+    assert.equal(creates.length, 1);
+    assert.deepEqual(JSON.parse(creates[0].options.body), { productId: 'clipknife-perpetual', buyerEmail: 'Creator+license@example.com' });
+    assert.equal(f.nodes.get('create-order-form').hidden, true);
+    assert.equal(f.nodes.get('order-email-row').hidden, false);
+    assert.equal(f.nodes.get('order-email').textContent, 'Creator+license@example.com');
+    assert.equal(f.nodes.get('pay-order').disabled, false, 'No receipt download or checkbox is required');
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    assert.deepEqual(Object.keys(JSON.parse(f.storage.get(key))).sort(), ['orderId', 'token']);
+    assert.ok([...f.storage.values()].every(value => !String(value).includes('@')));
+    assert.ok(f.calls.every(call => !call.path.includes('@') && !call.path.includes('Creator')));
+    assert.equal(f.document.querySelector('[href="mailto:support@clipknife.vip"]').getAttribute('href'), 'mailto:support@clipknife.vip');
+    await f.click('pay-order');
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 1);
+    if (provider === 'alipay') assert.equal(f.submissions.length, 1);
+    else assert.equal(f.redirects.length, 1);
+  }
+});
+
+test('empty and malformed emails stop both storefronts before persistence or order creation', async () => {
+  const invalid = ['', '   ', 'missing-at', 'user@localhost', 'user@@example.com', 'user@example..com',
+    'user@example.com\r\nBcc:evil@example.com', 'a'.repeat(65) + '@example.com', 'a@' + 'b'.repeat(251) + '.com'];
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    for (const email of invalid) {
+      const f = fixture({ provider, edition, language, email }); await f.settle(); await f.submit('create-order-form');
+      assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0, email);
+      assert.equal(f.nodes.get('buyer-email-error').hidden, false, email);
+      assert.equal(f.nodes.get('buyer-email').getAttribute('aria-invalid'), 'true', email);
+      assert.match(f.nodes.get('buyer-email-error').textContent, language === 'en' ? /email/i : /邮箱/, email);
+      assert.equal(f.storage.has('clipknife-payment-v1'), false);
+      assert.equal(f.storage.has('clipknife-payment-global-v1'), false);
+      assert.equal(f.submissions.length + f.redirects.length, 0);
+      await f.inputEmail('correct@example.com'); await f.submit('create-order-form');
+      assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 1);
+      assert.equal(f.nodes.get('buyer-email-error').hidden, true);
+      assert.notEqual(f.nodes.get('buyer-email').getAttribute('aria-invalid'), 'true');
+    }
+  }
+});
+
+test('a pending email order cannot be duplicated by repeat submits or an edited input', async () => {
+  for (const [provider, edition] of [['alipay', 'cn'], ['creem', 'global']]) {
+    const f = fixture({ provider, edition, deferCreate: true }); await f.settle(); await f.submit('create-order-form');
+    assert.equal(f.nodes.get('create-order').disabled, true);
+    assert.equal(f.nodes.get('buyer-email').disabled, true);
+    await f.inputEmail('changed@example.com'); await f.submit('create-order-form');
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 1);
+    f.releaseCreate(); await f.settle();
+    assert.equal(f.nodes.get('order-email').textContent, 'creator@example.com');
+    assert.equal(f.nodes.get('pay-order').disabled, false);
+    await f.submit('create-order-form');
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 1);
+  }
+});
+
+test('a new order with a missing or mismatched email cannot silently advance to payment', async () => {
+  for (const [provider, edition] of [['alipay', 'cn'], ['creem', 'global']]) {
+    for (const returnedEmail of [null, 'different@example.com', 'invalid-email']) {
+      const f = fixture({ provider, edition, returnedEmail }); await f.settle(); await f.submit('create-order-form');
+      assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 1);
+      assert.equal(f.nodes.get('pay-order').disabled, true);
+      assert.equal(f.nodes.get('order-panel').hidden, true);
+      assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+      const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+      const saved = JSON.parse(f.storage.get(key));
+      assert.equal(saved.orderId, f.order.id, 'Keep the opaque receipt so the created order is recoverable');
+      assert.deepEqual(Object.keys(saved).sort(), ['orderId', 'token']);
+      await f.click('pay-order');
+      assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0);
+      assert.equal(f.submissions.length + f.redirects.length, 0);
+    }
+  }
+});
+
+test('server email validation and binding conflicts remain localized field errors and retries retain the receipt', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    for (const serverError of ['VALIDATION_ERROR', 'PAYMENT_CONFLICT']) {
+      const f = fixture({ provider, edition, language, serverError, serverFields: { buyerEmail: 'Untrusted server detail: private@example.invalid' } });
+      await f.settle(); await f.submit('create-order-form');
+      assert.equal(f.nodes.get('buyer-email-error').hidden, false);
+      assert.equal(f.nodes.get('buyer-email').getAttribute('aria-invalid'), 'true');
+      assert.match(f.nodes.get('buyer-email-error').textContent, language === 'en' ? /email/i : /邮箱/);
+      assert.doesNotMatch(f.nodes.get('checkout-message').textContent + f.nodes.get('buyer-email-error').textContent, /private@example\.invalid|Untrusted server detail/);
+      const first = f.calls.find(call => call.path === '/api/payments/orders');
+      f.serverError(null); await f.submit('create-order-form');
+      const creates = f.calls.filter(call => call.path === '/api/payments/orders');
+      assert.equal(creates.length, 2);
+      assert.equal(creates[1].options.headers.authorization, first.options.headers.authorization, 'Retry must preserve server idempotency');
+      assert.equal(f.nodes.get('order-email').textContent, 'creator@example.com');
+      assert.equal(f.nodes.get('pay-order').disabled, false);
+    }
+  }
+});
+
+test('an older backend blocks only new email orders while existing orders remain recoverable and payable', async () => {
+  for (const buyerEmailRequired of [false, null]) {
+    for (const [provider, edition] of [['alipay', 'cn'], ['creem', 'global']]) {
+      const fresh = fixture({ provider, edition, buyerEmailRequired }); await fresh.settle();
+      assert.equal(fresh.nodes.get('create-order').disabled, true);
+      await fresh.submit('create-order-form');
+      assert.equal(fresh.calls.filter(call => call.path === '/api/payments/orders').length, 0);
+      const restored = fixture({ provider, edition, buyerEmailRequired, restored: true }); await restored.settle();
+      assert.equal(restored.nodes.get('order-id').textContent, restored.order.id);
+      assert.equal(restored.nodes.get('order-email').textContent, 'creator@example.com');
+      assert.equal(restored.nodes.get('pay-order').disabled, false);
+      assert.doesNotMatch(restored.nodes.get('availability').textContent, /购买页面已更新|Checkout has been updated/);
+      await restored.click('pay-order');
+      assert.equal(restored.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+      assert.equal(restored.calls.filter(call => call.path === '/api/payments/orders').length, 0);
+      restored.dispatchWindow('pagehide', { persisted: true });
+      restored.order.state = 'paid';
+      restored.dispatchWindow('pageshow', { persisted: true }); await restored.settle();
+      await restored.click('new-order');
+      assert.equal(restored.nodes.get('create-order-form').hidden, false);
+      assert.equal(restored.nodes.get('create-order').disabled, true);
+      assert.match(restored.nodes.get('availability').textContent, /购买页面已更新|Checkout has been updated/);
+    }
+  }
+});
+
+test('restored orders show only their recorded email and another purchase requires a new email entry', async () => {
+  for (const [provider, edition] of [['alipay', 'cn'], ['creem', 'global']]) {
+    const f = fixture({ provider, edition, restored: true, email: 'unsaved@example.com', orderEmail: 'recorded@example.com' });
+    await f.settle();
+    assert.equal(f.nodes.get('order-email').textContent, 'recorded@example.com');
+    f.order.state = 'paid'; await f.click('refresh-order'); await f.click('new-order');
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    assert.equal(f.nodes.get('buyer-email').value, '');
+    await f.submit('create-order-form');
+    assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0);
+    const legacy = fixture({ provider, edition, restored: true, orderEmail: null, email: 'unrelated@example.com' });
+    await legacy.settle();
+    assert.doesNotMatch(legacy.nodes.get('order-email').textContent, /unrelated@example\.com/);
+    assert.equal(legacy.nodes.get('pay-order').disabled, false);
+  }
+});
 
 test('Alipay prepares and submits the validated CNY 49 form exactly once while navigation is pending', async () => {
   for (const mode of ['sandbox', 'production']) {
     const f = fixture({ provider: 'alipay', edition: 'cn', mode, deferPay: true });
     await f.settle(); await f.click('create-order');
+    assert.equal(f.nodes.has('receipt-saved'), false);
+    assert.equal(f.nodes.get('pay-order').disabled, false, 'Saving the receipt is advisory, not a payment gate');
     await f.click('pay-order');
-    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0, 'The unchecked receipt must prevent payment');
-    f.confirmReceipt(); await f.click('pay-order');
     assert.equal(f.nodes.get('checkout-message').textContent, '正在准备付款，请稍候…');
     assert.equal(f.nodes.get('pay-order').disabled, true);
     assert.equal(f.nodes.get('pay-order').getAttribute('aria-busy'), 'true');
@@ -159,7 +322,7 @@ test('Alipay rejects invalid forms and keeps the actionable error through order 
   ];
   for (const [label, paymentForm, expected] of malformed) {
     const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true, paymentForm });
-    await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+    await f.settle(); await f.click('pay-order');
     assert.equal(f.submissions.length, 0, label);
     assert.equal(f.nodes.get('checkout-message').textContent, expected, label);
     assert.equal(f.nodes.get('checkout-message').dataset.error, 'true', label);
@@ -175,7 +338,7 @@ test('Alipay rejects invalid forms and keeps the actionable error through order 
 
 test('an enforced form-action violation shows a persistent safe payment error and permits an explicit retry', async () => {
   const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
-  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  await f.settle(); await f.click('pay-order');
   const blockedURI = 'https://example.invalid/private?sign=do-not-expose&token=do-not-expose';
   f.cspViolation({ effectiveDirective: 'img-src', violatedDirective: 'img-src', blockedURI });
   f.cspViolation({ disposition: 'report', blockedURI });
@@ -197,7 +360,7 @@ test('an enforced form-action violation shows a persistent safe payment error an
 
 test('a payment handoff that never leaves the page times out visibly without a second payment request', async () => {
   const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
-  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  await f.settle(); await f.click('pay-order');
   await f.advance(9999);
   assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
   assert.equal(f.nodes.get('pay-order').disabled, true);
@@ -220,7 +383,7 @@ test('a payment handoff that never leaves the page times out visibly without a s
 
 test('pagehide stops payment timers and a persisted pageshow restores the order with a fresh request signal', async () => {
   const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
-  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  await f.settle(); await f.click('pay-order');
   const saved = f.storage.get('clipknife-payment-v1');
   const oldSignal = f.calls.find(call => call.path.endsWith('/pay')).options.signal;
   f.dispatchWindow('pagehide', { persisted: true });
@@ -252,8 +415,6 @@ test('domestic Alipay shows the server-authoritative sale and keeps historical o
     assert.equal(f.nodes.get('original-price').textContent, '原价 CNY 99.00 · 当前优惠');
     assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
     assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
-    assert.equal(f.nodes.get('pay-order').disabled, true);
-    f.confirmReceipt();
     assert.equal(f.nodes.get('pay-order').disabled, false);
     assert.equal(f.calls.filter(call => call.path.endsWith('/orders')).length, 0);
     f.catalogResponse(404, false); await f.click('reload-catalog');
@@ -307,7 +468,7 @@ test('404 and static HTML catalog responses keep checkout closed with a translat
 });
 
 test('a failed catalog refresh revokes stale payment availability and a successful retry preserves the order', async () => {
-  const f = fixture({ language: 'en', restored: true }); await f.settle(); f.confirmReceipt();
+  const f = fixture({ language: 'en', restored: true }); await f.settle();
   const saved = f.storage.get('clipknife-payment-global-v1');
   assert.equal(f.nodes.get('pay-order').disabled, false);
   f.catalogResponse(404, false); await f.click('reload-catalog');
@@ -345,7 +506,7 @@ test('missing international installer blocks live orders but permits sandbox tes
   assert.equal(sandbox.nodes.get('create-order').disabled, false);
 });
 
-test('Creem purchase displays currency, saves an opaque receipt, and redirects only after receipt confirmation', async () => {
+test('Creem purchase displays currency, saves an opaque receipt, and permits checkout without downloading a receipt', async () => {
   const f = fixture(); await f.settle();
   assert.equal(f.nodes.get('currency').textContent, 'USD');
   assert.equal(f.nodes.get('price').textContent, '14.90');
@@ -356,8 +517,6 @@ test('Creem purchase displays currency, saves an opaque receipt, and redirects o
   assert.equal(saved.orderId, f.order.id);
   assert.match(saved.token, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(f.nodes.get('order-amount').textContent, 'USD 14.90');
-  assert.equal(f.nodes.get('pay-order').disabled, true);
-  f.confirmReceipt();
   assert.equal(f.nodes.get('pay-order').disabled, false);
   await f.click('pay-order');
   assert.deepEqual(f.redirects, ['https://creem.io/test/checkout/prod_Test/ch_Test']);
@@ -367,7 +526,7 @@ test('Creem purchase displays currency, saves an opaque receipt, and redirects o
 });
 
 test('an untrusted checkout URL is shown as an error and never navigated to', async () => {
-  const f = fixture({ badRedirect: true }); await f.settle(); await f.click('create-order'); f.confirmReceipt(); await f.click('pay-order');
+  const f = fixture({ badRedirect: true }); await f.settle(); await f.click('create-order'); await f.click('pay-order');
   assert.equal(f.redirects.length, 0);
   assert.match(f.nodes.get('checkout-message').textContent, /付款地址校验失败/);
   assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
@@ -378,7 +537,7 @@ test('unavailable catalog can be retried and an existing Creem receipt is restor
   assert.equal(f.nodes.get('pay-order').disabled, true);
   assert.equal(f.nodes.get('order-id').textContent, f.order.id);
   assert.match(f.nodes.get('availability').textContent, /暂未开放/);
-  f.available(true); await f.click('reload-catalog'); f.confirmReceipt();
+  f.available(true); await f.click('reload-catalog');
   assert.equal(f.nodes.get('pay-order').disabled, false);
   assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0);
   f.order.state = 'refunded'; await f.click('refresh-order');
@@ -402,7 +561,7 @@ test('international checkout translates static text and ignores stale preference
     if (node.parentElement.closest('script, style, noscript, [data-site-switch], [class="purchase-brand"]')) continue;
     assert.doesNotMatch(node.nodeValue, /[\u3400-\u9fff]/, 'Untranslated checkout text: ' + node.nodeValue);
   }
-  await f.click('create-order'); f.confirmReceipt();
+  await f.click('create-order');
   const receipt = f.storage.get('clipknife-payment-global-v1'), calls = f.calls.length;
   f.nodes.get('restore-receipt').value = 'unfinished receipt input';
   assert.equal(f.nodes.get('order-state').textContent, 'Awaiting payment');
@@ -418,7 +577,7 @@ test('international checkout translates static text and ignores stale preference
   assert.equal(f.document.querySelector('[data-purchase-language]'), null);
   assert.equal(f.nodes.get('order-amount').textContent, 'USD 14.90');
   assert.equal(f.nodes.get('pay-order').disabled, false);
-  assert.equal(f.nodes.get('receipt-saved').checked, true);
+  assert.equal(f.nodes.has('receipt-saved'), false);
   assert.equal(f.nodes.get('restore-receipt').value, 'unfinished receipt input');
   assert.equal(f.storage.get('clipknife-payment-global-v1'), receipt);
   assert.equal(f.calls.length, calls, 'Legacy language events must not create or query payments');
@@ -442,7 +601,7 @@ test('API, network, receipt and redirect errors follow the site language and rem
   const invalid = fixture({ language: 'en', badRedirect: true }); await invalid.settle();
   invalid.nodes.get('restore-receipt').value = 'invalid'; await invalid.submit('restore-form');
   assert.match(invalid.nodes.get('checkout-message').textContent, /Invalid receipt format/);
-  await invalid.click('create-order'); invalid.confirmReceipt(); await invalid.click('pay-order');
+  await invalid.click('create-order'); await invalid.click('pay-order');
   assert.match(invalid.nodes.get('checkout-message').textContent, /Payment URL verification failed/);
   const network = fixture({ language: 'en', networkError: true }); await network.settle();
   assert.match(network.nodes.get('availability').textContent, /Could not check checkout/);

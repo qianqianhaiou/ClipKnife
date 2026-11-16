@@ -1,6 +1,21 @@
 (function (root) {
   'use strict';
   const gateways = { sandbox: 'https://openapi-sandbox.dl.alipaydev.com', production: 'https://openapi.alipay.com' };
+  function normalizeBuyerEmail(value) {
+    if (typeof value !== 'string' || !value.trim()) throw new Error('请输入购买邮箱。');
+    const invalid = () => { throw new Error('请输入有效的邮箱地址。'); };
+    if (/[\u0000-\u001f\u007f]/.test(value)) invalid();
+    const email = value.trim();
+    if (email.length > 254 || !/^[\x21-\x7e]+$/.test(email)) invalid();
+    const parts = email.split('@');
+    if (parts.length !== 2) invalid();
+    const [local, domain] = parts;
+    if (!local || local.length > 64 || !/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*$/.test(local)) invalid();
+    const labels = domain.split('.');
+    if (labels.length < 2 || labels.some(label => !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label)) ||
+        !/^(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,59})$/i.test(labels.at(-1))) invalid();
+    return local + '@' + domain.toLowerCase();
+  }
   function parseReceipt(value) {
     if (typeof value !== 'string') throw new Error('请粘贴完整的订单凭证。');
     const match = value.trim().match(/^((?:CK|CR)[a-f0-9]{32}):([A-Za-z0-9_-]{43})$/);
@@ -49,7 +64,7 @@
       (order.provider || 'alipay') === (catalog.provider || 'alipay') && order.mode === catalog.mode &&
       (!order.expiresAt || Date.parse(order.expiresAt) > Date.now()));
   }
-  const api = { parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel };
+  const api = { normalizeBuyerEmail, parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ClipKnifePurchase = api;
 })(typeof globalThis === 'object' ? globalThis : this);

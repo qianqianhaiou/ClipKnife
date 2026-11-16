@@ -43,25 +43,37 @@
       <div class="checkout-heading"><span id="payment-provider" class="step-label">支付宝 付款</span><span id="environment" class="environment" hidden>沙箱测试</span></div>
       <h2 id="checkout-title">购买买断授权</h2>
       <p id="availability" class="muted" role="status" aria-live="polite">正在确认购买入口…</p>
-      <p class="muted small" id="purchase-policy">付款后 7 天内且未激活可申请退款。购买前请阅读<a href="../terms/" data-policy-link>服务条款</a>、<a href="../refund/" data-policy-link>退款说明</a>、<a href="../acceptable-use/" data-policy-link>可接受使用政策</a>和<a href="../privacy/" data-policy-link>隐私政策</a>。</p>
-      <p class="muted small" id="acceptable-use-summary">语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。</p>
-      <button id="create-order" class="button-primary" type="button" disabled>创建订单</button>
+      <form id="create-order-form" method="post" novalidate>
+        <div class="checkout-product"><span>素刀买断授权</span><strong id="checkout-product-amount">正在确认价格…</strong></div>
+        <div class="email-field">
+          <label for="buyer-email">邮箱（必填）</label>
+          <input id="buyer-email" name="buyerEmail" type="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-describedby="buyer-email-help buyer-email-error" />
+          <p id="buyer-email-help" class="muted small">用于核对订单和找回激活码，请填写常用邮箱。</p>
+          <p id="buyer-email-error" class="field-error small" role="alert" hidden></p>
+        </div>
+        <button id="create-order" class="button-primary" type="submit" disabled>购买授权</button>
+      </form>
       <button id="reload-catalog" class="button-text" type="button">重新检查购买入口</button>
       <div id="order-panel" hidden>
-        <dl class="order-facts"><div><dt>订单号</dt><dd id="order-id"></dd></div><div><dt>订单状态</dt><dd id="order-state"></dd></div><div><dt>订单金额</dt><dd id="order-amount"></dd></div></dl>
+        <dl class="order-facts"><div id="order-email-row" hidden><dt>购买邮箱</dt><dd id="order-email"></dd></div><div><dt>订单号</dt><dd id="order-id"></dd></div><div><dt>订单状态</dt><dd id="order-state"></dd></div><div><dt>订单金额</dt><dd id="order-amount"></dd></div></dl>
         <div id="receipt-panel">
-          <p class="receipt-label">先保存订单凭证</p>
+          <p class="receipt-label">建议保存订单凭证</p>
           <p class="muted small">凭证用于恢复订单和领取激活码，请妥善保管，不要发到公开反馈区。</p>
+          <p class="muted small receipt-optional">暂不保存也可继续付款。</p>
           <button id="save-receipt" class="button-secondary" type="button">保存订单凭证</button>
-          <label class="receipt-confirm"><input id="receipt-saved" type="checkbox" />我已保存凭证</label>
           <button id="pay-order" class="button-primary" type="button" disabled>前往 支付宝 付款</button>
         </div>
         <div id="delivery-panel" hidden><h3 id="delivery-title">你的激活码</h3><pre id="activation-code" tabindex="0"></pre><button id="copy-code" class="button-secondary" type="button">复制激活码</button><p id="delivery-help" class="muted small">在素刀的授权页面兑换。请保留订单凭证，方便以后查询。</p></div>
         <div class="order-actions"><button id="refresh-order" class="button-text" type="button">刷新付款结果</button><button id="new-order" class="button-text" type="button" hidden>购买另一份授权</button></div>
       </div>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
+      <p class="muted small" id="purchase-policy">付款后 7 天内且未激活可申请退款。购买前请阅读<a href="../terms/" data-policy-link>服务条款</a>、<a href="../refund/" data-policy-link>退款说明</a>、<a href="../acceptable-use/" data-policy-link>可接受使用政策</a>和<a href="../privacy/" data-policy-link>隐私政策</a>。</p>
+      <p class="muted small" id="acceptable-use-summary">语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。</p>
       <p id="payment-note" class="payment-note">支付由 支付宝 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。</p>
-      <details class="restore-details"><summary>已有订单，恢复查询</summary><form id="restore-form"><label for="restore-receipt">订单凭证</label><textarea id="restore-receipt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴已保存文件中的订单凭证" required></textarea><button class="button-secondary" type="submit">恢复订单</button></form></details>
+      <div class="recovery-options">
+        <details id="email-recovery-details" class="restore-details"><summary>找回激活码</summary><p class="muted small">请使用购买邮箱联系 <a href="mailto:support@clipknife.vip">support@clipknife.vip</a>，并提供订单号或付款记录。客服核对后协助找回，请勿发送激活码或完整订单凭证。</p></details>
+        <details class="restore-details"><summary>使用订单凭证恢复</summary><form id="restore-form" method="post"><label for="restore-receipt">订单凭证</label><textarea id="restore-receipt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴已保存文件中的订单凭证" required></textarea><button class="button-secondary" type="submit">恢复订单</button></form></details>
+      </div>
       <noscript><p class="checkout-message">购买和查单需要启用 JavaScript。仍可通过上方链接免费下载体验。</p></noscript>
     </section>
     <section class="purchase-help" aria-labelledby="help-title"><h2 id="help-title">购买前了解</h2><div><h3>购买后如何使用？</h3><p>付款确认后，本页显示激活码。在素刀的授权页面兑换即可；首次激活与许可验证需要联网。</p></div><div><h3>付款中断了怎么办？</h3><p>保留当前订单，刷新付款结果。换浏览器时，可粘贴已保存的订单凭证恢复查询。</p></div><div><h3>需要退款或帮助？</h3><p>付款后 7 天内且未激活可申请退款；已激活订单不适用自愿退款，法定权利除外。<a href="../refund/" data-policy-link>查看退款说明</a>。</p><p>联系客服：<a href="mailto:support@clipknife.vip">support@clipknife.vip</a>。请提供订单号，不要发送激活码或完整订单凭证。</p></div></section>

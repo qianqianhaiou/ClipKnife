@@ -1,6 +1,6 @@
 # ClipKnife Privacy Policy and Connectivity Notice
 
-Updated: November 13, 2026. This policy covers the ClipKnife website, desktop software, and related licensing, purchase and support services.
+Updated: November 16, 2026. This policy covers the ClipKnife website, desktop software, and related licensing, purchase and support services.
 
 ## Operator and contact
 
@@ -34,11 +34,13 @@ Trial claims do not upload media, indexes, search terms or creative content. If 
 
 ## Purchases and order recovery
 
-When checkout is available, the [purchase page](../../purchase/) identifies the payment provider, currency and price. Creem checkout collects the email, billing and payment information needed for the transaction, processes payment and handles applicable taxes.
+When checkout is available, the [purchase page](../../purchase/) identifies the payment provider, currency and price. The China edition uses Alipay and the international edition uses Creem, with checkout handled by the respective provider. Creem collects the email, billing and payment information needed for the transaction, processes payment and handles applicable taxes. Each provider's data handling is described in the privacy notice offered at its checkout.
 
-To verify payment, deliver licenses and handle refunds or disputes, we store the necessary order ID, currency, amount, transaction status, payment-provider transaction identifiers and encrypted activation code. We provide Creem with the product and order information needed for checkout and keep necessary transaction confirmations, not a full customer profile. The purchase page does not collect original media, search terms or card passwords. Abuse prevention uses a digest of the network address; service logs may contain request times, network addresses, pages or services accessed, and processing results. See [Creem’s Privacy Policy](https://www.creem.io/privacy) for its independent handling of checkout, payment and transaction information.
+Creating a new order requires an email address you can access. We store this purchase email on the server with the order for the relevant regional edition, so support can verify the purchase and help recover an activation code. To verify payment, deliver licenses and handle refunds or disputes, we also store the necessary order ID, currency, amount, transaction status, payment-provider transaction identifiers and encrypted activation code. We provide the selected payment provider with the product and order information needed for checkout and keep necessary transaction confirmations. The purchase page does not collect original media, search terms or card passwords. Abuse prevention uses a digest of the network address; service logs may contain request times, network addresses, pages or services accessed, and processing results. See [Creem’s Privacy Policy](https://www.creem.io/privacy) for its independent handling of checkout, payment and transaction information.
 
-The browser stores an order recovery receipt on this website so you can check payment status and retrieve your activation code. You can save a recovery file before paying. Keep recovery receipts and activation codes private. Save your receipt before clearing browser data; you can use it to restore an order in another browser.
+The browser stores an order recovery receipt on this website so you can check payment status and retrieve your activation code. We recommend saving a recovery file before paying, but downloading it is optional. Keep recovery receipts and activation codes private. Save your receipt before clearing browser data; you can use it to restore an order in another browser.
+
+For help recovering an activation code, email [support@clipknife.vip](mailto:support@clipknife.vip) from your purchase address and provide your order ID or payment record. Support will verify the purchase and ownership of the email address before assisting. Entering an email address does not prove ownership, and the address is not a credential for directly looking up an order or retrieving a code. Recovery currently relies on manual support verification; there is no public lookup that reveals activation codes from an email address alone. Do not send your activation code or full order receipt.
 
 ## Website storage and regional preferences
 
@@ -82,7 +84,7 @@ Retention depends on the information's purpose. Uninstalling the software, unbin
 
 - **Local media and derived data:** you manage original files. Indexes, thumbnails, caches and settings remain in the chosen local data directory until the corresponding cleanup feature or your local file operations remove them. Removing application records and deleting original media are different actions.
 - **License and trial records:** these support ongoing license verification, prevention of duplicate trials and licensing disputes. Minimal claim records are not automatically cleared when a trial expires or the software is reinstalled or unbound. The 24-hour window described above concerns request limiting, not the retention of all device records.
-- **Orders and payment status:** records are retained as needed for delivery, ongoing licensing, refunds, disputes and applicable transaction-record obligations. Verifying a perpetual license may require keeping its license association over time.
+- **Purchase emails, orders and payment status:** records are retained as needed for delivery, ongoing licensing, order recovery, refunds, disputes and applicable transaction-record obligations. Verifying a perpetual license may require keeping its license association over time.
 - **Operational logs, diagnostics and support email:** these are retained as needed for security investigations, handling requests and applicable recordkeeping obligations. Limit attachments to what is needed to resolve the issue.
 
 Retention is based on the specific processing purpose and applicable legal obligations. Contact us to ask what records relate to you, why they are retained, or to request deletion. If some records are still needed for licensing, disputes or legal obligations, we will explain the reason and what can be done. Submitting a request does not mean all records have been immediately deleted. Information held by a third party may also require a request to that provider.

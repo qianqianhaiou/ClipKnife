@@ -37,7 +37,7 @@
     "title": "素刀隐私政策 — 联网、数据保存与信息权利",
     "description": "素刀隐私政策：运营者 qianqianhaiou（中国上海）、本机素材与联网数据、设备及订单记录、Cookie、信息保存和隐私申请渠道。",
     "source": "docs/content/privacy.md",
-    "reviewedAt": "2026-11-13"
+    "reviewedAt": "2026-11-16"
   },
   {
     "route": "privacy/en",
@@ -45,7 +45,7 @@
     "title": "ClipKnife Privacy Policy — Data, Connectivity and Your Rights",
     "description": "ClipKnife privacy policy: operator qianqianhaiou in Shanghai, China; local media, online services, device and order records, cookies, retention and privacy requests.",
     "source": "docs/content/privacy.en.md",
-    "reviewedAt": "2026-11-13"
+    "reviewedAt": "2026-11-16"
   },
   {
     "route": "acceptable-use",

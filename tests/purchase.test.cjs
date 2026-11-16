@@ -3,6 +3,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const core = require('../docs/assets/purchase-core.js');
 
+test('buyer email normalization preserves the local part and validates transport-safe lengths and labels', () => {
+  assert.equal(core.normalizeBuyerEmail('  Creator+license@EXAMPLE.COM  '), 'Creator+license@example.com');
+  assert.equal(core.normalizeBuyerEmail('owner@xn--bcher-kva.example'), 'owner@xn--bcher-kva.example');
+  assert.equal(core.normalizeBuyerEmail('name.tag+trial@sub-domain.example'), 'name.tag+trial@sub-domain.example');
+  const maxEmail = 'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(61);
+  assert.equal(maxEmail.length, 254);
+  assert.equal(core.normalizeBuyerEmail(maxEmail), maxEmail);
+  for (const email of [null, 12, {}, '', ' ', 'missing-at', 'user@localhost', 'user@@example.com',
+    '.user@example.com', 'user.@example.com', 'us..er@example.com', 'user name@example.com',
+    'user@-example.com', 'user@example-.com', 'user@example..com', 'user@exa_mple.com',
+    'user@example.com.', 'user@' + 'a'.repeat(64) + '.com', 'a'.repeat(65) + '@example.com',
+    'a' + maxEmail, 'user@example.com\r\n', '\tuser@example.com', 'user\u0000@example.com', 'user\u007f@example.com',
+    '用户@example.com', 'user@例子.example', '"user"@example.com']) {
+    assert.throws(() => core.normalizeBuyerEmail(email), /邮箱/, String(email));
+  }
+});
+
 test('receipt is opaque, recoverable and rejects URL/query injection', () => {
   const receipt = { orderId: 'CK' + 'a'.repeat(32), token: 'b'.repeat(43) };
   assert.deepEqual(core.parseReceipt(core.serializeReceipt(receipt)), receipt);
@@ -121,6 +138,11 @@ test('purchase page retains free access, accessible errors, recovery and safe SD
   assert.match(html, /role="status" aria-live="polite"/);
   assert.match(html, /id="create-order"[^>]+disabled/);
   assert.match(html, /id="restore-form"/);
+  for (const id of ['create-order-form', 'restore-form']) {
+    const form = html.match(new RegExp('<form\\b[^>]*id="' + id + '"[^>]*>'))?.[0];
+    assert.ok(form, id);
+    assert.match(form, /method="post"/i, 'Native submission must never put email or receipt credentials in the URL');
+  }
   assert.match(script, /HTMLFormElement\.prototype\.submit\.call\(form\)/);
   assert.doesNotMatch(script, /\.innerHTML\s*=|document\.write|location\.href\s*=.*form/);
   assert.match(script, /controller\.abort\(\)/);

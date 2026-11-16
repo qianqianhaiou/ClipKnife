@@ -42,6 +42,7 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
         if (body.code !== 'OK' || catalog?.provider !== profile.payments || typeof catalog.available !== 'boolean' || !['disabled', 'sandbox', 'production'].includes(catalog.mode)) {
           throw new Error('Invalid regional payment catalog response');
         }
+        if (catalog.buyerEmailRequired !== true) throw new Error('Backend does not support required purchase emails; deploy the matching server first');
         const product = catalog.product;
         if (!product || (product.amountMinor ?? product.amountFen) !== Math.round(pricing.currentPrice * 100) || product.currency !== pricing.currency || product.deviceLimit !== 2 || (pricing.currentPrice < pricing.regularPrice && (product.originalAmountMinor ?? product.originalAmountFen) !== Math.round(pricing.regularPrice * 100))) {
           throw new Error('Catalog price, currency or device limit differs from the published offer');
@@ -63,6 +64,9 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
       }
       if (legal.includes(route) && !text.includes('data-doc-prerendered="true"')) throw new Error('Legal policy body is missing from the HTML response');
       if (route === '/purchase/' && (!text.includes('id="create-order"') || !text.includes('id="restore-form"'))) throw new Error('Purchase or order recovery controls are missing');
+      if (route === '/purchase/' && (!text.includes('id="buyer-email"') || !text.includes('id="email-recovery-details"') || text.includes('id="receipt-saved"'))) {
+        throw new Error('Purchase page is outdated; deploy the email form and optional receipt flow together');
+      }
       if (route === '/download/' && edition === 'global') {
         const download = validateGlobalDownload(facts.globalDownloadUrl, facts.version);
         if (download && !text.includes(`href="${download}"`)) throw new Error('Published international installer link is missing or outdated');

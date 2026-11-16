@@ -15,6 +15,11 @@
     currentMessage = { text, error };
     $('checkout-message').textContent = t(text); $('checkout-message').dataset.error = String(error);
   }
+  function emailError(text = '') {
+    $('buyer-email-error').textContent = t(text);
+    $('buyer-email-error').hidden = !text;
+    $('buyer-email').setAttribute('aria-invalid', String(Boolean(text)));
+  }
   function providerName(value) { return value === 'creem' ? 'Creem' : t('支付宝'); }
   function renderProvider(provider, mode) {
     const values = { provider: providerName(provider) };
@@ -53,6 +58,13 @@
     if (!contentType.includes('application/json')) throw new Error('购买入口暂未开放，请先免费下载体验。');
     const body = await response.json();
     if (!response.ok || body.code !== 'OK') {
+      if (path === '/orders' && Object.hasOwn(body.data?.fields || {}, 'buyerEmail') &&
+          ['VALIDATION_ERROR', 'PAYMENT_CONFLICT'].includes(body.code)) {
+        const error = new Error(body.code === 'PAYMENT_CONFLICT'
+          ? '此订单的购买邮箱与当前输入不同，请恢复原订单或使用原邮箱重试。' : '请输入有效的邮箱地址。');
+        error.field = 'buyerEmail';
+        throw error;
+      }
       const errors = {
         PAYMENT_UNAVAILABLE: '购买入口暂未开放，请先免费下载体验。',
         PAYMENT_RATE_LIMITED: '创建订单过于频繁，请稍后再试。',
@@ -68,9 +80,10 @@
   }
   function controls() {
     const locked = busy || handoffPending;
-    $('create-order').disabled = locked || !catalog?.available;
+    $('create-order').disabled = locked || !catalog?.available || catalog.buyerEmailRequired !== true;
+    $('buyer-email').disabled = locked;
     $('reload-catalog').disabled = locked;
-    $('pay-order').disabled = locked || !$('receipt-saved').checked || !core.canPay(order, catalog);
+    $('pay-order').disabled = locked || !core.canPay(order, catalog);
     $('pay-order').setAttribute('aria-busy', String(locked));
     $('refresh-order').disabled = locked;
     $('new-order').disabled = locked;
@@ -93,8 +106,12 @@
   function render(current) {
     if (order?.id !== current.id) currentMessage = { text: '', error: false };
     order = current;
-    $('create-order').hidden = true;
+    renderAvailability();
+    $('create-order-form').hidden = true;
+    $('checkout-title').textContent = t('订单已创建');
     $('order-panel').hidden = false;
+    $('order-email-row').hidden = !current.buyerEmail;
+    $('order-email').textContent = typeof current.buyerEmail === 'string' ? current.buyerEmail : '';
     $('order-id').textContent = current.id;
     $('order-state').textContent = t(core.stateLabel(current));
     $('order-amount').textContent = core.money(current.chargedMinor ?? current.amountMinor ?? current.amountFen, current.currency || 'CNY');
@@ -127,36 +144,51 @@
     try { await action(); } catch (error) { if (!stopped) {
       clearHandoff();
       if (!catalog) { catalogFailed = true; renderCatalog(); }
+      if (error?.field === 'buyerEmail') emailError(i18n.errorSource(error));
       message(i18n.errorSource(error), true);
     } }
-    finally { busy = false; if (!stopped) { controls(); schedule(); } }
+    finally { busy = false; if (!stopped) {
+      controls(); schedule();
+      if (!$('create-order-form').hidden && !$('buyer-email-error').hidden) $('buyer-email').focus();
+    } }
   }
   async function refresh() {
     if (!receipt?.orderId || busy) { schedule(); return; }
     await task(async () => render(await request('/orders/' + receipt.orderId)));
     schedule();
   }
-  $('create-order').addEventListener('click', () => task(async () => {
-    if (!receipt) {
-      const bytes = crypto.getRandomValues(new Uint8Array(32));
-      const token = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-      persist({ token });
-    }
-    const created = await request('/orders', { method: 'POST', body: JSON.stringify({ productId: catalog.product.id }) });
-    persist({ token: receipt.token, orderId: created.id });
-    render(created);
-  }));
+  $('buyer-email').addEventListener('input', () => emailError());
+  $('create-order-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy || stopped || handoffPending || order || !catalog?.available || catalog.buyerEmailRequired !== true) return;
+    let buyerEmail;
+    try { buyerEmail = core.normalizeBuyerEmail($('buyer-email').value); }
+    catch (error) { emailError(i18n.errorSource(error)); $('buyer-email').focus(); return; }
+    emailError(); $('buyer-email').value = buyerEmail;
+    void task(async () => {
+      if (!receipt) {
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        const token = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+        persist({ token });
+      }
+      const created = await request('/orders', { method: 'POST', body: JSON.stringify({ productId: catalog.product.id, buyerEmail }) });
+      persist({ token: receipt.token, orderId: created.id });
+      if (typeof created.buyerEmail !== 'string' || core.normalizeBuyerEmail(created.buyerEmail) !== buyerEmail) {
+        throw new Error('购买邮箱尚未确认，请刷新页面或联系客服。');
+      }
+      render(created);
+    });
+  });
   $('save-receipt').addEventListener('click', () => {
     if (!receipt?.orderId) return;
     const link = document.createElement('a');
     const url = URL.createObjectURL(new Blob([core.serializeReceipt(receipt)], { type: 'text/plain;charset=utf-8' }));
     link.href = url; link.download = t('素刀订单-') + receipt.orderId + '.txt'; document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    message('请确认订单凭证文件已保存，再勾选下方选项。');
+    message('订单凭证已准备下载，请确认文件已保存。');
   });
-  $('receipt-saved').addEventListener('change', controls);
   $('pay-order').addEventListener('click', () => task(async () => {
-    if (!$('receipt-saved').checked || !receipt || !core.canPay(order, catalog)) return;
+    if (!receipt || !core.canPay(order, catalog)) return;
     message('正在准备付款，请稍候…'); clearTimeout(timer);
     const response = await request('/orders/' + order.id + '/pay', { method: 'POST', body: '{}' });
     if (order.provider === 'creem') {
@@ -193,7 +225,10 @@
     if (!order || !['paid', 'closed', 'refunded'].includes(order.state)) return;
     try { localStorage.removeItem(storageKey); } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
     receipt = null; order = null; polls = 0; clearTimeout(timer);
-    $('order-panel').hidden = true; $('create-order').hidden = false; $('receipt-saved').checked = false;
+    $('order-panel').hidden = true; $('create-order-form').hidden = false;
+    $('buyer-email').value = ''; emailError();
+    $('checkout-title').textContent = t('购买买断授权');
+    renderAvailability();
     message('请先保留上一份订单凭证，再创建新订单。'); controls();
   });
   $('restore-form').addEventListener('submit', (event) => {
@@ -224,23 +259,31 @@
     catalogFailed = false;
     renderCatalog();
   }
+  function renderAvailability() {
+    if (!catalog) return;
+    $('availability').textContent = t(catalog.available ? (catalog.mode === 'sandbox' ? '当前为沙箱测试，不产生真实付款或授权。' : '使用 {provider} 付款，确认到账后领取激活码。') : '购买入口暂未开放，请先免费下载体验。', { provider: providerName(catalog.provider) });
+    if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
+      $('availability').textContent = t('国际版安装包准备中，暂未开放购买。');
+    } else if (catalog.available && catalog.buyerEmailRequired !== true && !order) {
+      $('availability').textContent = t('购买页面已更新，请稍后重试或联系客服。');
+    }
+  }
   function renderCatalog() {
     $('original-price').hidden = true;
     $('original-price').textContent = '';
     if (!catalog) {
+      $('checkout-product-amount').textContent = t('正在确认价格…');
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
       $('environment').hidden = true;
       $('price-note').textContent = t(catalogFailed ? '暂时无法核对付款价格，请重试或联系客服。' : '正在确认付款币种与价格。');
       return;
     }
-    $('availability').textContent = t(catalog.available ? (catalog.mode === 'sandbox' ? '当前为沙箱测试，不产生真实付款或授权。' : '使用 {provider} 付款，确认到账后领取激活码。') : '购买入口暂未开放，请先免费下载体验。', { provider: providerName(catalog.provider) });
-    if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
-      $('availability').textContent = t('国际版安装包准备中，暂未开放购买。');
-    }
+    renderAvailability();
     renderProvider(catalog.provider, catalog.mode);
     const amount = catalog.product.amountMinor ?? catalog.product.amountFen;
     const originalAmount = catalog.product.originalAmountMinor ?? catalog.product.originalAmountFen;
     const currency = catalog.product.currency || 'CNY';
+    $('checkout-product-amount').textContent = Number.isSafeInteger(amount) ? core.money(amount, currency) : t('待开放');
     const discounted = edition === 'cn' && (catalog.provider || 'alipay') === 'alipay' && currency === 'CNY' &&
       Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(originalAmount) && originalAmount > amount;
     if (discounted) {

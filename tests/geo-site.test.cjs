@@ -151,7 +151,9 @@ test('policy translations are prerendered with matching metadata and cross-site 
     assert.equal(schema['@graph'][0].inLanguage, language);
     const page = require('../manual/site-pages.json').find(page => page.route === `${route}${en ? '/en' : ''}`);
     assert.equal(schema['@graph'][0].dateModified, page.reviewedAt);
-    assert.ok(html.includes(en ? 'November 13, 2026' : '2026-11-13'), 'Visible policy date matches this review');
+    const visibleDate = en ? new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+      .format(new Date(page.reviewedAt + 'T00:00:00Z')) : page.reviewedAt;
+    assert.ok(html.includes(visibleDate), 'Visible policy date matches this page review');
     assert.match(html, /data-doc-prerendered="true"/);
     assert.match(html, /mailto:support@clipknife\.vip/);
     if (route === 'privacy') {

@@ -8,7 +8,7 @@ const facts = readFacts();
 function fixture(overrides = {}) {
   const calls = [];
   const metadata = { edition: 'global', origin: 'https://clipknife.net', defaultLanguage: 'en', version: facts.version, payments: 'creem', downloadReady: true, ...overrides.metadata };
-  const catalog = { provider: 'creem', mode: 'sandbox', available: true, product: { amountMinor: Math.round(facts.globalPricing.currentPrice * 100), currency: 'USD', deviceLimit: 2 }, ...overrides.catalog };
+  const catalog = { provider: 'creem', mode: 'sandbox', available: true, buyerEmailRequired: true, product: { amountMinor: Math.round(facts.globalPricing.currentPrice * 100), currency: 'USD', deviceLimit: 2 }, ...overrides.catalog };
   const fetchImpl = async (url, options) => {
     calls.push({ url, options });
     const path = new URL(url).pathname;
@@ -16,7 +16,8 @@ function fixture(overrides = {}) {
     if (path === '/edition.json') return Response.json(metadata);
     if (path === '/api/payments/catalog') return Response.json({ code: 'OK', data: catalog }, { headers: { 'X-ClipKnife-Edition': overrides.serverEdition || 'global' } });
     const legal = ['privacy', 'terms', 'refund', 'acceptable-use'].filter(name => name !== overrides.omitPolicy).map(name => `<a href="/${name}/en/">${name}</a>`).join('');
-    const html = `<html lang="${overrides.language || 'en'}" data-edition="global"><head><link rel="canonical" href="${overrides.canonicalOrigin || 'https://clipknife.net'}${path}"></head><body><main data-doc-prerendered="true">Reviewed policy</main><button id="create-order"></button><form id="restore-form"></form>${legal}<a href="mailto:support@clipknife.vip">Support</a><a href="${facts.globalDownloadUrl}">Download</a></body></html>`;
+    const emailControls = overrides.legacyPurchase ? '<input id="receipt-saved" type="checkbox">' : '<input id="buyer-email" type="email"><details id="email-recovery-details"></details>';
+    const html = `<html lang="${overrides.language || 'en'}" data-edition="global"><head><link rel="canonical" href="${overrides.canonicalOrigin || 'https://clipknife.net'}${path}"></head><body><main data-doc-prerendered="true">Reviewed policy</main><button id="create-order"></button><form id="restore-form"></form>${emailControls}${legal}<a href="mailto:support@clipknife.vip">Support</a><a href="${facts.globalDownloadUrl}">Download</a></body></html>`;
     return new Response(html, { headers: { 'content-type': 'text/html' } });
   };
   return { fetchImpl, calls };
@@ -59,6 +60,17 @@ test('a shared-source deployment, wrong region and price mismatch are rejected',
   }
 });
 
+test('email checkout deployment rejects a stale backend or receipt-gated page', async () => {
+  for (const buyerEmailRequired of [undefined, false]) {
+    const results = await checkDeployment({ edition: 'global', fetchImpl: fixture({ catalog: { buyerEmailRequired } }).fetchImpl });
+    const catalog = results.find(result => result.route === '/api/payments/catalog');
+    assert.equal(catalog.ok, false);
+    assert.match(catalog.message, /matching server first/);
+  }
+  const results = await checkDeployment({ edition: 'global', fetchImpl: fixture({ legacyPurchase: true }).fetchImpl });
+  assert.equal(results.find(result => result.route === '/purchase/').ok, false);
+});
+
 test('review readiness requires an installer and available checkout but never forces Live mode', async () => {
   for (const changes of [{ metadata: { downloadReady: false } }, { catalog: { available: false, mode: 'disabled' } }]) {
     const basic = await checkDeployment({ edition: 'global', fetchImpl: fixture(changes).fetchImpl });
@@ -86,9 +98,10 @@ test('domestic deployment requires Alipay CNY 49 and regular CNY 99, while rejec
     };
     return checkDeployment({ edition: 'cn', fetchImpl });
   }
-  const catalog = { provider: 'alipay', mode: 'production', available: true, product: { amountMinor: 4900, originalAmountMinor: 9900, currency: 'CNY', deviceLimit: 2 } };
+  const catalog = { provider: 'alipay', mode: 'production', available: true, buyerEmailRequired: true, product: { amountMinor: 4900, originalAmountMinor: 9900, currency: 'CNY', deviceLimit: 2 } };
   assert.ok((await inspect(catalog)).every(result => result.ok));
   for (const wrong of [
+    { ...catalog, buyerEmailRequired: undefined },
     { ...catalog, provider: 'creem' },
     { ...catalog, product: { ...catalog.product, amountMinor: 9900 } },
     { ...catalog, product: { ...catalog.product, originalAmountMinor: undefined } },
