@@ -38,7 +38,9 @@ function createPage(hash, markdown, options = {}) {
       return node === target;
     },
     getAttribute(name) {
-      return name === 'data-doc-src' ? '../content/faq.md' : null;
+      if (name === 'data-doc-src') return '../content/faq.md';
+      if (name === 'data-doc-heading-ids' && options.headingIds) return JSON.stringify(options.headingIds);
+      return null;
     },
     querySelector() {
       return null;
@@ -55,6 +57,7 @@ function createPage(hash, markdown, options = {}) {
     })
     : Promise.resolve();
   const document = {
+    documentElement: { lang: options.language || 'zh-CN' },
     fonts: {
       ready: fontsReady,
       status: options.pendingFonts ? 'loading' : 'loaded',
@@ -82,7 +85,8 @@ function createPage(hash, markdown, options = {}) {
     decodeURIComponent,
     document,
     fetch: async () => ({
-      ok: true,
+      ok: !options.fetchError,
+      status: options.fetchError ? 503 : 200,
       text: async () => markdown,
     }),
     Map,
@@ -106,6 +110,7 @@ function createPage(hash, markdown, options = {}) {
     requestedId: () => requestedId,
     scrollCount: () => scrollCount,
     status,
+    toc,
     window,
   };
 }
@@ -159,4 +164,27 @@ test('falls back to a literal malformed fragment', async () => {
 
   assert.equal(page.requestedId(), 'bad%fragment');
   assert.equal(page.scrollCount(), 0);
+});
+
+test('English Markdown fallback preserves existing shared anchors and builds an English directory', async () => {
+  const page = createPage('#' + encodeURIComponent('剪映草稿导出为什么不能取消'),
+    '# User manual\n\n## Why can export not be cancelled?\n\nDetails',
+    { language: 'en', headingIds: ['使用手册', '剪映草稿导出为什么不能取消'] });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(page.mount.innerHTML, /<h2 id="why-can-export-not-be-cancelled">Why can export not be cancelled\?/);
+  assert.match(page.mount.innerHTML, /class="anchor-alias" aria-hidden="true" id="剪映草稿导出为什么不能取消"/);
+  assert.doesNotMatch(page.toc.innerHTML, /[\u3400-\u9fff]/u);
+  assert.equal(page.scrollCount(), 1);
+  assert.equal(page.status.hidden, true);
+});
+
+test('English fallback loading errors and empty directories remain English', async () => {
+  const failed = createPage('', '# Manual', { language: 'en', fetchError: true });
+  const empty = createPage('', '# Manual', { language: 'en' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(failed.status.innerHTML, /Unable to load document: HTTP 503/);
+  assert.match(failed.status.innerHTML, /Open the Markdown source/);
+  assert.equal(failed.status.hidden, false);
+  assert.match(empty.toc.innerHTML, /No sections available/);
+  assert.doesNotMatch(failed.status.innerHTML + empty.toc.innerHTML, /[\u3400-\u9fff]/u);
 });

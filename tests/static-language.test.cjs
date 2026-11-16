@@ -6,11 +6,15 @@ const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { buildRegion, transformText, profiles } = require('../scripts/build-regions.cjs');
 const { renderEnglish } = require('../scripts/render-language.cjs');
+const { isDocumentPage, isDocumentSource } = require('../scripts/document-language.cjs');
+const { renderMarkdown } = require('../docs/assets/docs.js');
 const { readFacts } = require('../scripts/site-facts.cjs');
 const { fixture, root } = require('./helpers/home-language-fixture.cjs');
 const facts = readFacts();
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const routes = ['index.html', 'purchase/index.html', 'demo/index.html'];
+const documentRoutes = fs.readdirSync(path.join(root, 'docs'), { recursive: true }).map(name => name.replace(/\\/g, '/')).filter(isDocumentPage);
+const documentSources = fs.readdirSync(path.join(root, 'docs/content'), { recursive: true }).map(name => 'content/' + name.replace(/\\/g, '/')).filter(isDocumentSource);
+const routes = ['index.html', 'purchase/index.html', 'demo/index.html', ...documentRoutes];
 
 for (const route of routes) {
   test(`${route} is English before any JavaScript loads, including the no-script fallback`, () => {
@@ -69,13 +73,15 @@ test('regional rendering preserves markup, script data, attributes and entity se
   assert.ok(result.includes('<!-- 素刀 -->'));
   assert.ok(result.includes('href="terms/en/">Terms of Service</a>'));
   assert.equal(renderEnglish('<p>&#32032;&#20992;</p>', 'index.html'), '<p>ClipKnife</p>');
-  assert.equal(renderEnglish('<p>手册正文留待翻译</p>', 'manual/index.html'), '<p>手册正文留待翻译</p>');
+  assert.throws(() => renderEnglish('<p>手册正文留待翻译</p>', 'manual/index.html'), /Missing English copy/);
 });
 
 test('actual regional builds deliver fixed-language HTML with release-specific language scripts', t => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-static-language-'));
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
+    ...documentSources.flatMap(source => ['docs/' + source, 'locales/en/' + source]), 'locales/en/sources.json',
+    'docs/assets/docs.js', 'docs/assets/image-dimensions.json',
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
     ...['material-library', 'smart-search', 'video-storyboard'].flatMap(name =>
       [`docs/assets/screenshots/${name}.webp`, `docs/assets/screenshots/en/${name}.webp`]),
@@ -91,10 +97,18 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
       const html = fs.readFileSync(path.join(output, route), 'utf8');
       assert.match(html, edition === 'global' ? /<html\b[^>]* lang="en"/ : /<html\b[^>]* lang="zh-CN"/);
       assert.equal(html.includes('class="region-notice"'), edition === 'cn');
-      for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:site-region|home-i18n|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
+      for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:docs|site-region|home-i18n|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
         const bytes = fs.readFileSync(path.join(output, src.slice(src.indexOf('assets/'))));
         assert.equal(version, createHash('sha256').update(bytes).digest('hex').slice(0,16));
       }
+    }
+    for (const source of documentSources) {
+      const markdown = fs.readFileSync(path.join(output, source), 'utf8');
+      if (edition === 'global') {
+        assert.equal(markdown, read('locales/en/' + source), 'Published Markdown must match its English source');
+        const text = fixture({ htmlSource: '<html lang="en"><body>' + renderMarkdown(markdown, { language: 'en' }).html + '</body></html>', runScripts: false }).document.querySelector('body').textContent;
+        assert.doesNotMatch(text, /[\u3400-\u9fff]/u, source);
+      } else assert.equal(markdown, read('docs/' + source), 'Domestic content remains unchanged');
     }
     const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
     assert.match(home, new RegExp(`data-home-contact="${edition}"`));

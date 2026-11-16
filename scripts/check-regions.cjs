@@ -3,8 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { check } = require('./check-site.cjs');
 const { readFacts } = require('./site-facts.cjs');
-const { profiles } = require('./build-regions.cjs');
+const { profiles, transformText } = require('./build-regions.cjs');
 const { renderEnglish } = require('./render-language.cjs');
+const { isDocumentSource } = require('./document-language.cjs');
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length && args[0] !== '--upload')) throw new Error('Usage: node scripts/check-regions.cjs [--upload]');
@@ -18,6 +19,13 @@ for (const [edition, directory] of targets) {
   if (metadata.payments !== 'creem') throw new Error('Both editions must use Creem');
   const facts = { ...readFacts(), siteUrl: profiles[edition].origin };
   console.log(directory, check(root, { docs, facts }));
+  if (edition === 'global') {
+    for (const name of fs.readdirSync(path.join(root, 'docs/content'), { recursive: true })
+      .map(name => 'content/' + name.replace(/\\/g, '/')).filter(isDocumentSource)) {
+      const expected = transformText(fs.readFileSync(path.join(root, 'docs', name), 'utf8'), name, edition, facts, facts.globalDownloadUrl);
+      if (fs.readFileSync(path.join(docs, name), 'utf8') !== expected) throw new Error(`Stale English Markdown: ${name}`);
+    }
+  }
   for (const name of fs.readdirSync(docs, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(docs, name), 'utf8');
     if (edition === 'global' && renderEnglish(html, name.replace(/\\/g, '/')) !== html) throw new Error(`English must be present before scripts run: ${name}`);

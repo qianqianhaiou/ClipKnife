@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readFacts } = require('./site-facts.cjs');
-const decode = (value) => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const decode = (value) => value.replace(/&(?:amp|quot|lt|gt|apos|#39);/g, entity => ({ '&amp;': '&', '&quot;': '"', '&lt;': '<', '&gt;': '>', '&apos;': "'", '&#39;': "'" })[entity]);
 function check(root = path.resolve(__dirname, '..'), options = {}) {
   const facts = options.facts ?? readFacts(root);
   const docs = options.docs ?? path.join(root, 'docs');
