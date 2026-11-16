@@ -412,6 +412,14 @@
             "@type": "Answer",
             "text": "下载完成表示安装文件已准备好，还需重启完成安装。请先保存工作，再按页面提示继续；安装过程中可能再次重启应用。失败时查看提示并重试，保留错误信息便于联系支持。"
           }
+        },
+        {
+          "@type": "Question",
+          "name": "外部 Agent 连接 MCP 后还需要安装 Skills 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是必需。MCP 负责提供工具与权限边界，Skill 负责告诉 Agent 如何组合工具完成检索、分析、配音或剪辑等任务。安装 Skill 不会增加权限；实际可用能力以当前素刀版本的工具列表和授权为准。请采用客户端支持的安装方式，并把 MCP Token 与可分享的工作流文件分开保存。"
+          }
         }
       ]
     },
@@ -499,12 +507,13 @@
 <a class="toc-link toc-level-3" href="#%E8%83%BD%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E8%A7%86%E8%A7%89%E6%A8%A1%E5%9E%8B%E5%90%97%E6%B2%A1%E6%9C%89-nvidia-%E6%98%BE%E5%8D%A1%E6%80%8E%E4%B9%88%E5%8A%9E">能使用本地视觉模型吗？没有 NVIDIA 显卡怎么办？</a>
 <a class="toc-link toc-level-3" href="#%E5%B7%A5%E5%85%B7%E5%AE%89%E8%A3%85%E6%88%96%E6%9B%B4%E6%96%B0%E5%A4%B1%E8%B4%A5%E6%80%8E%E4%B9%88%E5%8A%9E">工具安装或更新失败怎么办？</a>
 <a class="toc-link toc-level-3" href="#%E5%9B%BE%E7%89%87%E6%88%96%E8%A7%86%E9%A2%91%E5%A2%9E%E5%BC%BA%E4%B8%BA%E4%BB%80%E4%B9%88%E6%97%A0%E6%B3%95%E5%BC%80%E5%A7%8B%E6%88%96%E8%80%85%E5%A4%84%E7%90%86%E5%BE%88%E6%85%A2">图片或视频增强为什么无法开始，或者处理很慢？</a>
-<a class="toc-link toc-level-3" href="#%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90%E5%A4%B1%E8%B4%A5%E5%90%8E%E8%BE%93%E5%85%A5%E6%AD%A3%E6%96%87%E4%BC%9A%E7%95%99%E5%9C%A8%E4%BB%BB%E5%8A%A1%E8%AE%B0%E5%BD%95%E9%87%8C%E5%90%97">文本转语音生成失败后，输入正文会留在任务记录里吗？</a></nav></aside>
+<a class="toc-link toc-level-3" href="#%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%E7%94%9F%E6%88%90%E5%A4%B1%E8%B4%A5%E5%90%8E%E8%BE%93%E5%85%A5%E6%AD%A3%E6%96%87%E4%BC%9A%E7%95%99%E5%9C%A8%E4%BB%BB%E5%8A%A1%E8%AE%B0%E5%BD%95%E9%87%8C%E5%90%97">文本转语音生成失败后，输入正文会留在任务记录里吗？</a>
+<a class="toc-link toc-level-2" href="#%E5%A4%96%E9%83%A8-agent-%E8%BF%9E%E6%8E%A5-mcp-%E5%90%8E%E8%BF%98%E9%9C%80%E8%A6%81%E5%AE%89%E8%A3%85-skills-%E5%90%97">外部 Agent 连接 MCP 后还需要安装 Skills 吗？</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../">首页</a> / 常见问题</p>
       <p class="doc-review">适用版本 2.8.10 · 核对日期 <time datetime="2026-11-16">2026-11-16</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/faq.md" data-doc-prerendered="true" data-doc-source-sha256="da686ec682536f740d359134e1cc020d216d0f1bf6a84f3d8ab0c040afad0137">
+      <div class="doc-content" data-doc-src="../content/faq.md" data-doc-prerendered="true" data-doc-source-sha256="7ea03230b53e2c7b21b55d7e5904f2a6e07069c48a22fc34e7ed966d7baac5bc">
 <h1 id="素刀-常见问题">素刀 常见问题</h1>
 <p>更新时间：2026-11-16</p>
 <p>适用范围：Windows x64，v2.8.10；需要配套组件的能力以该版本发布清单为准</p>
@@ -703,6 +712,8 @@
 <p>先确认对应工具已经安装，并检查显卡是否支持 Vulkan。图片清晰化固定放大 4×；TTA、RIFE UHD，以及视频增强中更高的分辨率或帧率倍率和“先提升分辨率，再提升帧率”都会增加显存、磁盘占用和处理时间。可以先用较小的图片或较短的视频和默认模型测试；显存不足时，图片工具可改用较小分块。处理可随时取消，素刀不会覆盖原始图片或视频。</p>
 <h3 id="文本转语音生成失败后输入正文会留在任务记录里吗">文本转语音生成失败后，输入正文会留在任务记录里吗？</h3>
 <p>不会。任务中心只记录工具、音色、进度、结果文件和错误状态等必要信息，不保存输入正文。从工具详情生成的 WAV 文件会保存在应用管理的工具箱输出目录，可在“最近生成”中试听或在文件夹中显示。</p>
+<h2 id="外部-agent-连接-mcp-后还需要安装-skills-吗">外部 Agent 连接 MCP 后还需要安装 Skills 吗？</h2>
+<p>不是必需。MCP 负责提供工具与权限边界，Skill 负责告诉 Agent 如何组合工具完成检索、分析、配音或剪辑等任务。安装 Skill 不会增加权限；实际可用能力以当前素刀版本的工具列表和授权为准。请采用客户端支持的安装方式，并把 MCP Token 与可分享的工作流文件分开保存。</p>
 </div>
     </article>
   </main>
