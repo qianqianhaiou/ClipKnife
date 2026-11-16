@@ -148,15 +148,18 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
   }
   // The provider identifies the integration; actual availability comes from the server catalog.
   fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: profiles[edition].payments }, null, 2) + '\n');
-  // Cached language scripts must agree with the HTML shipped in the same release.
+  // Cached scripts and styles must agree with the HTML shipped in the same release.
   const versions = new Map();
+  const versionAsset = (_, start, src, end) => {
+    const asset = src.slice(src.indexOf('assets/'));
+    if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(output, asset))).digest('hex').slice(0,16));
+    return `${start}${src}?v=${versions.get(asset)}${end}`;
+  };
   for (const name of fs.readdirSync(output, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const file = path.join(output, name);
-    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:docs|site-region|home-i18n|purchase|purchase-core|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
-      const asset = src.slice(src.indexOf('assets/'));
-      if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(output, asset))).digest('hex').slice(0,16));
-      return `${start}${src}?v=${versions.get(asset)}${end}`;
-    });
+    const html = fs.readFileSync(file, 'utf8')
+      .replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:docs|site-region|home-i18n|purchase|purchase-core|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, versionAsset)
+      .replace(/(<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref=")((?:\.\.\/)*\/?assets\/[^"?#]+\.css)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, versionAsset);
     fs.writeFileSync(file, html);
   }
   return output;

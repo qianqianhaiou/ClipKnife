@@ -76,13 +76,14 @@ test('regional rendering preserves markup, script data, attributes and entity se
   assert.throws(() => renderEnglish('<p>手册正文留待翻译</p>', 'manual/index.html'), /Missing English copy/);
 });
 
-test('actual regional builds deliver fixed-language HTML with release-specific language scripts', t => {
+test('actual regional builds deliver fixed-language HTML with content-versioned scripts and styles', t => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-static-language-'));
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     ...documentSources.flatMap(source => ['docs/' + source, 'locales/en/' + source]), 'locales/en/sources.json',
     'docs/assets/docs.js', 'docs/assets/image-dimensions.json',
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/purchase.js', 'docs/assets/purchase-core.js', 'docs/assets/demo/entry.js',
+    ...fs.readdirSync(path.join(root, 'docs/assets'), { recursive: true }).filter(name => name.endsWith('.css')).map(name => 'docs/assets/' + name),
     ...['material-library', 'smart-search', 'video-storyboard'].flatMap(name =>
       [`docs/assets/screenshots/${name}.webp`, `docs/assets/screenshots/en/${name}.webp`]),
     ...['terms', 'refund', 'privacy', 'acceptable-use', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
@@ -91,6 +92,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     fs.copyFileSync(path.join(root, file), path.join(project, file));
   }
   function languageVersion(html) { return html.match(/home-i18n\.js\?v=([a-f0-9]{16})/)?.[1]; }
+  function purchaseStyleVersion(html) { return html.match(/purchase\.css\?v=([a-f0-9]{16})/)?.[1]; }
   for (const edition of ['global', 'cn']) {
     const output = buildRegion(edition, { projectRoot: project });
     for (const route of routes) {
@@ -100,6 +102,13 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
       for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:docs|site-region|home-i18n|purchase|purchase-core|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
         const bytes = fs.readFileSync(path.join(output, src.slice(src.indexOf('assets/'))));
         assert.equal(version, createHash('sha256').update(bytes).digest('hex').slice(0,16));
+      }
+      for (const [tag] of html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)) {
+        const href = tag.match(/\bhref="([^"]+)"/)[1];
+        const url = new URL(href, profiles[edition].origin + '/' + route);
+        if (url.origin !== profiles[edition].origin || !url.pathname.startsWith('/assets/')) continue;
+        const bytes = fs.readFileSync(path.join(output, url.pathname.slice(1)));
+        assert.equal(url.searchParams.get('v'), createHash('sha256').update(bytes).digest('hex').slice(0,16), `${edition}/${route}: ${href}`);
       }
     }
     for (const source of documentSources) {
@@ -131,6 +140,8 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     const purchaseHtml = fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8');
     assert.match(purchaseHtml, /purchase\.js\?v=[a-f0-9]{16}/);
     assert.match(purchaseHtml, /purchase-core\.js\?v=[a-f0-9]{16}/);
+    assert.ok(purchaseStyleVersion(purchaseHtml), 'Checkout CSS must not reuse an unversioned cached URL');
+    assert.deepEqual(fs.readFileSync(path.join(output, 'assets/purchase.css')), fs.readFileSync(path.join(project, 'docs/assets/purchase.css')));
     if (edition === 'global') {
       assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(facts.globalDownloadUrl));
       assert.doesNotMatch(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);
@@ -144,6 +155,20 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   fs.appendFileSync(path.join(project, 'docs/assets/home-i18n.js'), '\n// next release\n');
   buildRegion('global', { projectRoot: project });
   assert.notEqual(languageVersion(fs.readFileSync(path.join(globalRoot, 'index.html'), 'utf8')), previous);
+
+  const previousStyle = purchaseStyleVersion(fs.readFileSync(path.join(globalRoot, 'purchase/index.html'), 'utf8'));
+  const sourcePurchase = path.join(project, 'docs/purchase/index.html');
+  fs.writeFileSync(sourcePurchase, fs.readFileSync(sourcePurchase, 'utf8').replace('assets/purchase.css"', `assets/purchase.css?v=${previousStyle}"`));
+  fs.appendFileSync(path.join(project, 'docs/assets/purchase.css'), '\n.email-field input { min-height: 50px; }\n');
+  for (const edition of ['global', 'cn']) {
+    const output = buildRegion(edition, { projectRoot: project });
+    const changed = fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8');
+    const expected = createHash('sha256').update(fs.readFileSync(path.join(output, 'assets/purchase.css'))).digest('hex').slice(0,16);
+    assert.equal(purchaseStyleVersion(changed), expected);
+    assert.notEqual(expected, previousStyle, 'Changing checkout styles must invalidate the cached CSS URL');
+    buildRegion(edition, { projectRoot: project });
+    assert.equal(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), changed, 'Unchanged styles must keep a stable URL');
+  }
 
   const sourceHome = fs.readFileSync(path.join(project, 'docs/index.html'));
   const upload = buildRegion('global', { projectRoot: project, upload: true });
