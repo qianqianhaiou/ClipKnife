@@ -65,7 +65,22 @@
       (order.provider || 'alipay') === (catalog.provider || 'alipay') && order.mode === catalog.mode &&
       (!order.expiresAt || Date.parse(order.expiresAt) > now));
   }
-  const api = { normalizeBuyerEmail, parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel };
+  function retryAfterSeconds(header, bodyValue, now = Date.now()) {
+    const values = [];
+    if (Number.isSafeInteger(bodyValue) && bodyValue > 0) values.push(bodyValue);
+    if (typeof header === 'string') {
+      const value = header.trim();
+      if (/^\d+$/.test(value)) {
+        const seconds = Number(value);
+        if (Number.isFinite(seconds)) values.push(Math.max(1, seconds));
+      } else if (/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value)) {
+        const time = Date.parse(value);
+        if (Number.isFinite(time)) values.push(Math.max(1, Math.ceil((time - now) / 1000)));
+      }
+    }
+    return Math.min(3600, Math.max(1, values.length ? Math.max(...values) : 60));
+  }
+  const api = { normalizeBuyerEmail, parseReceipt, serializeReceipt, validatePaymentForm, validateCheckoutRedirect, money, canPay, stateLabel, retryAfterSeconds };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ClipKnifePurchase = api;
 })(typeof globalThis === 'object' ? globalThis : this);

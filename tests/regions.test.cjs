@@ -95,10 +95,16 @@ test('Nginx geography is confined to an uncached exact homepage location', () =>
     const config = fs.readFileSync(path.join(dir, edition + '.conf'), 'utf8');
     assert.equal((config.match(/home-location.conf/g) || []).length, 1);
     assert.match(config, /location \/api\//);
-    assert.match(config, /location \^~ \/api\/payments\/ \{ include \/etc\/nginx\/clipknife\/proxy-api\.conf; \}/);
+    assert.equal((config.match(/include \/etc\/nginx\/clipknife\/payment-locations\.conf;/g) || []).length, 2,
+      'website and API host must share payment protections');
     assert.doesNotMatch(config, /location[^\n]*\/api\/payments\/[^\n]*return 503/);
   }
   const geo = fs.readFileSync(path.join(dir, 'geoip2-country.conf'), 'utf8');
   assert.match(geo, /source=\$remote_addr/);
   assert.doesNotMatch(geo, /source=\$http_/);
+  const payments = fs.readFileSync(path.join(dir, 'payment-locations.conf'), 'utf8');
+  assert.match(payments, /location \^~ \/api\/payments\/ \{/);
+  assert.match(payments, /location = \/api\/payments\/notify \{/);
+  assert.match(payments, /location = \/api\/payments\/creem\/notify \{/);
+  assert.doesNotMatch(payments, /ck_region_redirect|return 30[1278]/);
 });

@@ -1,6 +1,13 @@
 (function () {
   'use strict';
   const english = {
+    '操作过于频繁，请稍后重试。': 'Too many requests. Please try again later.',
+    '下单操作过于频繁，请在 {seconds} 秒后重试。': 'Too many purchase requests. Try again in {seconds} seconds.',
+    '付款操作过于频繁，请在 {seconds} 秒后重试。仍可查询订单状态。': 'Too many checkout requests. Try again in {seconds} seconds. You can still check your order.',
+    '订单查询过于频繁，将在 {seconds} 秒后恢复查询。': 'Too many order checks. Checks resume in {seconds} seconds.',
+    '购买入口查询过于频繁，将在 {seconds} 秒后重试。': 'Too many availability checks. Retrying in {seconds} seconds.',
+    '操作过于频繁，请在 {seconds} 秒后重试。订单和凭证已保留。': 'Too many requests. Try again in {seconds} seconds. Your order and receipt are preserved.',
+    '购买服务暂时不可用，请稍后重试或联系客服。订单和凭证已保留。': 'Checkout is temporarily unavailable. Retry later or contact support. Your order and receipt are preserved.',
     '购买邮箱尚未确认，请刷新页面或联系客服。': 'Your purchase email could not be confirmed. Refresh the page or contact support.',
     '正在准备付款，请稍候…': 'Preparing checkout. Please wait…',
     '正在前往付款页面，请稍候…': 'Opening the payment page. Please wait…',

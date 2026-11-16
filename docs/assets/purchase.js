@@ -11,6 +11,55 @@
   let currentMessage = { text: '', error: false };
   let catalogFailed = false;
   let handoffPending = false, handoffTimer = null;
+  const cooldowns = new Map();
+  let cooldownTimer = null, retryCatalog = false, retryQuery = false;
+  const cooldownText = {
+    create: '下单操作过于频繁，请在 {seconds} 秒后重试。',
+    pay: '付款操作过于频繁，请在 {seconds} 秒后重试。仍可查询订单状态。',
+    query: '订单查询过于频繁，将在 {seconds} 秒后恢复查询。',
+    catalog: '购买入口查询过于频繁，将在 {seconds} 秒后重试。',
+    all: '操作过于频繁，请在 {seconds} 秒后重试。订单和凭证已保留。',
+  };
+  function remaining(scope) {
+    return Math.max(0, Math.ceil((Math.max(cooldowns.get(scope) || 0, cooldowns.get('all') || 0) - Date.now()) / 1000));
+  }
+  function requestScope(path, options = {}) {
+    if (path === '/catalog') return 'catalog';
+    if (path === '/orders' && options.method === 'POST') return 'create';
+    if (path.endsWith('/pay')) return 'pay';
+    return 'query';
+  }
+  function rateLimitError() {
+    const error = new Error('操作过于频繁，请稍后重试。');
+    error.rateLimited = true;
+    return error;
+  }
+  function renderCooldown() {
+    for (const [scope, deadline] of cooldowns) if (deadline <= Date.now()) cooldowns.delete(scope);
+    const scopes = remaining('all') ? ['all'] : [...cooldowns.keys()];
+    $('checkout-cooldown').textContent = scopes.map(scope => t(cooldownText[scope], { seconds: remaining(scope) })).join(' ');
+    $('checkout-cooldown').hidden = scopes.length === 0;
+  }
+  function scheduleCooldown() {
+    clearTimeout(cooldownTimer); cooldownTimer = null;
+    if (stopped || document.hidden) return;
+    renderCooldown(); controls();
+    if (cooldowns.size || (!busy && !handoffPending && (retryCatalog || (retryQuery && receipt?.orderId)))) {
+      cooldownTimer = setTimeout(() => {
+        renderCooldown(); controls();
+        const catalogReady = retryCatalog && !remaining('catalog');
+        const queryReady = retryQuery && receipt?.orderId && !remaining('query');
+        if (!busy && !handoffPending && (catalogReady || queryReady)) void task(async () => {
+          if (catalogReady) { retryCatalog = false; await loadCatalog(); }
+          if (receipt?.orderId && !remaining('query') && (queryReady || catalogReady)) {
+            retryQuery = false; polls = 0;
+            render(await request('/orders/' + receipt.orderId));
+          }
+        });
+        scheduleCooldown();
+      }, 1000);
+    }
+  }
   function message(text, error = false) {
     currentMessage = { text, error };
     $('checkout-message').textContent = t(text); $('checkout-message').dataset.error = String(error);
@@ -42,21 +91,41 @@
     } catch { message('浏览器未能读取订单凭证，可在下方恢复订单。', true); }
   }
   async function request(path, options = {}) {
+    const operation = requestScope(path, options);
+    if (remaining(operation)) throw rateLimitError();
     const response = await fetch('/api/payments' + path, {
       ...options, cache: 'no-store', credentials: 'omit', redirect: 'error',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
       headers: { 'content-type': 'application/json', ...(edition ? { 'X-ClipKnife-Edition': edition } : {}), ...(receipt ? { authorization: 'Bearer ' + receipt.token } : {}) },
     });
+    // The reverse proxy may return HTML and omit edition headers. Never treat a
+    // 429 payload as a catalog/order, even when it contains a success-shaped body.
+    if (response.status === 429) {
+      let body = null;
+      try { body = await response.json(); } catch { /* Proxy error pages are not JSON. */ }
+      const claimedScope = body?.code === 'PAYMENT_RATE_LIMITED' ? body.data?.scope : null;
+      const scope = claimedScope === operation ? operation : 'all';
+      const seconds = core.retryAfterSeconds(response.headers.get('Retry-After'), body?.data?.retryAfterSeconds);
+      cooldowns.set(scope, Math.max(cooldowns.get(scope) || 0, Date.now() + seconds * 1000));
+      if (operation === 'catalog') retryCatalog = true;
+      if (operation === 'query' || (scope === 'all' && receipt?.orderId)) retryQuery = true;
+      if (remaining('query')) clearTimeout(timer);
+      renderCooldown(); scheduleCooldown();
+      throw rateLimitError();
+    }
     const contentType = response.headers.get('content-type') || '';
     if (path === '/catalog' && (response.status === 404 || !contentType.includes('application/json'))) {
       throw new Error('购买服务暂时不可用，请稍后重试或联系客服。');
+    }
+    if (!contentType.includes('application/json')) throw new Error('购买入口暂未开放，请先免费下载体验。');
+    const body = await response.json();
+    if (response.status === 503 && body?.code === 'PAYMENT_CLIENT_IP_UNAVAILABLE') {
+      throw new Error('购买服务暂时不可用，请稍后重试或联系客服。订单和凭证已保留。');
     }
     const responseEdition = response.headers.get('X-ClipKnife-Edition');
     if ((edition === 'global' && responseEdition !== 'global') || (edition === 'cn' && responseEdition && responseEdition !== 'cn')) {
       throw new Error('购买入口暂未开放，请先免费下载体验。');
     }
-    if (!contentType.includes('application/json')) throw new Error('购买入口暂未开放，请先免费下载体验。');
-    const body = await response.json();
     if (!response.ok || body.code !== 'OK') {
       if (path === '/orders' && Object.hasOwn(body.data?.fields || {}, 'buyerEmail') &&
           ['VALIDATION_ERROR', 'PAYMENT_CONFLICT'].includes(body.code)) {
@@ -67,7 +136,7 @@
       }
       const errors = {
         PAYMENT_UNAVAILABLE: '购买入口暂未开放，请先免费下载体验。',
-        PAYMENT_RATE_LIMITED: '创建订单过于频繁，请稍后再试。',
+        PAYMENT_CLIENT_IP_UNAVAILABLE: '购买服务暂时不可用，请稍后重试或联系客服。订单和凭证已保留。',
         NOT_FOUND: '订单不存在或凭证无效，请检查订单凭证和支付环境。',
         FORBIDDEN: '付款来源不受信任，请从官网重新打开购买页。',
         PAYMENT_CONFLICT: '订单状态或商品配置已变化，请刷新订单或联系支持。',
@@ -76,18 +145,19 @@
       };
       throw new Error(Object.hasOwn(errors, body.code) ? errors[body.code] : '暂时无法处理请求，请稍后再试。');
     }
+    if (operation === 'query') retryQuery = false;
     return body.data;
   }
   function controls() {
     const locked = busy || handoffPending;
-    $('create-order').disabled = locked || !catalog?.available || catalog.buyerEmailRequired !== true;
+    $('create-order').disabled = locked || Boolean(remaining('create')) || !catalog?.available || catalog.buyerEmailRequired !== true;
     $('buyer-email').disabled = locked;
-    $('reload-catalog').disabled = locked;
-    $('pay-order').disabled = locked || !core.canPay(order, catalog);
+    $('reload-catalog').disabled = locked || Boolean(remaining('catalog'));
+    $('pay-order').disabled = locked || Boolean(remaining('pay')) || !core.canPay(order, catalog);
     $('pay-order').setAttribute('aria-busy', String(locked));
-    $('refresh-order').disabled = locked;
-    $('new-order').disabled = locked;
-    $('restore-form').querySelector('button').disabled = locked;
+    $('refresh-order').disabled = locked || Boolean(remaining('query'));
+    $('new-order').disabled = locked || Boolean(remaining('create'));
+    $('restore-form').querySelector('button').disabled = locked || Boolean(remaining('query'));
   }
   function clearHandoff() {
     clearTimeout(handoffTimer); handoffTimer = null; handoffPending = false;
@@ -137,31 +207,33 @@
   }
   function schedule() {
     clearTimeout(timer);
-    if (!stopped && !handoffPending && !document.hidden && order?.state === 'pending' && polls < 24) timer = setTimeout(() => { polls++; void refresh(); }, 5000);
+    if (!stopped && !handoffPending && !document.hidden && !remaining('query') && order?.state === 'pending' && polls < 24) timer = setTimeout(() => { polls++; void refresh(); }, 5000);
   }
-  async function task(action) {
-    if (busy || stopped || handoffPending) return;
+  async function task(action, scope) {
+    if (busy || stopped || handoffPending || (scope && remaining(scope))) return;
     busy = true; controls();
     try { await action(); } catch (error) { if (!stopped) {
       clearHandoff();
       if (!catalog) { catalogFailed = true; renderCatalog(); }
       if (error?.field === 'buyerEmail') emailError(i18n.errorSource(error));
-      message(i18n.errorSource(error), true);
+      if (error?.rateLimited) {
+        if (currentMessage.text === '正在准备付款，请稍候…') message('');
+      } else message(i18n.errorSource(error), true);
     } }
     finally { busy = false; if (!stopped) {
-      controls(); schedule();
+      controls(); schedule(); scheduleCooldown();
       if (!$('create-order-form').hidden && !$('buyer-email-error').hidden) $('buyer-email').focus();
     } }
   }
   async function refresh() {
-    if (!receipt?.orderId || busy) { schedule(); return; }
+    if (!receipt?.orderId || busy || remaining('query')) { schedule(); return; }
     await task(async () => render(await request('/orders/' + receipt.orderId)));
     schedule();
   }
   $('buyer-email').addEventListener('input', () => emailError());
   $('create-order-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (busy || stopped || handoffPending || order || !catalog?.available || catalog.buyerEmailRequired !== true) return;
+    if (busy || stopped || handoffPending || remaining('create') || order || !catalog?.available || catalog.buyerEmailRequired !== true) return;
     let buyerEmail;
     try { buyerEmail = core.normalizeBuyerEmail($('buyer-email').value); }
     catch (error) { emailError(i18n.errorSource(error)); $('buyer-email').focus(); return; }
@@ -210,20 +282,20 @@
     const form = document.createElement('form'); form.id = 'alipay-submit-form'; form.method = 'POST'; form.action = checked.action;
     for (const field of checked.fields) { const input = document.createElement('input'); input.type = 'hidden'; input.name = field.name; input.value = field.value; form.append(input); }
     document.body.append(form); beginHandoff(); HTMLFormElement.prototype.submit.call(form);
-  }));
+  }, 'pay'));
   document.addEventListener('securitypolicyviolation', (event) => {
     if (handoffPending && event.effectiveDirective === 'form-action' && event.disposition === 'enforce') {
       // Never expose blockedURI: the signed gateway URL can contain payment parameters.
       failHandoff('浏览器安全策略阻止了付款跳转，请联系支持。若已扣款，请勿重复付款。');
     }
   });
-  $('refresh-order').addEventListener('click', () => { currentMessage = { text: '', error: false }; polls = 0; void refresh(); });
+  $('refresh-order').addEventListener('click', () => { if (remaining('query')) return; currentMessage = { text: '', error: false }; polls = 0; void refresh(); });
   $('copy-code').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('activation-code').textContent); message('激活码已复制。'); }
     catch { message('请选中激活码手动复制。'); $('activation-code').focus(); }
   });
   $('new-order').addEventListener('click', () => {
-    if (!order || !['paid', 'closed', 'refunded'].includes(order.state)) return;
+    if (busy || stopped || handoffPending || remaining('create') || !order || !['paid', 'closed', 'refunded'].includes(order.state)) return;
     const wasClosed = order.state === 'closed';
     try { localStorage.removeItem(storageKey); } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
     receipt = null; order = null; polls = 0; clearTimeout(timer);
@@ -241,14 +313,17 @@
       const previous = receipt; receipt = restored;
       try { const current = await request('/orders/' + restored.orderId); persist(restored); render(current); $('restore-receipt').value = ''; polls = 0; }
       catch (error) { receipt = previous; throw error; }
-    });
+    }, 'query');
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { polls = 0; void refresh(); } else clearTimeout(timer); });
-  window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); clearHandoff(); controller.abort(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { polls = 0; scheduleCooldown(); void refresh(); }
+    else { clearTimeout(timer); clearTimeout(cooldownTimer); }
+  });
+  window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); clearTimeout(cooldownTimer); clearHandoff(); controller.abort(); });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     controller = new AbortController(); stopped = false; busy = false; polls = 0;
-    clearHandoff(); currentMessage = { text: '', error: false }; loadReceipt(); controls(); void refresh();
+    clearHandoff(); currentMessage = { text: '', error: false }; loadReceipt(); scheduleCooldown(); void refresh();
   });
   async function loadCatalog() {
     catalog = null;
@@ -298,12 +373,13 @@
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
-  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; await loadCatalog(); if (receipt?.orderId) render(await request('/orders/' + receipt.orderId)); }));
+  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await loadCatalog(); if (receipt?.orderId && !remaining('query')) render(await request('/orders/' + receipt.orderId)); }, 'catalog'));
   document.addEventListener('clipknife:languagechange', () => {
     const previousMessage = currentMessage;
     renderCatalog();
     if (order) render(order);
     message(previousMessage.text, previousMessage.error);
+    renderCooldown();
   });
   loadReceipt();
   void task(async () => {

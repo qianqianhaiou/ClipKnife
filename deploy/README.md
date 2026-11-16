@@ -81,15 +81,17 @@ node scripts/check-regions.cjs --upload
 
 ## Nginx / 宝塔
 
-不要整体覆盖宝塔现有配置。先受控备份 `nginx -T`，按模板合并到准确站点，并替换证书、站点目录和 include 路径。每台仅启用自己的 `cn.conf` 或 `global.conf`；模板中的 3000 端口代理至本机对应 Bun 服务。
+不要整体覆盖宝塔现有配置。先受控备份 `nginx -T`，按模板合并到准确站点，并替换证书、站点目录和 include 路径。每台仅启用自己的 `cn.conf` 或 `global.conf`；`proxy-api.conf` 中的 3000 是示例，必须替换成本区 Bun 的实际 `PORT`（已使用 5667 时继续使用 5667）。
 
 1. 安装与现有 Nginx 匹配的 `ngx_http_geoip2_module`，准备合法取得的 GeoIP2/GeoLite2 国家数据库并定期更新。如使用动态模块，`load_module` 位于配置最外层。
-2. 在 `http {}` 中依次 include [geoip2-country.conf](nginx/geoip2-country.conf)、[region-maps.conf](nginx/region-maps.conf)，每份只引入一次。
-3. 复制 [home-location.conf](nginx/home-location.conf)、[proxy-api.conf](nginx/proxy-api.conf) 到受控 include 目录。
-4. 上海参考 [cn.conf](nginx/cn.conf)，硅谷参考 [global.conf](nginx/global.conf)。证书覆盖 apex/www 和 API 子域；宝塔现有证书续期及 ACME 验证 location 要保留。
+2. 在 `http {}` 中依次 include [geoip2-country.conf](nginx/geoip2-country.conf)、[region-maps.conf](nginx/region-maps.conf)、[payment-limits.conf](nginx/payment-limits.conf)，每份只引入一次。没有 GeoIP2 时也必须加载支付限流配置。
+3. 复制 [home-location.conf](nginx/home-location.conf)、[proxy-api.conf](nginx/proxy-api.conf)、[payment-protection.conf](nginx/payment-protection.conf)、[payment-locations.conf](nginx/payment-locations.conf) 到受控 include 目录。
+4. 上海参考 [cn.conf](nginx/cn.conf)，硅谷参考 [global.conf](nginx/global.conf)。官网与 API 域的 HTTPS `server {}` 均 include `payment-locations.conf`，替换旧支付 location，不要重复定义。证书覆盖 apex/www 和 API 子域；宝塔现有证书续期及 ACME 验证 location 要保留。
 5. 执行 `nginx -t`，通过后 reload，再逐项验收，不直接 restart 中断服务。
 
 官网配置中明确包含 `location ^~ /api/payments/`，同源购买目录、订单和回调都转发至本区 Bun 服务。该路径不得被静态 `try_files`、SPA fallback 或地区跳转接管。仅部署 HTML 不会修复 `/api/payments/catalog` 的 404；必须同时核对准确站点的代理 include 及后端运行状态，不能用前端假目录代替真实接口。
+
+本轮支付防滥用还需要配套服务端、官网和 Nginx 一起发布。完整增量配置、可信 IP、回调隔离、日志处理和回滚步骤见 [支付限流部署](payment-protection.md)。
 
 若暂未安装 GeoIP2，先不用 `geoip2-country.conf`，在 `http {}` 定义 `map $remote_addr $clipknife_country { default ZZ; }`，两站和手动地区切换仍能工作，自动地区识别不启用。不能伪称已完成 GeoIP 实测。
 

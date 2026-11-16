@@ -3,6 +3,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const core = require('../docs/assets/purchase-core.js');
 
+test('rate-limit delay uses the longer valid hint and safely bounds invalid values and HTTP dates', () => {
+  const now = Date.UTC(2026, 10, 16, 0, 0);
+  for (const [header, body, expected] of [
+    [null, undefined, 60], ['bad header', -1, 60], ['-5', 0, 60], ['1.5', '20', 60],
+    ['20', 3, 20], ['3', 20, 20], [' 20 ', 4, 20], ['0', undefined, 1],
+    ['999999999999999999999999', undefined, 3600], [null, 9999, 3600],
+    [null, Infinity, 60], ['1', 1.5, 1], ['NaN', {}, 60],
+    [new Date(now + 11000).toUTCString(), 3, 11], [new Date(now + 11000).toUTCString(), 20, 20],
+    [new Date(now - 11000).toUTCString(), undefined, 1], ['2026-11-16', undefined, 60],
+  ]) assert.equal(core.retryAfterSeconds(header, body, now), expected, JSON.stringify([header, body]));
+});
+
 test('buyer email normalization preserves the local part and validates transport-safe lengths and labels', () => {
   assert.equal(core.normalizeBuyerEmail('  Creator+license@EXAMPLE.COM  '), 'Creator+license@example.com');
   assert.equal(core.normalizeBuyerEmail('owner@xn--bcher-kva.example'), 'owner@xn--bcher-kva.example');

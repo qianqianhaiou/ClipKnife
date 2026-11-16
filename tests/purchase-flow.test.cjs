@@ -14,7 +14,7 @@ function alipayForm(order) {
 }
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
   const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
@@ -35,6 +35,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   dom.window.ClipKnifePurchase = { ...core,
     stateLabel: order => core.stateLabel(order, ClockDate.now()),
     canPay: (order, catalog) => core.canPay(order, catalog, ClockDate.now()),
+    retryAfterSeconds: (header, body) => core.retryAfterSeconds(header, body, ClockDate.now()),
   };
   dom.window.location = { assign: (url) => redirects.push(url) };
   dom.window.localStorage.removeItem = key => storage.delete(key);
@@ -87,6 +88,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     navigator: { clipboard: { writeText: async () => {} } },
     fetch: async (path, options) => {
       calls.push({ path, options });
+      const override = respond ? await respond(path, options) : null;
+      if (override) return override;
       const responseEdition = serverEdition === undefined ? dom.window.ClipKnifeSite.edition : serverEdition;
       if (networkError) throw new TypeError('Failed to fetch');
       if (path.endsWith('/catalog') && (catalogStatus !== 200 || !catalogJson)) return new Response(catalogJson ? JSON.stringify({ code: 'INTERNAL_ERROR' }) : '<html>404 Not Found</html>', { status: catalogStatus, headers: { 'content-type': catalogJson ? 'application/json' : 'text/html' } });
@@ -129,7 +132,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     }
     throw new Error('Fixture timer loop exceeded its limit');
   };
-  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay, releaseCreate,
+  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay, releaseCreate, timers,
+    respond: value => { respond = value; },
     available: (value) => { available = value; },
     catalogResponse: (status, json = true) => { catalogStatus = status; catalogJson = json; },
     serverError: value => { serverError = value; },
@@ -139,6 +143,234 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     cspViolation: (event = {}) => dom.document.dispatchEvent({ type: 'securitypolicyviolation', effectiveDirective: 'form-action', violatedDirective: 'form-action', disposition: 'enforce', ...event }),
   };
 }
+
+function limited(scope, seconds, header) {
+  return Response.json({ code: 'PAYMENT_RATE_LIMITED', message: 'private server detail', data: { scope, retryAfterSeconds: seconds } },
+    { status: 429, headers: header === undefined ? {} : { 'Retry-After': header } });
+}
+
+test('create cooldown preserves the email and idempotency token, blocks repeated submits and never auto-creates', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    const f = fixture({ provider, edition, language }); await f.settle();
+    f.respond(path => path === '/api/payments/orders' ? limited('create', 3, '10') : null);
+    await f.submit('create-order-form');
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const receipt = f.storage.get(key), calls = f.calls.length;
+    assert.equal(f.nodes.get('buyer-email').value, 'creator@example.com');
+    assert.equal(f.nodes.get('buyer-email').disabled, false);
+    assert.equal(f.nodes.get('create-order').disabled, true);
+    assert.equal(f.nodes.get('reload-catalog').disabled, false);
+    assert.equal(f.nodes.get('refresh-order').disabled, false);
+    assert.equal(f.nodes.get('order-panel').hidden, true);
+    assert.match(f.nodes.get('checkout-cooldown').textContent, language === 'en' ? /purchase requests.*10 seconds/ : /下单.*10 秒/);
+    assert.equal(f.nodes.get('checkout-cooldown').getAttribute('aria-live'), 'off');
+    await f.advance(4000);
+    for (let index = 0; index < 4; index++) { await f.submit('create-order-form'); await f.dispatchClick('create-order'); }
+    assert.equal(f.calls.length, calls);
+    assert.match(f.nodes.get('checkout-cooldown').textContent, /6/);
+    f.respond(null); await f.advance(6000);
+    assert.equal(f.calls.length, calls, 'A cooldown must never retry an order-creation POST');
+    assert.equal(f.storage.get(key), receipt);
+    assert.equal(f.nodes.get('checkout-cooldown').hidden, true);
+    assert.equal(f.nodes.get('create-order').disabled, false);
+    await f.submit('create-order-form');
+    assert.equal(JSON.parse(f.storage.get(key)).token, JSON.parse(receipt).token);
+    assert.equal(f.nodes.get('order-email').textContent, 'creator@example.com');
+  }
+});
+
+test('payment cooldown leaves order checks available and does not reset its deadline or auto-submit', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    const f = fixture({ provider, edition, language, restored: true }); await f.settle();
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const receipt = f.storage.get(key);
+    f.respond(path => path.endsWith('/pay') ? limited('pay', 12, '8') : null);
+    await f.click('pay-order');
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    assert.equal(f.nodes.get('refresh-order').disabled, false);
+    assert.equal(f.nodes.get('restore-form').querySelector('button').disabled, false);
+    assert.equal(f.nodes.get('save-receipt').disabled, undefined);
+    assert.match(f.nodes.get('checkout-cooldown').textContent, language === 'en' ? /checkout requests.*12 seconds.*check your order/ : /付款.*12 秒.*查询订单/);
+    await f.click('refresh-order');
+    await f.advance(5000);
+    assert.ok(f.calls.filter(call => call.path === '/api/payments/orders/' + f.order.id).length >= 3, 'Polling continues during a pay-only cooldown');
+    for (let index = 0; index < 3; index++) await f.dispatchClick('pay-order');
+    assert.match(f.nodes.get('checkout-cooldown').textContent, /7/);
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+    assert.equal(f.storage.get(key), receipt);
+    assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+    assert.equal(f.nodes.get('order-email').textContent, 'creator@example.com');
+    f.respond(null); await f.advance(7000);
+    assert.equal(f.nodes.get('pay-order').disabled, false);
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+    await f.click('pay-order');
+    assert.equal(f.submissions.length + f.redirects.length, 1);
+  }
+});
+
+test('query cooldown pauses polling, manual checks and restore without blocking payment or erasing delivery', async () => {
+  const f = fixture({ provider: 'alipay', edition: 'cn', restored: true }); await f.settle();
+  const receipt = f.storage.get('clipknife-payment-v1');
+  f.respond(path => path === '/api/payments/orders/' + f.order.id ? limited('query', 12) : null);
+  await f.click('refresh-order');
+  const calls = f.calls.length;
+  assert.equal(f.nodes.get('refresh-order').disabled, true);
+  assert.equal(f.nodes.get('restore-form').querySelector('button').disabled, true);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.equal(f.nodes.get('reload-catalog').disabled, false);
+  f.nodes.get('restore-receipt').value = 'CK' + 'b'.repeat(32) + ':' + 'B'.repeat(43);
+  await f.submit('restore-form'); await f.dispatchClick('refresh-order'); await f.advance(11000);
+  assert.equal(f.calls.length, calls);
+  assert.equal(f.storage.get('clipknife-payment-v1'), receipt);
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /1 秒/);
+  f.order.state = 'paid'; f.order.activationCode = 'fixture-activation-code';
+  f.respond(null); await f.advance(1000);
+  assert.equal(f.calls.length, calls + 1);
+  assert.equal(f.nodes.get('activation-code').textContent, 'fixture-activation-code');
+  assert.equal(f.nodes.get('checkout-cooldown').hidden, true);
+  f.respond(path => path === '/api/payments/orders/' + f.order.id ? limited('query', 5) : null);
+  await f.click('refresh-order');
+  assert.equal(f.nodes.get('activation-code').textContent, 'fixture-activation-code');
+  assert.equal(f.nodes.get('copy-code').hidden, false);
+  assert.equal(f.storage.get('clipknife-payment-v1'), receipt);
+});
+
+test('a proxy HTML 429 with an HTTP-date blocks all submissions before edition checks and keeps the order', async () => {
+  const f = fixture({ provider: 'creem', edition: 'global', language: 'en', restored: true }); await f.settle();
+  const receipt = f.storage.get('clipknife-payment-global-v1');
+  f.respond(path => path.endsWith('/pay') ? new Response('<html>Too many requests</html>', {
+    status: 429, headers: { 'content-type': 'text/html', 'Retry-After': new Date(Date.UTC(2026, 10, 16, 0, 0, 5)).toUTCString() },
+  }) : null);
+  await f.click('pay-order');
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /5 seconds/);
+  assert.equal(f.nodes.get('refresh-order').disabled, true);
+  assert.equal(f.nodes.get('reload-catalog').disabled, true);
+  assert.equal(f.nodes.get('new-order').disabled, true);
+  assert.equal(f.nodes.get('pay-order').disabled, true);
+  const calls = f.calls.length;
+  await f.dispatchClick('pay-order'); await f.dispatchClick('refresh-order'); await f.dispatchClick('reload-catalog');
+  await f.advance(4000); assert.equal(f.calls.length, calls);
+  assert.equal(f.storage.get('clipknife-payment-global-v1'), receipt);
+  assert.doesNotMatch(f.nodes.get('checkout-message').textContent, /not open/i);
+  f.respond(null); await f.advance(1000);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+});
+
+test('initial proxy rate limiting retries catalog after the default cooldown and restores the saved order', async () => {
+  const f = fixture({ provider: 'creem', edition: 'global', language: 'en', restored: true,
+    respond: () => new Response('not JSON', { status: 429, headers: { 'content-type': 'text/html' } }) });
+  await f.settle();
+  const receipt = f.storage.get('clipknife-payment-global-v1');
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /60 seconds/);
+  await f.dispatchClick('reload-catalog'); await f.advance(59000);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.nodes.get('create-order').disabled, true);
+  f.respond(null); await f.advance(1000);
+  assert.equal(f.calls.length, 3, 'Catalog then saved order must recover without a POST');
+  assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.equal(f.storage.get('clipknife-payment-global-v1'), receipt);
+  assert.ok(f.calls.every(call => !call.options.method || call.options.method === 'GET'));
+});
+
+test('catalog-specific rate limiting recovers availability and unknown or success-shaped 429s cannot become orders', async () => {
+  const f = fixture({ respond: () => limited('catalog', 2) }); await f.settle();
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /购买入口.*2 秒/);
+  assert.equal(f.nodes.get('refresh-order').disabled, false);
+  f.respond(null); await f.advance(2000);
+  assert.equal(f.nodes.get('create-order').disabled, false);
+  for (const body of [
+    { code: 'OK', data: { id: f.order.id, state: 'paid', activationCode: 'untrusted' } },
+    { code: 'PAYMENT_RATE_LIMITED', data: { scope: 'unexpected', retryAfterSeconds: -1 } },
+    { code: 'PAYMENT_RATE_LIMITED', data: { scope: 'query', retryAfterSeconds: 0 } },
+  ]) {
+    const g = fixture({ edition: 'global', language: 'en' }); await g.settle();
+    g.respond(path => path.endsWith('/orders') ? Response.json(body, { status: 429 }) : null);
+    await g.click('create-order');
+    assert.match(g.nodes.get('checkout-cooldown').textContent, /60 seconds/);
+    assert.equal(g.nodes.get('reload-catalog').disabled, true);
+    assert.equal(g.nodes.get('order-panel').hidden, true);
+    assert.equal(g.nodes.get('activation-code').textContent, '');
+    assert.equal(JSON.parse(g.storage.get('clipknife-payment-global-v1')).orderId, undefined);
+  }
+});
+
+test('cooldown timers stop while hidden and on pagehide, then resume without duplicate requests', async () => {
+  const f = fixture({ restored: true }); await f.settle();
+  f.respond(path => path === '/api/payments/orders/' + f.order.id ? limited('query', 10) : null);
+  await f.click('refresh-order'); await f.advance(2000);
+  f.document.hidden = true; f.document.dispatchEvent({ type: 'visibilitychange' });
+  const calls = f.calls.length;
+  assert.equal(f.timers.size, 0);
+  f.respond(null); await f.advance(12000);
+  assert.equal(f.calls.length, calls);
+  f.document.hidden = false; f.document.dispatchEvent({ type: 'visibilitychange' }); await f.settle();
+  assert.equal(f.calls.length, calls + 1);
+  await f.advance(1000); assert.equal(f.calls.length, calls + 1);
+  f.respond(path => path === '/api/payments/orders/' + f.order.id ? limited('query', 10) : null);
+  await f.click('refresh-order');
+  const beforeHide = f.calls.length;
+  f.dispatchWindow('pagehide', { persisted: true });
+  assert.equal(f.timers.size, 0);
+  f.respond(null); await f.advance(12000);
+  assert.equal(f.calls.length, beforeHide);
+  f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+  assert.equal(f.calls.length, beforeHide + 1);
+  assert.equal(f.nodes.get('checkout-cooldown').hidden, true);
+});
+
+test('IP-unavailable errors are localized and preserve the receipt, order and entered email', async () => {
+  for (const [edition, language] of [['cn', 'zh-CN'], ['global', 'en']]) {
+    const f = fixture({ edition, language, restored: true }); await f.settle();
+    const key = edition === 'cn' ? 'clipknife-payment-v1' : 'clipknife-payment-global-v1';
+    const receipt = f.storage.get(key);
+    f.respond(path => path.endsWith('/pay') ? Response.json({ code: 'PAYMENT_CLIENT_IP_UNAVAILABLE', message: 'private detail' }, { status: 503 }) : null);
+    await f.click('pay-order');
+    assert.match(f.nodes.get('checkout-message').textContent, language === 'en' ? /temporarily unavailable.*preserved/ : /暂时不可用.*已保留/);
+    assert.equal(f.storage.get(key), receipt);
+    assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+    assert.equal(f.nodes.get('buyer-email').value, 'creator@example.com');
+    assert.equal(f.redirects.length + f.submissions.length, 0);
+    assert.equal(f.nodes.get('checkout-cooldown').hidden, true);
+  }
+});
+
+test('independent payment and query cooldowns expire separately and keep both messages through rendering', async () => {
+  const f = fixture({ restored: true, language: 'en' }); await f.settle();
+  f.respond(path => path.endsWith('/pay') ? limited('pay', 10) : path === '/api/payments/orders/' + f.order.id ? limited('query', 3) : null);
+  await f.click('pay-order'); await f.click('refresh-order');
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /checkout requests.*10 seconds.*order checks.*3 seconds/);
+  f.document.dispatchEvent({ type: 'clipknife:languagechange' });
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /checkout requests.*order checks/);
+  const before = f.calls.length;
+  f.respond(null); await f.advance(3000);
+  assert.equal(f.calls.length, before + 1);
+  assert.equal(f.nodes.get('refresh-order').disabled, false);
+  assert.equal(f.nodes.get('pay-order').disabled, true);
+  assert.match(f.nodes.get('checkout-cooldown').textContent, /checkout requests.*7 seconds/);
+  assert.doesNotMatch(f.nodes.get('checkout-cooldown').textContent, /order checks/);
+  await f.advance(7000);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+});
+
+test('an expiring query cooldown waits for an existing payment request and never defeats the busy lock', async () => {
+  const f = fixture({ restored: true, deferPay: true, badRedirect: true }); await f.settle();
+  f.respond(path => path === '/api/payments/orders/' + f.order.id ? limited('query', 2) : null);
+  await f.click('refresh-order');
+  f.respond(null); await f.click('pay-order');
+  const calls = f.calls.length;
+  await f.advance(4000);
+  assert.equal(f.calls.length, calls);
+  assert.equal(f.nodes.get('refresh-order').disabled, true, 'An in-flight checkout still owns the busy lock');
+  await f.dispatchClick('pay-order'); await f.dispatchClick('refresh-order');
+  assert.equal(f.calls.length, calls);
+  f.releasePay(); await f.settle(); await f.advance(1000);
+  assert.equal(f.calls.length, calls + 1, 'Deferred query resumes after the pending request settles');
+  assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+  assert.equal(f.nodes.get('checkout-cooldown').hidden, true);
+});
 
 test('both storefronts bind the required email to the server order without storing it in receipts or URLs', async () => {
   for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
