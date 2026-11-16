@@ -336,3 +336,7 @@ Confirm that the tool is installed and your GPU supports Vulkan. Image upscaling
 ### Does text-to-speech input remain in task records after a failure?
 
 No. Task Center stores necessary information such as tool, voice, progress, result files and errors, not the input text. WAV files generated from the tool are saved in the application-managed toolbox output directory. Listen under "Recent outputs" or show them in their folder.
+
+## Do external agents need Skills after connecting to MCP?
+
+No. MCP provides tools and enforces permissions; a Skill guides the agent in combining tools for tasks such as search, analysis, voice generation and editing. Installing a Skill does not expand access. The tools available in your ClipKnife version and the current authorization determine what the agent can do. Follow your client's supported installation method and keep MCP tokens separate from workflow files that you share.
