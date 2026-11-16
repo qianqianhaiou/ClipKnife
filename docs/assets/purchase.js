@@ -12,6 +12,7 @@
   pinOrderUrl(selectedOrderId);
   let controller = new AbortController();
   let receipt = null, order = null, catalog = null, busy = false, timer = null, polls = 0, stopped = false;
+  let recovery = null;
   let currentMessage = { text: '', error: false };
   let catalogFailed = false;
   let handoffPending = false, handoffTimer = null;
@@ -57,7 +58,7 @@
           if (catalogReady) { retryCatalog = false; await loadCatalog(); }
           if (receipt?.orderId && !remaining('query') && (queryReady || catalogReady)) {
             retryQuery = false; polls = 0;
-            render(await request('/orders/' + receipt.orderId));
+            await queryCurrentOrder();
           }
         });
         scheduleCooldown();
@@ -122,6 +123,7 @@
     return null;
   }
   function loadReceipt() {
+    const requestedId = selectedOrderId;
     try {
       let tab = null, tabUnavailable = false;
       try { tab = window.sessionStorage.getItem(tabKey); } catch { tabUnavailable = true; }
@@ -135,7 +137,6 @@
             if (receipt) break;
           }
         }
-        if (!receipt) message('未找到此订单的本地凭证，请使用已保存的凭证恢复或联系客服。', true);
       } else {
         // A present "null" is an intentionally empty tab, not permission to
         // load a different tab's latest order after reload/history navigation.
@@ -156,7 +157,47 @@
       $('copy-code').hidden = true; $('delivery-panel').hidden = true;
       $('checkout-title').textContent = t(receipt?.orderId ? '正在查询订单…' : '购买买断授权');
     }
+    if (!order) {
+      recovery = receipt?.orderId ? { id: receipt.orderId, reason: 'checking' }
+        : requestedId !== null ? { id: /^(?:CK|CR)[a-f0-9]{32}$/.test(requestedId) ? requestedId : '', reason: 'missing' } : null;
+      renderRecovery();
+    }
     renderHistory();
+  }
+  function renderRecovery() {
+    $('recovery-entry').hidden = !recovery;
+    if (!recovery) {
+      if (!order) { $('create-order-form').hidden = false; $('checkout-title').textContent = t('购买买断授权'); }
+      return;
+    }
+    $('create-order-form').hidden = true;
+    $('order-panel').hidden = true;
+    $('checkout-title').textContent = t('恢复已有订单');
+    $('recovery-order-id').textContent = recovery.id || t('未提供有效订单号');
+    const descriptions = {
+      checking: '正在恢复之前的订单，请稍候。',
+      missing: '此链接指向一笔已有订单，但当前浏览器没有对应凭证。请回到原购买浏览器，或在下方使用已保存的凭证恢复。',
+      unavailable: '暂时无法恢复之前的订单。请重新查询，或在下方使用订单凭证恢复、联系客服核对。此提示不代表付款失败。',
+    };
+    $('recovery-message').textContent = t(descriptions[recovery.reason]);
+    $('retry-recovery').hidden = !receipt?.orderId;
+    $('save-recovery-receipt').hidden = !receipt?.orderId;
+  }
+  async function queryCurrentOrder() {
+    if (!receipt?.orderId) return;
+    const querying = receipt;
+    try {
+      const current = await request('/orders/' + querying.orderId, {}, querying);
+      if (current.id !== querying.orderId) throw new Error('订单不存在或凭证无效，请检查订单凭证和支付环境。');
+      if (!stopped && receipt === querying) render(current);
+    } catch (error) {
+      if (!stopped && !order && receipt === querying && recovery) {
+        recovery.reason = 'unavailable'; renderRecovery();
+        message('');
+        return;
+      }
+      throw error;
+    }
   }
   function renderHistory() {
     const list = $('local-order-list');
@@ -255,7 +296,7 @@
   }
   function controls() {
     const locked = busy || handoffPending;
-    $('create-order').disabled = locked || Boolean(remaining('create')) || !catalog?.available || catalog.buyerEmailRequired !== true;
+    $('create-order').disabled = locked || Boolean(recovery) || Boolean(remaining('create')) || !catalog?.available || catalog.buyerEmailRequired !== true;
     $('buyer-email').disabled = locked;
     $('reload-catalog').disabled = locked || Boolean(remaining('catalog'));
     $('pay-order').disabled = locked || Boolean(remaining('pay')) || !core.canPay(order, catalog);
@@ -263,6 +304,8 @@
     $('refresh-order').disabled = locked || Boolean(remaining('query'));
     $('new-order').disabled = locked || Boolean(remaining('create'));
     $('restore-form').querySelector('button').disabled = locked || Boolean(remaining('query'));
+    $('retry-recovery').disabled = locked || !receipt?.orderId || Boolean(remaining('query'));
+    $('start-new-purchase').disabled = locked || Boolean(remaining('create'));
     for (const button of historyButtons) button.disabled = locked || Boolean(remaining('query'));
   }
   function clearHandoff() {
@@ -282,6 +325,7 @@
   function render(current) {
     if (order?.id !== current.id) currentMessage = { text: '', error: false };
     order = current;
+    recovery = null; renderRecovery();
     renderAvailability();
     $('create-order-form').hidden = true;
     $('checkout-title').textContent = t(current.state === 'closed' ? '订单已关闭' : '订单已创建');
@@ -320,7 +364,10 @@
     busy = true; controls();
     try { await action(); } catch (error) { if (!stopped) {
       clearHandoff();
-      if (!catalog) { catalogFailed = true; renderCatalog(); }
+      if (!catalog) {
+        catalogFailed = true; renderCatalog();
+        if (recovery) { recovery.reason = 'unavailable'; renderRecovery(); }
+      }
       if (error?.field === 'buyerEmail') emailError(i18n.errorSource(error));
       if (error?.rateLimited) {
         if (currentMessage.text === '正在准备付款，请稍候…') message('');
@@ -333,13 +380,13 @@
   }
   async function refresh() {
     if (!receipt?.orderId || busy || remaining('query')) { schedule(); return; }
-    await task(async () => render(await request('/orders/' + receipt.orderId)));
+    await task(queryCurrentOrder);
     schedule();
   }
   $('buyer-email').addEventListener('input', () => emailError());
   $('create-order-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (busy || stopped || handoffPending || remaining('create') || order || !catalog?.available || catalog.buyerEmailRequired !== true) return;
+    if (busy || stopped || handoffPending || remaining('create') || recovery || order || !catalog?.available || catalog.buyerEmailRequired !== true) return;
     let buyerEmail;
     try { buyerEmail = core.normalizeBuyerEmail($('buyer-email').value); }
     catch (error) { emailError(i18n.errorSource(error)); $('buyer-email').focus(); return; }
@@ -370,6 +417,23 @@
   }
   $('save-receipt').addEventListener('click', saveReceiptFile);
   $('save-paid-receipt').addEventListener('click', saveReceiptFile);
+  $('save-recovery-receipt').addEventListener('click', saveReceiptFile);
+  $('retry-recovery').addEventListener('click', () => task(queryCurrentOrder, 'query'));
+  $('start-new-purchase').addEventListener('click', () => {
+    if (!recovery || busy || stopped || handoffPending || remaining('create')) return;
+    try {
+      if (receipt?.orderId) persist(receipt);
+      window.sessionStorage.setItem(tabKey, 'null');
+      if (window.sessionStorage.getItem(tabKey) !== 'null') throw new Error();
+    } catch { message('无法保留原订单凭证，请先保存凭证文件并允许本站存储，再开始新购买。', true); return; }
+    recovery = null; receipt = null; order = null; polls = 0; retryQuery = false;
+    clearTimeout(timer); pinOrderUrl(null); renderRecovery();
+    $('order-panel').hidden = true; $('create-order-form').hidden = false;
+    $('checkout-title').textContent = t('购买买断授权');
+    $('buyer-email').value = ''; emailError();
+    message('请填写购买邮箱，开始新的购买。'); renderAvailability(); controls();
+    $('buyer-email').focus();
+  });
   $('pay-order').addEventListener('click', () => task(async () => {
     if (!receipt || !core.canPay(order, catalog)) return;
     persist(receipt);
@@ -491,17 +555,18 @@
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
-  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await loadCatalog(); if (receipt?.orderId && !remaining('query')) render(await request('/orders/' + receipt.orderId)); }, 'catalog'));
+  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await loadCatalog(); if (receipt?.orderId && !remaining('query')) await queryCurrentOrder(); }, 'catalog'));
   document.addEventListener('clipknife:languagechange', () => {
     const previousMessage = currentMessage;
     renderCatalog();
     if (order) render(order);
+    renderRecovery();
     message(previousMessage.text, previousMessage.error);
     renderCooldown();
   });
   loadReceipt();
   void task(async () => {
     await loadCatalog();
-    if (receipt?.orderId) render(await request('/orders/' + receipt.orderId));
+    if (receipt?.orderId) await queryCurrentOrder();
   });
 })();

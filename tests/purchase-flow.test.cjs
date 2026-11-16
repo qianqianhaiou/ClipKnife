@@ -205,6 +205,194 @@ function assertOrderUrl(f, orderId) {
   assert.equal(url.hash, '');
 }
 
+const recoveryEditions = [
+  { provider: 'alipay', edition: 'cn', language: 'zh-CN', prefix: 'CK', host: 'clipknife.cn', key: 'clipknife-payment-v1' },
+  { provider: 'creem', edition: 'global', language: 'en', prefix: 'CR', host: 'clipknife.net', key: 'clipknife-payment-global-v1' },
+];
+
+function assertRecoveryEntry(f, orderId) {
+  assert.equal(f.nodes.get('recovery-entry').hidden, false);
+  assert.equal(f.nodes.get('create-order-form').hidden, true);
+  assert.equal(f.nodes.get('order-panel').hidden, true);
+  assert.equal(f.nodes.get('create-order').disabled, true);
+  assert.equal(f.nodes.get('recovery-order-id').textContent, orderId);
+  assert.notEqual(f.nodes.get('recovery-message').dataset.error, 'true');
+  assert.notEqual(f.nodes.get('checkout-message').dataset.error, 'true');
+  assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+  assert.equal(f.redirects.length + f.submissions.length, 0);
+}
+
+test('a clean purchase URL opens a clean purchase form without an order recovery warning', async () => {
+  for (const config of recoveryEditions) {
+    const f = fixture({ ...config, pageUrl: 'https://' + config.host + '/purchase/' }); await f.settle();
+    assert.equal(f.nodes.get('recovery-entry').hidden, true);
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    assert.equal(f.nodes.get('create-order').disabled, false);
+    assert.equal(f.nodes.get('order-panel').hidden, true);
+    assert.notEqual(f.nodes.get('checkout-message').dataset.error, 'true');
+    assert.equal(f.calls.filter(call => call.path.includes('/orders')).length, 0);
+    assertOrderUrl(f, null);
+  }
+});
+
+test('an order URL without a receipt uses a neutral recovery entry until the visitor explicitly starts a new purchase', async () => {
+  for (const config of recoveryEditions) {
+    const orderId = config.prefix + 'a'.repeat(32);
+    const f = fixture({ ...config, pageUrl: 'https://' + config.host + '/purchase/?order_id=' + orderId + '&token=untrusted' }); await f.settle();
+    assertRecoveryEntry(f, orderId);
+    assert.match(f.nodes.get('recovery-message').textContent, config.language === 'en' ? /receipt/i : /凭证/);
+    assert.equal(f.nodes.get('save-recovery-receipt').hidden, true);
+    assert.equal(f.calls.filter(call => call.path.includes('/orders')).length, 0);
+    await f.submit('create-order-form'); await f.dispatchClick('create-order');
+    assertRecoveryEntry(f, orderId);
+    assertOrderUrl(f, orderId);
+    await f.click('start-new-purchase');
+    assert.equal(f.nodes.get('recovery-entry').hidden, true);
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    assert.equal(f.nodes.get('create-order').disabled, false);
+    assert.notEqual(f.nodes.get('checkout-message').dataset.error, 'true');
+    assert.match(f.nodes.get('checkout-message').textContent, config.language === 'en' ? /email|purchase/i : /邮箱|购买/);
+    assert.equal(f.tabStorage.get(config.key + '-tab'), 'null');
+    assert.equal(f.calls.filter(call => call.path.includes('/orders')).length, 0);
+    assertOrderUrl(f, null);
+  }
+});
+
+test('automatic recovery hides purchasing while loading and after NOT_FOUND without discarding the saved receipt', async () => {
+  for (const config of recoveryEditions) {
+    const receipt = { orderId: config.prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+    const sharedStorage = new Map([[config.key, JSON.stringify(receipt)]]);
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    const f = fixture({ ...config, sharedStorage, respond: path => path.endsWith('/' + receipt.orderId) ? pending : null });
+    await f.settle();
+    assertRecoveryEntry(f, receipt.orderId);
+    await f.submit('create-order-form');
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+    release(Response.json({ code: 'NOT_FOUND', message: 'internal fixture detail' }, { status: 404, headers: { 'X-ClipKnife-Edition': config.edition } }));
+    await f.settle();
+    assertRecoveryEntry(f, receipt.orderId);
+    assert.match(f.nodes.get('recovery-message').textContent, config.language === 'en' ? /restor|recover/i : /恢复/);
+    assert.doesNotMatch(f.nodes.get('recovery-message').textContent, /internal fixture detail|NOT_FOUND/);
+    assert.deepEqual(JSON.parse(f.tabStorage.get(config.key + '-tab')), receipt);
+    assert.deepEqual(JSON.parse(sharedStorage.get(config.key)), receipt);
+    assertArchived(sharedStorage, config.key + '-order-' + receipt.orderId, receipt);
+    assertOrderUrl(f, receipt.orderId);
+    await f.submit('create-order-form'); await f.dispatchClick('create-order');
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+    await f.click('save-recovery-receipt');
+    assert.equal(f.downloads.length, 1);
+    assert.equal(await (await fetch(f.downloads[0].href)).text(), core.serializeReceipt(receipt));
+    await f.advance(1000);
+    f.respond(null); f.order.state = 'paid'; f.order.activationCode = 'fixture-recovered-after-not-found';
+    await f.click('retry-recovery');
+    assert.equal(f.nodes.get('recovery-entry').hidden, true);
+    assert.equal(f.nodes.get('order-panel').hidden, false);
+    assert.equal(f.nodes.get('order-id').textContent, receipt.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, 'fixture-recovered-after-not-found');
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+    assert.deepEqual(JSON.parse(f.tabStorage.get(config.key + '-tab')), receipt);
+  }
+});
+
+test('automatic recovery survives network, unavailable-source and JSON or HTML throttling errors and can recover the paid order', async () => {
+  for (const config of recoveryEditions) {
+    for (const failure of ['network', 'unavailable', 'json429', 'html429']) {
+      const receipt = { orderId: config.prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+      const sharedStorage = new Map([[config.key, JSON.stringify(receipt)]]);
+      const f = fixture({ ...config, sharedStorage, mode: 'production', respond: path => {
+        if (!path.endsWith('/' + receipt.orderId)) return null;
+        if (failure === 'network') throw new TypeError('Failed to fetch');
+        if (failure === 'unavailable') return Response.json({ code: 'PAYMENT_CLIENT_IP_UNAVAILABLE' }, { status: 503, headers: { 'X-ClipKnife-Edition': config.edition } });
+        return failure === 'json429' ? limited('query', 3) : new Response('<html>Too Many Requests</html>', { status: 429, headers: { 'Retry-After': '3' } });
+      } }); await f.settle();
+      assertRecoveryEntry(f, receipt.orderId);
+      assert.deepEqual(JSON.parse(f.tabStorage.get(config.key + '-tab')), receipt);
+      assertArchived(sharedStorage, config.key + '-order-' + receipt.orderId, receipt);
+      assertOrderUrl(f, receipt.orderId);
+      const before = f.calls.length;
+      if (failure.endsWith('429')) {
+        assert.equal(f.nodes.get('retry-recovery').disabled, true);
+        await f.dispatchClick('retry-recovery'); await f.submit('create-order-form');
+        assert.equal(f.calls.length, before, 'Local cooldown must not issue repeated recovery or create requests');
+      }
+      f.order.state = 'paid'; f.order.activationCode = 'fixture-recovery-license'; f.respond(null);
+      if (failure.endsWith('429')) await f.advance(3000);
+      else await f.click('retry-recovery');
+      assert.equal(f.nodes.get('recovery-entry').hidden, true, failure);
+      assert.equal(f.nodes.get('order-panel').hidden, false, failure);
+      assert.equal(f.nodes.get('create-order-form').hidden, true, failure);
+      assert.equal(f.nodes.get('order-id').textContent, receipt.orderId, failure);
+      assert.equal(f.nodes.get('activation-code').textContent, 'fixture-recovery-license', failure);
+      assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0, failure);
+      assert.ok(f.calls.filter(call => call.path.endsWith('/' + receipt.orderId)).every(call => call.options.headers.authorization === 'Bearer ' + receipt.token));
+      assert.deepEqual(JSON.parse(f.tabStorage.get(config.key + '-tab')), receipt);
+    }
+  }
+});
+
+test('starting a new purchase after failed recovery preserves older receipts and uses a fresh token only after explicit purchase', async () => {
+  for (const config of recoveryEditions) {
+    const old = { orderId: config.prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+    const sibling = { orderId: config.prefix + 'c'.repeat(32), token: 'C'.repeat(43) };
+    const sharedStorage = new Map([[config.key, JSON.stringify(old)], [config.key + '-order-' + sibling.orderId, JSON.stringify(sibling)]]);
+    const f = fixture({ ...config, sharedStorage, orderId: config.prefix + 'b'.repeat(32), respond: path => path.endsWith('/' + old.orderId)
+      ? Response.json({ code: 'NOT_FOUND' }, { status: 404, headers: { 'X-ClipKnife-Edition': config.edition } }) : null }); await f.settle();
+    assertRecoveryEntry(f, old.orderId);
+    await f.click('start-new-purchase');
+    assert.equal(f.nodes.get('recovery-entry').hidden, true);
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    assert.equal(f.tabStorage.get(config.key + '-tab'), 'null');
+    assert.deepEqual(JSON.parse(sharedStorage.get(config.key)), old);
+    assertArchived(sharedStorage, config.key + '-order-' + old.orderId, old);
+    assertArchived(sharedStorage, config.key + '-order-' + sibling.orderId, sibling);
+    assertOrderUrl(f, null);
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+    await f.inputEmail('new-buyer@example.com'); await f.click('create-order');
+    const created = f.calls.filter(call => call.path.endsWith('/orders') && call.options.method === 'POST');
+    assert.equal(created.length, 1);
+    const current = JSON.parse(f.tabStorage.get(config.key + '-tab'));
+    assert.notEqual(current.token, old.token); assert.notEqual(current.token, sibling.token);
+    assert.equal(created[0].options.headers.authorization, 'Bearer ' + current.token);
+    assert.equal(JSON.parse(created[0].options.body).buyerEmail, 'new-buyer@example.com');
+    assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+    assert.equal(f.nodes.get('recovery-entry').hidden, true);
+    assertArchived(sharedStorage, config.key + '-order-' + old.orderId, old);
+    assertArchived(sharedStorage, config.key + '-order-' + sibling.orderId, sibling);
+    assertOrderUrl(f, f.order.id);
+  }
+});
+
+test('a failed manual or history restore keeps the current paid order and uses its existing explicit error feedback', async () => {
+  for (const config of recoveryEditions) {
+    const f = fixture({ ...config, restored: true, mode: 'production' }); await f.settle();
+    f.order.state = 'paid'; f.order.activationCode = 'fixture-existing-paid-license'; await f.click('refresh-order');
+    const own = JSON.parse(f.tabStorage.get(config.key + '-tab'));
+    const other = { orderId: config.prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+    f.storage.set(config.key + '-order-' + other.orderId, JSON.stringify(other));
+    f.dispatchWindow('storage', { key: config.key + '-order-' + other.orderId });
+    f.respond((path, request) => {
+      assert.equal(path, '/api/payments/orders/' + other.orderId);
+      assert.equal(request.headers.authorization, 'Bearer ' + other.token);
+      return Response.json({ code: 'NOT_FOUND' }, { status: 404, headers: { 'X-ClipKnife-Edition': config.edition } });
+    });
+    for (const method of ['manual', 'history']) {
+      if (method === 'manual') { f.nodes.get('restore-receipt').value = core.serializeReceipt(other); await f.submit('restore-form'); }
+      else { f.nodes.get('local-order-list').childNodes.find(node => node.textContent === other.orderId).click(); await f.settle(); }
+      assert.equal(f.nodes.get('recovery-entry').hidden, true, method);
+      assert.equal(f.nodes.get('order-panel').hidden, false, method);
+      assert.equal(f.nodes.get('create-order-form').hidden, true, method);
+      assert.equal(f.nodes.get('order-id').textContent, own.orderId, method);
+      assert.equal(f.nodes.get('activation-code').textContent, 'fixture-existing-paid-license', method);
+      assert.equal(f.nodes.get('checkout-message').dataset.error, 'true', method);
+      assert.match(f.nodes.get('checkout-message').textContent, config.language === 'en' ? /order.*not.*found|receipt.*invalid/i : /订单不存在|凭证无效/);
+      assert.deepEqual(JSON.parse(f.tabStorage.get(config.key + '-tab')), own);
+      assertOrderUrl(f, own.orderId);
+    }
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+  }
+});
+
 test('two checkout tabs keep distinct receipts through payment, reload and history return', async () => {
   for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
     const sharedStorage = new Map(), tabA = new Map(), tabB = new Map();
@@ -434,7 +622,10 @@ test('an explicit return order ID selects its archived receipt instead of the cu
       assert.equal(missing.calls.filter(call => call.path.includes('/orders/')).length, 0, id);
       assert.equal(missing.nodes.get('order-panel').hidden, true, id);
       assert.equal(missing.tabStorage.get(key + '-tab'), 'null', id);
-      assert.equal(missing.nodes.get('checkout-message').dataset.error, 'true', id);
+      assert.notEqual(missing.nodes.get('checkout-message').dataset.error, 'true', id);
+      assert.equal(missing.nodes.get('recovery-entry').hidden, false, id);
+      assert.equal(missing.nodes.get('create-order-form').hidden, true, id);
+      assert.equal(missing.nodes.get('create-order').disabled, true, id);
       assertOrderUrl(missing, /^(?:CK|CR)[a-f0-9]{32}$/.test(id) ? id : null);
     }
   }

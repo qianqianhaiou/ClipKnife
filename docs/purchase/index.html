@@ -43,6 +43,16 @@
       <div class="checkout-heading"><span id="payment-provider" class="step-label">支付宝 付款</span><span id="environment" class="environment" hidden>沙箱测试</span></div>
       <h2 id="checkout-title">购买买断授权</h2>
       <p id="availability" class="muted" role="status" aria-live="polite">正在确认购买入口…</p>
+      <div id="recovery-entry" hidden>
+        <p id="recovery-message" class="muted" role="status" aria-live="polite"></p>
+        <dl class="order-facts"><div><dt>订单号</dt><dd id="recovery-order-id"></dd></div></dl>
+        <p class="muted small">若这笔订单已扣款，请先恢复订单或联系客服，勿重复付款。开始新购买会创建另一笔订单，已有本地凭证会保留。</p>
+        <div class="local-order-list">
+          <button id="retry-recovery" class="button-secondary" type="button">重新查询原订单</button>
+          <button id="save-recovery-receipt" class="button-secondary" type="button">保存订单凭证</button>
+          <button id="start-new-purchase" class="button-primary" type="button">开始新购买</button>
+        </div>
+      </div>
       <form id="create-order-form" method="post" novalidate>
         <div class="checkout-product"><span>素刀买断授权</span><strong id="checkout-product-amount">正在确认价格…</strong></div>
         <div class="email-field">

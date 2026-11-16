@@ -1,6 +1,16 @@
 (function () {
   'use strict';
   const english = {
+    '恢复已有订单': 'Restore an existing order',
+    '未提供有效订单号': 'No valid order ID was provided',
+    '正在恢复之前的订单，请稍候。': 'Restoring your previous order. Please wait.',
+    '此链接指向一笔已有订单，但当前浏览器没有对应凭证。请回到原购买浏览器，或在下方使用已保存的凭证恢复。': 'This link refers to an existing order, but this browser does not have its receipt. Return to the browser used for that purchase, or restore your saved receipt below.',
+    '暂时无法恢复之前的订单。请重新查询，或在下方使用订单凭证恢复、联系客服核对。此提示不代表付款失败。': 'We could not restore your previous order. Try again, restore your saved receipt below, or contact support. This does not mean your payment failed.',
+    '若这笔订单已扣款，请先恢复订单或联系客服，勿重复付款。开始新购买会创建另一笔订单，已有本地凭证会保留。': 'If you have already been charged, restore the order or contact support before paying again. Starting a new purchase creates a separate order and keeps existing local receipts.',
+    '重新查询原订单': 'Check the original order again',
+    '开始新购买': 'Start a new purchase',
+    '无法保留原订单凭证，请先保存凭证文件并允许本站存储，再开始新购买。': 'The original receipt could not be preserved. Save a receipt file and allow site storage before starting a new purchase.',
+    '请填写购买邮箱，开始新的购买。': 'Enter your purchase email to start a new purchase.',
     '正在查询订单…': 'Checking your order…',
     '此浏览器的订单': 'Orders in this browser',
     '订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。': 'Your receipt could not be saved in this browser. Save a recovery file; you can still check payment status.',
