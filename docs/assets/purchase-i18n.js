@@ -1,6 +1,11 @@
 (function () {
   'use strict';
   const english = {
+    '正在查询订单…': 'Checking your order…',
+    '此浏览器的订单': 'Orders in this browser',
+    '订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。': 'Your receipt could not be saved in this browser. Save a recovery file; you can still check payment status.',
+    '显示最近 20 笔本地订单。选择订单后查询付款结果，不会自动付款；清除浏览器数据会删除这些本地凭证。': 'Shows the 20 most recent local orders. Select an order to check its payment status; this never starts a payment. Clearing browser data deletes these local receipts.',
+    '未找到此订单的本地凭证，请使用已保存的凭证恢复或联系客服。': 'No local receipt was found for this order. Restore it using your saved receipt or contact support.',
     '操作过于频繁，请稍后重试。': 'Too many requests. Please try again later.',
     '下单操作过于频繁，请在 {seconds} 秒后重试。': 'Too many purchase requests. Try again in {seconds} seconds.',
     '付款操作过于频繁，请在 {seconds} 秒后重试。仍可查询订单状态。': 'Too many checkout requests. Try again in {seconds} seconds. You can still check your order.',

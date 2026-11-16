@@ -63,7 +63,7 @@
           <button id="save-receipt" class="button-secondary" type="button">保存订单凭证</button>
           <button id="pay-order" class="button-primary" type="button" disabled>前往 支付宝 付款</button>
         </div>
-        <div id="delivery-panel" hidden><h3 id="delivery-title">你的激活码</h3><pre id="activation-code" tabindex="0"></pre><button id="copy-code" class="button-secondary" type="button">复制激活码</button><p id="delivery-help" class="muted small">在素刀的授权页面兑换。请保留订单凭证，方便以后查询。</p></div>
+        <div id="delivery-panel" hidden><h3 id="delivery-title">你的激活码</h3><pre id="activation-code" tabindex="0"></pre><button id="copy-code" class="button-secondary" type="button">复制激活码</button><button id="save-paid-receipt" class="button-secondary" type="button">保存订单凭证</button><p id="delivery-help" class="muted small">在素刀的授权页面兑换。请保留订单凭证，方便以后查询。</p></div>
         <div class="order-actions"><button id="refresh-order" class="button-text" type="button">刷新付款结果</button><button id="new-order" class="button-primary" type="button" hidden>购买另一份授权</button></div>
       </div>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
@@ -72,6 +72,7 @@
       <p class="muted small" id="acceptable-use-summary">语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。</p>
       <p id="payment-note" class="payment-note">支付由 支付宝 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。</p>
       <div class="recovery-options">
+        <details id="local-orders" class="restore-details" hidden><summary>此浏览器的订单</summary><p class="muted small">显示最近 20 笔本地订单。选择订单后查询付款结果，不会自动付款；清除浏览器数据会删除这些本地凭证。</p><div id="local-order-list" class="local-order-list"></div></details>
         <details id="email-recovery-details" class="restore-details"><summary>找回激活码</summary><p class="muted small">请使用购买邮箱联系 <a href="mailto:support@clipknife.vip">support@clipknife.vip</a>，并提供订单号或付款记录。客服核对后协助找回，请勿发送激活码或完整订单凭证。</p></details>
         <details class="restore-details"><summary>使用订单凭证恢复</summary><form id="restore-form" method="post"><label for="restore-receipt">订单凭证</label><textarea id="restore-receipt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴已保存文件中的订单凭证" required></textarea><button class="button-secondary" type="submit">恢复订单</button></form></details>
       </div>

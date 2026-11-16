@@ -70,6 +70,7 @@ dd { margin: 0; }
 .order-actions { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 12px; gap: 8px; }
 #delivery-panel { padding-top: 8px; }
 #delivery-panel h3 { font-size: 15px; }
+#save-paid-receipt { margin-top: 8px; }
 #activation-code { padding: 14px; background: #0b0c0e; border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; font: 15px/1.7 ui-monospace, Consolas, monospace; }
 .checkout-message { font-size: 13px; color: #e6e7e9; overflow-wrap: anywhere; }
 .checkout-message:empty { display: none; }
@@ -80,6 +81,8 @@ dd { margin: 0; }
 .restore-details p { margin: 8px 0 12px; overflow-wrap: anywhere; }
 summary { cursor: pointer; padding: 4px 0; color: #c7c8cc; }
 .restore-details form { margin-top: 16px; }
+.local-order-list { display: grid; gap: 8px; }
+.local-order-button { min-width: 0; text-align: left; overflow-wrap: anywhere; font: 12px/1.6 ui-monospace, Consolas, monospace; }
 textarea { display: block; width: 100%; margin: 8px 0 14px; padding: 10px; color: #e6e7e9; background: #0b0c0e; border: 1px solid #414248; border-radius: 6px; resize: vertical; overflow-wrap: anywhere; }
 textarea::placeholder { color: #85868c; }
 .purchase-help { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }

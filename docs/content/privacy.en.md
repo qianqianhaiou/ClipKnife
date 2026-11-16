@@ -44,7 +44,7 @@ For help recovering an activation code, email [support@clipknife.vip](mailto:sup
 
 ## Website storage and regional preferences
 
-An order receipt in local storage remains until you clear the corresponding site data or an order action updates it. It supports order recovery and is not an advertising identifier. Clearing browser data does not delete the server-side order.
+The website keeps a separate local receipt for each order and stores the current order in the tab's session storage, so multiple checkout tabs do not overwrite one another. “Orders in this browser” shows the 20 most recent local records; starting a new purchase does not delete existing receipts. Local receipts remain until you clear the corresponding site data; tab session records normally end with that session. These records support order recovery and are not advertising identifiers. Clearing browser data does not delete the server-side order.
 
 Websites with regional routing enabled use a functional cookie lasting 180 days to remember your choice of the China or international site. It records only the region, not media or payment credentials. Change your choice using the site-switch link, or remove the cookie in your browser. Each domain manages its own browser storage.
 

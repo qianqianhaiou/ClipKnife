@@ -6,6 +6,10 @@
   const $ = (id) => document.getElementById(id);
   const edition = window.ClipKnifeSite.edition;
   const storageKey = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+  const tabKey = storageKey + '-tab', archivePrefix = storageKey + '-order-';
+  const historyButtons = [];
+  let selectedOrderId = selectedUrlOrder();
+  pinOrderUrl(selectedOrderId);
   let controller = new AbortController();
   let receipt = null, order = null, catalog = null, busy = false, timer = null, polls = 0, stopped = false;
   let currentMessage = { text: '', error: false };
@@ -79,24 +83,125 @@
   }
   function persist(value) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(value));
-      if (localStorage.getItem(storageKey) !== JSON.stringify(value)) throw new Error();
+      const serialized = JSON.stringify(value);
+      // Independent keys avoid two tabs racing to rewrite one receipt history.
+      if (value.orderId) {
+        const archived = JSON.stringify({ ...value, savedAt: Date.now() });
+        localStorage.setItem(archivePrefix + value.orderId, archived);
+        const verified = storedReceipt(localStorage.getItem(archivePrefix + value.orderId));
+        if (verified?.orderId !== value.orderId || verified.token !== value.token) throw new Error();
+      }
+      window.sessionStorage.setItem(tabKey, serialized);
+      if (window.sessionStorage.getItem(tabKey) !== serialized) throw new Error();
+      localStorage.setItem(storageKey, serialized);
+      // The compatibility pointer may already belong to another tab; only the
+      // per-tab and per-order records are authoritative for this purchase.
     } catch { throw new Error('浏览器无法保存订单凭证。请允许本站本地存储后再购买。'); }
     receipt = value;
+    pinOrderUrl(value.orderId);
+    renderHistory();
+  }
+  function selectedUrlOrder() {
+    return new URL(window.location.href || 'https://clipknife.invalid/purchase/').searchParams.get('order_id');
+  }
+  function pinOrderUrl(orderId) {
+    // Only the public order ID belongs in history. Receipts never enter URLs.
+    const query = /^(?:CK|CR)[a-f0-9]{32}$/.test(orderId || '') ? '?order_id=' + orderId : '';
+    try { window.history?.replaceState(null, '', window.location.pathname + query); }
+    catch { /* Receipt storage remains authoritative when history is unavailable. */ }
+  }
+  function storedReceipt(raw) {
+    if (!raw || raw.length > 512) return null;
+    try {
+      const value = JSON.parse(raw);
+      if (value && /^[A-Za-z0-9_-]{43}$/.test(value.token || '') &&
+          (value.orderId === undefined || /^(?:CK|CR)[a-f0-9]{32}$/.test(value.orderId))) {
+        return { token: value.token, ...(value.orderId ? { orderId: value.orderId } : {}) };
+      }
+    } catch { /* Ignore corrupt local records without exposing their contents. */ }
+    return null;
   }
   function loadReceipt() {
     try {
-      const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-      if (stored && /^[A-Za-z0-9_-]{43}$/.test(stored.token || '') && (!stored.orderId || /^(?:CK|CR)[a-f0-9]{32}$/.test(stored.orderId))) receipt = stored;
+      let tab = null, tabUnavailable = false;
+      try { tab = window.sessionStorage.getItem(tabKey); } catch { tabUnavailable = true; }
+      if (selectedOrderId !== null) {
+        const id = selectedOrderId; selectedOrderId = null;
+        const matching = value => value?.orderId === id ? value : null;
+        receipt = /^(?:CK|CR)[a-f0-9]{32}$/.test(id) ? matching(storedReceipt(tab)) : null;
+        if (!receipt && /^(?:CK|CR)[a-f0-9]{32}$/.test(id)) {
+          for (const key of [archivePrefix + id, storageKey]) {
+            try { receipt = matching(storedReceipt(localStorage.getItem(key))); } catch { /* Try another local copy. */ }
+            if (receipt) break;
+          }
+        }
+        if (!receipt) message('未找到此订单的本地凭证，请使用已保存的凭证恢复或联系客服。', true);
+      } else {
+        // A present "null" is an intentionally empty tab, not permission to
+        // load a different tab's latest order after reload/history navigation.
+        receipt = tabUnavailable && receipt ? receipt : storedReceipt(tab === null ? localStorage.getItem(storageKey) : tab);
+      }
+      if (receipt) {
+        pinOrderUrl(receipt.orderId);
+        try { persist(receipt); }
+        catch { message('订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。', true); }
+      }
+      else window.sessionStorage.setItem(tabKey, 'null');
     } catch { message('浏览器未能读取订单凭证，可在下方恢复订单。', true); }
+    if (order && order.id !== receipt?.orderId) {
+      order = null;
+      $('order-panel').hidden = true;
+      $('create-order-form').hidden = Boolean(receipt?.orderId);
+      $('activation-code').textContent = ''; $('activation-code').hidden = true;
+      $('copy-code').hidden = true; $('delivery-panel').hidden = true;
+      $('checkout-title').textContent = t(receipt?.orderId ? '正在查询订单…' : '购买买断授权');
+    }
+    renderHistory();
   }
-  async function request(path, options = {}) {
+  function renderHistory() {
+    const list = $('local-order-list');
+    for (const button of historyButtons) button.remove();
+    historyButtons.length = 0;
+    try {
+      const entries = [];
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith(archivePrefix)) continue;
+        const raw = localStorage.getItem(key), saved = storedReceipt(raw);
+        if (!saved?.orderId || key !== archivePrefix + saved.orderId) continue;
+        const at = JSON.parse(raw).savedAt;
+        entries.push({ saved, at: Number.isFinite(at) ? at : 0 });
+      }
+      for (const { saved } of entries.sort((a, b) => b.at - a.at).slice(0, 20)) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'button-secondary local-order-button';
+        button.textContent = saved.orderId;
+        button.addEventListener('click', () => task(() => restoreReceipt(saved), 'query'));
+        list.append(button); historyButtons.push(button);
+      }
+      $('local-orders').hidden = entries.length === 0;
+      controls();
+    } catch { $('local-orders').hidden = true; }
+  }
+  async function restoreReceipt(restored) {
+    const current = await request('/orders/' + restored.orderId, {}, restored);
+    if (current.id !== restored.orderId) throw new Error('订单不存在或凭证无效，请检查订单凭证和支付环境。');
+    // A verified receipt can still retrieve an already paid order when browser
+    // storage is unavailable. Creation/checkout continue to require persistence.
+    receipt = restored;
+    pinOrderUrl(restored.orderId);
+    let saved = true;
+    try { persist(restored); } catch { saved = false; }
+    render(current); polls = 0;
+    if (!saved) message('订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。', true);
+  }
+  async function request(path, options = {}, requestReceipt = receipt) {
     const operation = requestScope(path, options);
     if (remaining(operation)) throw rateLimitError();
     const response = await fetch('/api/payments' + path, {
       ...options, cache: 'no-store', credentials: 'omit', redirect: 'error',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
-      headers: { 'content-type': 'application/json', ...(edition ? { 'X-ClipKnife-Edition': edition } : {}), ...(receipt ? { authorization: 'Bearer ' + receipt.token } : {}) },
+      headers: { 'content-type': 'application/json', ...(edition ? { 'X-ClipKnife-Edition': edition } : {}), ...(requestReceipt ? { authorization: 'Bearer ' + requestReceipt.token } : {}) },
     });
     // The reverse proxy may return HTML and omit edition headers. Never treat a
     // 429 payload as a catalog/order, even when it contains a success-shaped body.
@@ -158,6 +263,7 @@
     $('refresh-order').disabled = locked || Boolean(remaining('query'));
     $('new-order').disabled = locked || Boolean(remaining('create'));
     $('restore-form').querySelector('button').disabled = locked || Boolean(remaining('query'));
+    for (const button of historyButtons) button.disabled = locked || Boolean(remaining('query'));
   }
   function clearHandoff() {
     clearTimeout(handoffTimer); handoffTimer = null; handoffPending = false;
@@ -244,6 +350,8 @@
         const token = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
         persist({ token });
       }
+      // Re-check this tab's durable receipt before any operation can create debt.
+      persist(receipt);
       const created = await request('/orders', { method: 'POST', body: JSON.stringify({ productId: catalog.product.id, buyerEmail }) });
       persist({ token: receipt.token, orderId: created.id });
       if (typeof created.buyerEmail !== 'string' || core.normalizeBuyerEmail(created.buyerEmail) !== buyerEmail) {
@@ -252,16 +360,19 @@
       render(created);
     });
   });
-  $('save-receipt').addEventListener('click', () => {
+  function saveReceiptFile() {
     if (!receipt?.orderId) return;
     const link = document.createElement('a');
     const url = URL.createObjectURL(new Blob([core.serializeReceipt(receipt)], { type: 'text/plain;charset=utf-8' }));
     link.href = url; link.download = t('素刀订单-') + receipt.orderId + '.txt'; document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     message('订单凭证已准备下载，请确认文件已保存。');
-  });
+  }
+  $('save-receipt').addEventListener('click', saveReceiptFile);
+  $('save-paid-receipt').addEventListener('click', saveReceiptFile);
   $('pay-order').addEventListener('click', () => task(async () => {
     if (!receipt || !core.canPay(order, catalog)) return;
+    persist(receipt);
     message('正在准备付款，请稍候…'); clearTimeout(timer);
     const response = await request('/orders/' + order.id + '/pay', { method: 'POST', body: '{}' });
     if (order.provider === 'creem') {
@@ -297,8 +408,13 @@
   $('new-order').addEventListener('click', () => {
     if (busy || stopped || handoffPending || remaining('create') || !order || !['paid', 'closed', 'refunded'].includes(order.state)) return;
     const wasClosed = order.state === 'closed';
-    try { localStorage.removeItem(storageKey); } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
+    try {
+      // Keep every archived receipt and never remove another tab's latest pointer.
+      window.sessionStorage.setItem(tabKey, 'null');
+      if (window.sessionStorage.getItem(tabKey) !== 'null') throw new Error();
+    } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
     receipt = null; order = null; polls = 0; clearTimeout(timer);
+    pinOrderUrl(null);
     $('order-panel').hidden = true; $('create-order-form').hidden = false;
     $('buyer-email').value = ''; emailError();
     $('checkout-title').textContent = t('购买买断授权');
@@ -310,19 +426,21 @@
     event.preventDefault();
     void task(async () => {
       const restored = core.parseReceipt($('restore-receipt').value);
-      const previous = receipt; receipt = restored;
-      try { const current = await request('/orders/' + restored.orderId); persist(restored); render(current); $('restore-receipt').value = ''; polls = 0; }
-      catch (error) { receipt = previous; throw error; }
+      await restoreReceipt(restored); $('restore-receipt').value = '';
     }, 'query');
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { polls = 0; scheduleCooldown(); void refresh(); }
     else { clearTimeout(timer); clearTimeout(cooldownTimer); }
   });
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key?.startsWith(archivePrefix)) renderHistory();
+  });
   window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); clearTimeout(cooldownTimer); clearHandoff(); controller.abort(); });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     controller = new AbortController(); stopped = false; busy = false; polls = 0;
+    selectedOrderId = selectedUrlOrder();
     clearHandoff(); currentMessage = { text: '', error: false }; loadReceipt(); scheduleCooldown(); void refresh();
   });
   async function loadCatalog() {

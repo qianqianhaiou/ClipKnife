@@ -14,11 +14,11 @@ function alipayForm(order) {
 }
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null, sharedStorage = new Map(), tabStorage = new Map(), orderId, sessionReadError = false, sessionWriteError = false, failLocalWrite = () => false, pageUrl } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
-  const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
-  const storage = new Map(), redirects = [], calls = [], submissions = [], timers = new Map();
+  const order = { id: orderId ?? (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
+  const storage = sharedStorage, redirects = [], calls = [], submissions = [], downloads = [], timers = new Map();
   let now = 0, timerId = 0, releasePay, releaseCreate;
   const clockOrigin = Date.UTC(2026, 10, 16, 0, 0);
   class ClockDate extends Date { static now() { return clockOrigin + now; } }
@@ -26,7 +26,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   const createReady = new Promise(resolve => { releaseCreate = resolve; });
   storage.set('clipknife-home-language', language);
   if (restored) storage.set(edition === 'global' || language === 'en' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
-  const url = edition === 'global' || language === 'en' ? 'https://clipknife.net/purchase/?order=private&token=private' : 'https://clipknife.cn/purchase/';
+  const url = pageUrl ?? (edition === 'global' || language === 'en' ? 'https://clipknife.net/purchase/?order=private&token=private' : 'https://clipknife.cn/purchase/');
   const dom = languageFixture({ htmlSource: html, scriptSource: fs.readFileSync('docs/assets/purchase-i18n.js', 'utf8'), url, storage, readError, writeError });
   const nodes = new Map(dom.elements.filter(node => node.attributes.id).map(node => [node.attributes.id, node]));
   if (nodes.has('buyer-email')) nodes.get('buyer-email').value = email;
@@ -37,13 +37,54 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     canPay: (order, catalog) => core.canPay(order, catalog, ClockDate.now()),
     retryAfterSeconds: (header, body) => core.retryAfterSeconds(header, body, ClockDate.now()),
   };
-  dom.window.location = { assign: (url) => redirects.push(url) };
+  dom.window.location.assign = url => redirects.push(url);
+  dom.window.history = { replaceState(_state, _unused, url) {
+    dom.window.location.href = new URL(url, dom.window.location).href;
+  } };
   dom.window.localStorage.removeItem = key => storage.delete(key);
+  dom.window.localStorage.key = index => [...storage.keys()][index] ?? null;
+  Object.defineProperty(dom.window.localStorage, 'length', { get: () => storage.size });
+  const writeLocal = dom.window.localStorage.setItem;
+  dom.window.localStorage.setItem = (key, value) => {
+    if (failLocalWrite(key, value)) throw new Error('Fixture storage write failed');
+    writeLocal(key, value);
+  };
+  dom.window.sessionStorage = {
+    getItem(key) { if (sessionReadError) throw new Error('Session storage denied'); return tabStorage.get(key) ?? null; },
+    setItem(key, value) { if (sessionWriteError) throw new Error('Session storage full'); tabStorage.set(key, String(value)); },
+    removeItem(key) { if (sessionWriteError) throw new Error('Session storage full'); tabStorage.delete(key); },
+    key(index) { return [...tabStorage.keys()][index] ?? null; },
+    get length() { return tabStorage.size; },
+  };
+  function appendChildren(parent, children) {
+    for (const child of children) {
+      child.parentElement = parent; parent.childNodes.push(child);
+      if (!dom.elements.includes(child)) dom.elements.push(child);
+    }
+  }
+  for (const node of dom.elements) {
+    node.append = (...children) => appendChildren(node, children);
+    node.replaceChildren = (...children) => {
+      const discard = child => { for (const descendant of child.childNodes || []) discard(descendant); const index = dom.elements.indexOf(child); if (index !== -1) dom.elements.splice(index, 1); child.parentElement = null; };
+      for (const child of node.childNodes) discard(child);
+      node.childNodes = []; appendChildren(node, children);
+    };
+  }
   const body = dom.document.querySelector('body');
   body.append = (...children) => { for (const child of children) { child.parentElement = body; body.childNodes.push(child); dom.elements.push(child); } };
   dom.document.body = body;
   dom.document.createElement = tagName => {
-    const attributes = {}, node = { tagName, attributes, childNodes: [], parentElement: null,
+    const attributes = {}, listeners = new Map(), node = { tagName, attributes, listeners, childNodes: [], parentElement: null,
+      dataset: {}, hidden: false, textContent: '',
+      getAttribute(name) { return attributes[name] ?? null; },
+      setAttribute(name, value) { attributes[name] = String(value); },
+      addEventListener(name, handler) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(handler); },
+      click() {
+        if (this.disabled) return;
+        if (tagName === 'a') downloads.push({ href: this.href, filename: this.download });
+        for (const handler of listeners.get('click') || []) handler({ preventDefault() {} });
+      },
+      focus() {},
       append(...children) { for (const child of children) { child.parentElement = this; this.childNodes.push(child); } },
       remove() {
         if (this.parentElement) this.parentElement.childNodes = this.parentElement.childNodes.filter(child => child !== this);
@@ -82,7 +123,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     }
   }
   dom.run(fs.readFileSync('docs/assets/purchase.js', 'utf8'), {
-    Error, AbortController, AbortSignal, URL, Uint8Array, crypto: webcrypto, btoa, DOMParser, HTMLFormElement, Date: ClockDate,
+    Error, AbortController, AbortSignal, URL, Blob, Uint8Array, crypto: webcrypto, btoa, DOMParser, HTMLFormElement, Date: ClockDate,
+    sessionStorage: dom.window.sessionStorage,
     setTimeout: (callback, delay) => { const id = ++timerId; timers.set(id, { callback, at: now + delay }); return id; },
     clearTimeout: id => timers.delete(id),
     navigator: { clipboard: { writeText: async () => {} } },
@@ -132,7 +174,9 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     }
     throw new Error('Fixture timer loop exceeded its limit');
   };
-  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay, releaseCreate, timers,
+  return { ...dom, nodes, storage, tabStorage, redirects, submissions, downloads, calls, order, settle, advance, releasePay, releaseCreate, timers,
+    sessionFailure: ({ read = false, write = false } = {}) => { sessionReadError = read; sessionWriteError = write; },
+    localWriteFailure: predicate => { failLocalWrite = predicate; },
     respond: value => { respond = value; },
     available: (value) => { available = value; },
     catalogResponse: (status, json = true) => { catalogStatus = status; catalogJson = json; },
@@ -148,6 +192,407 @@ function limited(scope, seconds, header) {
   return Response.json({ code: 'PAYMENT_RATE_LIMITED', message: 'private server detail', data: { scope, retryAfterSeconds: seconds } },
     { status: 429, headers: header === undefined ? {} : { 'Retry-After': header } });
 }
+
+function assertArchived(storage, key, receipt) {
+  const { savedAt, ...stored } = JSON.parse(storage.get(key));
+  assert.deepEqual(stored, receipt, 'The archive contains only the original order ID and token');
+  if (savedAt !== undefined) assert.ok(Number.isSafeInteger(savedAt) && savedAt >= Date.UTC(2026, 10, 16), 'The archive timestamp uses the fixture clock in milliseconds');
+}
+
+function assertOrderUrl(f, orderId) {
+  const url = new URL(f.window.location.href);
+  assert.deepEqual([...url.searchParams], orderId ? [['order_id', orderId]] : [], 'Only the selected public order ID may remain in the address');
+  assert.equal(url.hash, '');
+}
+
+test('two checkout tabs keep distinct receipts through payment, reload and history return', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    const sharedStorage = new Map(), tabA = new Map(), tabB = new Map();
+    const options = { provider, edition, language, sharedStorage };
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const a = fixture({ ...options, tabStorage: tabA, orderId: prefix + 'a'.repeat(32) });
+    const b = fixture({ ...options, tabStorage: tabB, orderId: prefix + 'b'.repeat(32) });
+    await a.settle(); await b.settle();
+    await Promise.all([a.click('create-order'), b.click('create-order')]);
+    const receiptA = JSON.parse(tabA.get(key + '-tab'));
+    const receiptB = JSON.parse(tabB.get(key + '-tab'));
+    assert.equal(receiptA.orderId, a.order.id);
+    assert.equal(receiptB.orderId, b.order.id);
+    assertOrderUrl(a, a.order.id);
+    assertOrderUrl(b, b.order.id);
+    assert.notEqual(receiptA.token, receiptB.token);
+    assertArchived(sharedStorage, key + '-order-' + a.order.id, receiptA);
+    assertArchived(sharedStorage, key + '-order-' + b.order.id, receiptB);
+    // A second tab becoming the most recent purchase must not change A's bearer.
+    sharedStorage.set(key, JSON.stringify(receiptB));
+    a.dispatchWindow('storage', { key, newValue: JSON.stringify(receiptB) });
+    await a.click('pay-order');
+    const pay = a.calls.find(call => call.path.endsWith('/pay'));
+    assert.equal(pay.path, '/api/payments/orders/' + a.order.id + '/pay');
+    assert.equal(pay.options.headers.authorization, 'Bearer ' + receiptA.token);
+    assert.equal(a.redirects.length + a.submissions.length, 1);
+    a.order.state = 'paid'; a.order.activationCode = 'fixture-A-activation';
+    const respond = (path, request) => {
+      const current = path === '/api/payments/orders/' + a.order.id ? a.order : path === '/api/payments/orders/' + b.order.id ? b.order : null;
+      if (!current) return null;
+      const receipt = current === a.order ? receiptA : receiptB;
+      assert.equal(request.headers.authorization, 'Bearer ' + receipt.token);
+      return Response.json({ code: 'OK', data: current }, { headers: { 'X-ClipKnife-Edition': edition } });
+    };
+    // A full navigation in the same tab retains sessionStorage across provider checkout.
+    const returned = fixture({ ...options, tabStorage: tabA, orderId: a.order.id, respond }); await returned.settle();
+    assert.equal(returned.nodes.get('order-id').textContent, a.order.id);
+    assert.equal(returned.nodes.get('activation-code').textContent, 'fixture-A-activation');
+    assert.equal(returned.calls.filter(call => call.options.method === 'POST').length, 0);
+    a.respond(respond); a.dispatchWindow('pagehide', { persisted: true });
+    a.dispatchWindow('pageshow', { persisted: true }); await a.settle();
+    assert.equal(a.nodes.get('order-id').textContent, a.order.id);
+    assert.equal(a.nodes.get('activation-code').textContent, 'fixture-A-activation');
+    assert.equal(JSON.parse(tabA.get(key + '-tab')).token, receiptA.token);
+  }
+});
+
+test('legacy receipts migrate into the current tab once and remain isolated between regional editions', async () => {
+  const domesticKey = 'clipknife-payment-v1', globalKey = 'clipknife-payment-global-v1';
+  const domestic = { orderId: 'CK' + 'a'.repeat(32), token: 'A'.repeat(43) };
+  const international = { orderId: 'CR' + 'b'.repeat(32), token: 'B'.repeat(43) };
+  const sharedStorage = new Map([[domesticKey, JSON.stringify(domestic)], [globalKey, JSON.stringify(international)]]);
+  for (const [provider, edition, language, key, own] of [['alipay', 'cn', 'zh-CN', domesticKey, domestic], ['creem', 'global', 'en', globalKey, international]]) {
+    const tabStorage = new Map();
+    const f = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: own.orderId }); await f.settle();
+    assert.deepEqual(JSON.parse(tabStorage.get(key + '-tab')), own);
+    assertArchived(sharedStorage, key + '-order-' + own.orderId, own);
+    assert.equal(f.nodes.get('order-id').textContent, own.orderId);
+    assertOrderUrl(f, own.orderId);
+    assert.ok(f.calls.filter(call => call.path.includes('/orders/')).every(call => call.options.headers.authorization === 'Bearer ' + own.token));
+    const replacement = { orderId: (edition === 'cn' ? 'CK' : 'CR') + 'c'.repeat(32), token: 'C'.repeat(43) };
+    sharedStorage.set(key, JSON.stringify(replacement));
+    f.dispatchWindow('pagehide', { persisted: true }); f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+    assert.equal(f.nodes.get('order-id').textContent, own.orderId);
+    assert.deepEqual(JSON.parse(tabStorage.get(key + '-tab')), own);
+  }
+});
+
+test('starting another purchase clears only this tab and preserves other tabs and durable order receipts', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const own = { orderId: prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+    const other = { orderId: prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+    const sharedStorage = new Map([[key, JSON.stringify(other)], [key + '-order-' + own.orderId, JSON.stringify(own)], [key + '-order-' + other.orderId, JSON.stringify(other)]]);
+    const tabStorage = new Map([[key + '-tab', JSON.stringify(own)]]);
+    const f = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: own.orderId }); await f.settle();
+    f.order.state = 'paid'; await f.click('refresh-order');
+    sharedStorage.set(key, JSON.stringify(other));
+    await f.click('new-order');
+    assert.equal(tabStorage.get(key + '-tab'), 'null');
+    assertOrderUrl(f, null);
+    assert.deepEqual(JSON.parse(sharedStorage.get(key)), other);
+    assertArchived(sharedStorage, key + '-order-' + own.orderId, own);
+    assertArchived(sharedStorage, key + '-order-' + other.orderId, other);
+    assert.equal(f.nodes.get('create-order-form').hidden, false);
+    const reload = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: prefix + 'c'.repeat(32), pageUrl: f.window.location.href }); await reload.settle();
+    assert.equal(reload.nodes.get('order-panel').hidden, true, 'Explicit empty-tab state must not fall back to a different purchase');
+    assert.equal(reload.calls.filter(call => call.path.includes('/orders/')).length, 0);
+    assert.equal(reload.nodes.get('create-order').disabled, false);
+  }
+});
+
+test('receipt storage failures stop creation and payment before an unrecoverable handoff', async () => {
+  for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const denied = fixture({ provider, edition, language, sessionWriteError: true }); await denied.settle(); await denied.click('create-order');
+    assert.equal(denied.calls.filter(call => call.options.method === 'POST').length, 0);
+    assert.equal(denied.redirects.length + denied.submissions.length, 0);
+    for (const target of ['session', 'archive', 'legacy']) {
+      const f = fixture({ provider, edition, language }); await f.settle(); await f.click('create-order');
+      const receipt = JSON.parse(f.tabStorage.get(key + '-tab'));
+      if (target === 'session') f.sessionFailure({ write: true });
+      else f.localWriteFailure(storageKey => target === 'archive' ? storageKey.startsWith(key + '-order-') : storageKey === key);
+      await f.click('pay-order');
+      assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0, target);
+      assert.equal(f.submissions.length + f.redirects.length, 0, target);
+      assert.equal(f.nodes.get('order-id').textContent, receipt.orderId, target);
+      assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), receipt, target);
+      assertArchived(f.storage, key + '-order-' + receipt.orderId, receipt);
+      assert.equal(f.nodes.get('checkout-message').dataset.error, 'true', target);
+      f.sessionFailure(); f.localWriteFailure(() => false); await f.click('pay-order');
+      assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1, target);
+      assert.equal(f.submissions.length + f.redirects.length, 1, target);
+    }
+  }
+});
+
+test('a lost create response retries the same tab token after another tab purchases and after reload', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const sharedStorage = new Map(), tabStorage = new Map();
+    const a = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: prefix + 'a'.repeat(32) });
+    const b = fixture({ provider, edition, language, sharedStorage, orderId: prefix + 'b'.repeat(32) });
+    await a.settle(); await b.settle();
+    a.respond(path => { if (path.endsWith('/orders')) throw new TypeError('Fixture response lost after server commit'); return null; });
+    await a.click('create-order');
+    const first = a.calls.find(call => call.path.endsWith('/orders'));
+    const draft = JSON.parse(tabStorage.get(key + '-tab'));
+    assert.equal(first.options.headers.authorization, 'Bearer ' + draft.token);
+    assert.equal(draft.orderId, undefined);
+    await b.click('create-order');
+    assert.notEqual(JSON.parse(sharedStorage.get(key)).token, draft.token);
+    const retry = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: a.order.id }); await retry.settle();
+    assert.equal(retry.nodes.get('order-panel').hidden, true);
+    await retry.click('create-order');
+    const repeated = retry.calls.find(call => call.path.endsWith('/orders'));
+    assert.equal(repeated.options.headers.authorization, first.options.headers.authorization);
+    assert.equal(retry.nodes.get('order-id').textContent, a.order.id);
+    assert.equal(JSON.parse(sharedStorage.get(key + '-order-' + a.order.id)).token, draft.token);
+  }
+});
+
+test('archive failure after server creation retains the draft token for an explicit idempotent retry', async () => {
+  const key = 'clipknife-payment-global-v1';
+  const f = fixture({ provider: 'creem', edition: 'global', language: 'en', failLocalWrite: storageKey => storageKey.startsWith(key + '-order-') });
+  await f.settle(); await f.click('create-order');
+  const first = f.calls.find(call => call.path.endsWith('/orders'));
+  assert.ok(first);
+  assert.equal(f.redirects.length, 0);
+  assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+  f.localWriteFailure(() => false);
+  await f.click('create-order');
+  const posts = f.calls.filter(call => call.path.endsWith('/orders'));
+  assert.equal(posts.length, 2);
+  assert.equal(posts[1].options.headers.authorization, first.options.headers.authorization);
+  assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+  assert.equal(JSON.parse(f.storage.get(key + '-order-' + f.order.id)).orderId, f.order.id);
+});
+
+test('local order history exposes only order IDs and switches orders only after an explicit verified GET', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const own = { orderId: prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+    const other = { orderId: prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+    const sharedStorage = new Map([[key, JSON.stringify(own)], [key + '-order-' + other.orderId, JSON.stringify(other)]]);
+    const f = fixture({ provider, edition, language, sharedStorage, orderId: own.orderId }); await f.settle();
+    const history = () => f.nodes.get('local-order-list').childNodes.filter(node => node.tagName === 'button');
+    assert.equal(f.nodes.get('local-orders').hidden, false);
+    assert.deepEqual(history().map(button => button.textContent).sort(), [own.orderId, other.orderId].sort());
+    for (const button of history()) {
+      assert.equal(button.type, 'button');
+      assert.equal(button.className, 'button-secondary local-order-button');
+      assert.doesNotMatch(JSON.stringify(button.attributes) + button.textContent + JSON.stringify(button.dataset), /A{43}|B{43}|@/);
+    }
+    const before = f.calls.length;
+    f.respond((path, request) => {
+      assert.equal(path, '/api/payments/orders/' + other.orderId);
+      assert.equal(request.headers.authorization, 'Bearer ' + other.token);
+      return Response.json({ code: 'NOT_FOUND', message: 'fixture not found' }, { status: 404, headers: { 'X-ClipKnife-Edition': edition } });
+    });
+    history().find(button => button.textContent === other.orderId).click(); await f.settle();
+    assert.equal(f.calls.length, before + 1);
+    assert.equal(f.nodes.get('order-id').textContent, own.orderId);
+    assertOrderUrl(f, own.orderId);
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), own);
+    assert.deepEqual(JSON.parse(sharedStorage.get(key)), own);
+    f.respond(() => Response.json({ code: 'OK', data: { ...f.order, id: own.orderId } }, { headers: { 'X-ClipKnife-Edition': edition } }));
+    history().find(button => button.textContent === other.orderId).click(); await f.settle();
+    assert.equal(f.nodes.get('order-id').textContent, own.orderId, 'A mismatched response cannot switch the selected order');
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), own);
+    f.respond(() => Response.json({ code: 'OK', data: { ...f.order, id: other.orderId, state: 'paid', activationCode: 'fixture-history-license' } }, { headers: { 'X-ClipKnife-Edition': edition } }));
+    history().find(button => button.textContent === other.orderId).click(); await f.settle();
+    assert.equal(f.nodes.get('order-id').textContent, other.orderId);
+    assertOrderUrl(f, other.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, 'fixture-history-license');
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), other);
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+    assert.equal(f.redirects.length + f.submissions.length, 0);
+    assert.ok([...sharedStorage.values()].every(value => !String(value).includes('fixture-history-license')));
+  }
+});
+
+test('an explicit return order ID selects its archived receipt instead of the current tab or latest purchase', async () => {
+  for (const [provider, edition, language, prefix, host] of [['alipay', 'cn', 'zh-CN', 'CK', 'clipknife.cn'], ['creem', 'global', 'en', 'CR', 'clipknife.net']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const a = { orderId: prefix + 'a'.repeat(32), token: 'A'.repeat(43) }, b = { orderId: prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+    const sharedStorage = new Map([[key, JSON.stringify(b)], [key + '-order-' + a.orderId, JSON.stringify(a)]]);
+    const tabStorage = new Map([[key + '-tab', JSON.stringify(b)]]);
+    const f = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: a.orderId,
+      pageUrl: 'https://' + host + '/purchase/?order_id=' + a.orderId + '&token=untrusted&paid=1#token=untrusted' }); await f.settle();
+    const queries = f.calls.filter(call => call.path.includes('/orders/'));
+    assert.equal(queries.length, 1);
+    assert.equal(queries[0].path, '/api/payments/orders/' + a.orderId);
+    assert.equal(queries[0].options.headers.authorization, 'Bearer ' + a.token);
+    assert.deepEqual(JSON.parse(tabStorage.get(key + '-tab')), a);
+    assert.equal(f.nodes.get('order-id').textContent, a.orderId);
+    assertOrderUrl(f, a.orderId);
+    tabStorage.set(key + '-tab', JSON.stringify(b));
+    sharedStorage.set(key, JSON.stringify(b));
+    const refreshed = fixture({ provider, edition, language, sharedStorage, tabStorage, orderId: a.orderId, pageUrl: f.window.location.href }); await refreshed.settle();
+    assert.equal(refreshed.nodes.get('order-id').textContent, a.orderId);
+    assert.equal(refreshed.calls.find(call => call.path.includes('/orders/')).options.headers.authorization, 'Bearer ' + a.token);
+    assertOrderUrl(refreshed, a.orderId);
+    for (const id of [prefix + 'f'.repeat(32), 'invalid', prefix + 'a'.repeat(32) + ':injected']) {
+      const missing = fixture({ provider, edition, language, sharedStorage: new Map([[key, JSON.stringify(b)]]), tabStorage: new Map([[key + '-tab', JSON.stringify(b)]]), pageUrl: 'https://' + host + '/purchase/?order_id=' + encodeURIComponent(id) });
+      await missing.settle();
+      assert.equal(missing.calls.filter(call => call.path.includes('/orders/')).length, 0, id);
+      assert.equal(missing.nodes.get('order-panel').hidden, true, id);
+      assert.equal(missing.tabStorage.get(key + '-tab'), 'null', id);
+      assert.equal(missing.nodes.get('checkout-message').dataset.error, 'true', id);
+      assertOrderUrl(missing, /^(?:CK|CR)[a-f0-9]{32}$/.test(id) ? id : null);
+    }
+  }
+});
+
+test('history discovery ignores corrupted records, cross-region keys and injected contents', async () => {
+  const key = 'clipknife-payment-v1';
+  const own = { orderId: 'CK' + 'a'.repeat(32), token: 'A'.repeat(43) };
+  const global = { orderId: 'CR' + 'b'.repeat(32), token: 'B'.repeat(43) };
+  const sharedStorage = new Map([
+    [key + '-order-' + own.orderId, JSON.stringify(own)],
+    ['clipknife-payment-global-v1-order-' + global.orderId, JSON.stringify(global)],
+    [key + '-order-malformed', '{not-json'],
+    [key + '-order-' + 'CK' + 'c'.repeat(32), JSON.stringify(own)],
+    [key + '-order-' + 'CK' + 'd'.repeat(32), JSON.stringify({ orderId: '<img src=x onerror=alert(1)>', token: 'D'.repeat(43) })],
+  ]);
+  const f = fixture({ provider: 'alipay', edition: 'cn', sharedStorage, tabStorage: new Map([[key + '-tab', 'null']]) }); await f.settle();
+  const buttons = f.nodes.get('local-order-list').childNodes.filter(node => node.tagName === 'button');
+  assert.deepEqual(buttons.map(button => button.textContent), [own.orderId]);
+  assert.equal(f.calls.filter(call => call.path.includes('/orders/')).length, 0);
+  assert.equal(f.nodes.get('order-panel').hidden, true);
+});
+
+test('another tab updating the shared latest pointer or the same receipt timestamp cannot cancel a safe purchase', async () => {
+  const key = 'clipknife-payment-global-v1';
+  const other = { orderId: 'CR' + 'b'.repeat(32), token: 'B'.repeat(43) };
+  const f = fixture({ provider: 'creem', edition: 'global', language: 'en' }); await f.settle();
+  const write = f.window.localStorage.setItem;
+  f.window.localStorage.setItem = (storageKey, value) => {
+    write(storageKey, value);
+    if (storageKey === key) f.storage.set(storageKey, JSON.stringify(other));
+    if (storageKey.startsWith(key + '-order-')) f.storage.set(storageKey, JSON.stringify({ ...JSON.parse(value), savedAt: Date.UTC(2026, 10, 16) + 1000 }));
+  };
+  await f.click('create-order');
+  const own = JSON.parse(f.tabStorage.get(key + '-tab'));
+  assert.equal(own.orderId, f.order.id);
+  assert.notEqual(own.token, other.token);
+  assert.equal(f.nodes.get('order-id').textContent, own.orderId);
+  assertArchived(f.storage, key + '-order-' + own.orderId, own);
+  await f.click('pay-order');
+  const pay = f.calls.find(call => call.path.endsWith('/pay'));
+  assert.equal(pay.options.headers.authorization, 'Bearer ' + own.token);
+  assert.equal(f.redirects.length, 1);
+  assert.deepEqual(JSON.parse(f.storage.get(key)), other);
+});
+
+test('a legacy history entry without an order selector cannot display or pay its old order after the tab selects another', async () => {
+  const key = 'clipknife-payment-global-v1';
+  for (const state of ['pending', 'paid']) {
+    const f = fixture({ provider: 'creem', edition: 'global', language: 'en', mode: 'production', restored: true }); await f.settle();
+    if (state === 'paid') { f.order.state = 'paid'; f.order.activationCode = 'old-order-activation'; await f.click('refresh-order'); }
+    const other = { orderId: 'CR' + 'b'.repeat(32), token: 'B'.repeat(43) };
+    f.window.history.replaceState(null, '', '/purchase/');
+    f.dispatchWindow('pagehide', { persisted: true });
+    f.tabStorage.set(key + '-tab', JSON.stringify(other));
+    f.respond(path => path === '/api/payments/orders/' + other.orderId ? limited('query', 3) : null);
+    f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+    assert.equal(f.nodes.get('order-panel').hidden, true, state);
+    assert.equal(f.nodes.get('pay-order').disabled, true, state);
+    assert.ok(f.nodes.get('activation-code').hidden || !f.nodes.get('activation-code').textContent, state);
+    await f.dispatchClick('pay-order');
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0, state);
+    f.respond(() => Response.json({ code: 'OK', data: { ...f.order, id: other.orderId, state: 'pending', activationCode: null } }, { headers: { 'X-ClipKnife-Edition': 'global' } }));
+    await f.advance(3000);
+    assert.equal(f.nodes.get('order-id').textContent, other.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, '');
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), other);
+  }
+});
+
+test('an intentionally empty tab resets an older cached order when navigating back', async () => {
+  const key = 'clipknife-payment-v1';
+  const f = fixture({ provider: 'alipay', edition: 'cn', restored: true }); await f.settle();
+  f.window.history.replaceState(null, '', '/purchase/');
+  f.dispatchWindow('pagehide', { persisted: true });
+  f.tabStorage.set(key + '-tab', 'null');
+  const before = f.calls.length;
+  f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+  assert.equal(f.calls.length, before);
+  assert.equal(f.nodes.get('order-panel').hidden, true);
+  assert.equal(f.nodes.get('create-order-form').hidden, false);
+  assert.equal(f.nodes.get('pay-order').disabled, true);
+  assert.equal(f.nodes.get('create-order').disabled, false);
+});
+
+test('back and forward history entries keep their own explicit order IDs despite the latest tab receipt', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    const key = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
+    const a = { orderId: prefix + 'a'.repeat(32), token: 'A'.repeat(43) };
+    const b = { orderId: prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+    const f = fixture({ provider, edition, language, restored: true, mode: 'production' }); await f.settle();
+    f.storage.set(key + '-order-' + b.orderId, JSON.stringify(b));
+    const respond = (path, request) => {
+      const selected = path === '/api/payments/orders/' + a.orderId ? a : b;
+      assert.equal(path, '/api/payments/orders/' + selected.orderId);
+      assert.equal(request.headers.authorization, 'Bearer ' + selected.token);
+      return Response.json({ code: 'OK', data: { ...f.order, id: selected.orderId, state: selected === b ? 'paid' : 'pending', activationCode: selected === b ? 'fixture-B-license' : null } }, { headers: { 'X-ClipKnife-Edition': edition } });
+    };
+    f.respond(respond);
+    const navigateHistory = async selected => {
+      f.dispatchWindow('pagehide', { persisted: true });
+      f.window.history.replaceState(null, '', '/purchase/?order_id=' + selected.orderId);
+      f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+    };
+    await navigateHistory(b);
+    assert.equal(f.nodes.get('order-id').textContent, b.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, 'fixture-B-license');
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), b);
+    assertOrderUrl(f, b.orderId);
+    await navigateHistory(a);
+    assert.equal(f.nodes.get('order-id').textContent, a.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, '');
+    assert.deepEqual(JSON.parse(f.tabStorage.get(key + '-tab')), a);
+    assertOrderUrl(f, a.orderId);
+    f.respond(() => limited('query', 3));
+    await navigateHistory(b);
+    assert.equal(f.nodes.get('order-panel').hidden, true, 'An unavailable selected order must not display the previous history entry');
+    assertOrderUrl(f, b.orderId);
+    f.respond(respond); await f.advance(3000);
+    assert.equal(f.nodes.get('order-id').textContent, b.orderId);
+    assert.equal(f.nodes.get('activation-code').textContent, 'fixture-B-license');
+    assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+  }
+});
+
+test('manual receipt recovery remains readable with storage disabled while checkout still requires safe persistence', async () => {
+  for (const [provider, edition, language, prefix] of [['alipay', 'cn', 'zh-CN', 'CK'], ['creem', 'global', 'en', 'CR']]) {
+    for (const state of ['pending', 'paid']) {
+      const f = fixture({ provider, edition, language, mode: 'production', writeError: true, sessionWriteError: true }); await f.settle();
+      const restored = { orderId: prefix + 'b'.repeat(32), token: 'B'.repeat(43) };
+      f.respond((path, request) => {
+        assert.equal(path, '/api/payments/orders/' + restored.orderId);
+        assert.equal(request.headers.authorization, 'Bearer ' + restored.token);
+        return Response.json({ code: 'OK', data: { ...f.order, id: restored.orderId, state, activationCode: state === 'paid' ? 'fixture-restored-license' : null } }, { headers: { 'X-ClipKnife-Edition': edition } });
+      });
+      f.nodes.get('restore-receipt').value = core.serializeReceipt(restored);
+      await f.submit('restore-form');
+      assert.equal(f.nodes.get('order-id').textContent, restored.orderId);
+      assertOrderUrl(f, restored.orderId);
+      assert.equal(f.nodes.get('order-panel').hidden, false);
+      assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+      assert.equal(f.calls.filter(call => call.options.method === 'POST').length, 0);
+      if (state === 'paid') {
+        assert.equal(f.nodes.get('activation-code').textContent, 'fixture-restored-license');
+        assert.equal(f.nodes.get('copy-code').hidden, false);
+        await f.click('save-paid-receipt');
+        assert.equal(f.downloads.length, 1);
+        assert.ok(f.downloads[0].filename.endsWith(restored.orderId + '.txt'));
+        assert.equal(await (await fetch(f.downloads[0].href)).text(), core.serializeReceipt(restored));
+        await f.advance(1000);
+      } else {
+        await f.click('pay-order');
+        assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0);
+        assert.equal(f.redirects.length + f.submissions.length, 0);
+      }
+    }
+  }
+});
 
 test('create cooldown preserves the email and idempotency token, blocks repeated submits and never auto-creates', async () => {
   for (const [provider, edition, language] of [['alipay', 'cn', 'zh-CN'], ['creem', 'global', 'en']]) {
@@ -547,7 +992,8 @@ test('expired pending orders retain their receipt until the server confirms clos
     assert.equal(f.nodes.get('new-order').textContent, language === 'en' ? 'Start a new purchase' : '重新购买');
     assert.equal(f.storage.get(key), previousReceipt, 'Confirmed closure alone must not discard the recoverable receipt');
     await f.click('new-order');
-    assert.equal(f.storage.has(key), false);
+    assert.equal(f.tabStorage.get(key + '-tab'), 'null');
+    assert.equal(f.storage.get(key), previousReceipt, 'Starting another purchase must not remove the shared compatibility pointer');
     assert.equal(f.nodes.get('order-panel').hidden, true);
     assert.equal(f.nodes.get('create-order-form').hidden, false);
     assert.equal(f.nodes.get('buyer-email').value, '');
