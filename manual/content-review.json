@@ -1,9 +1,9 @@
 {
-  "approved_version": "2.8.8",
-  "reviewed_at": "2026-11-13",
-  "basis": "2026-11-13 user-facing editorial review: current guides describe present use; implementation and unpublished batch-shot import notes remain outside docs. The user confirmed the seven-day online trial and new offline licenses are released. Historical release bodies were rewritten with explicit user authorization, preserving original versions, dates, historical capabilities, pricing and upgrade conditions. No payment launch, new compatibility guarantee or measured performance claim is inferred. Existing privacy, refund and acceptable-use boundaries are retained. Chinese copy, existing English copy, summaries and legacy anchors are reviewed together. The user explicitly requested removal of the creative assistant from the website, including historical mentions, setup tutorials, summaries, bilingual policies and dedicated assets. Independent tools, external Agent integration and their privacy/use boundaries remain covered; this editorial scope does not claim removal from the desktop application. The user requested 2.8.8 as the latest release; both regional installers were verified with HTTP Range responses on 2026-11-13. Current version labels and downloads are synchronized, without inferring feature changes from development commits. Historical release dates and capabilities are retained; the 2.8.6 download link now explicitly targets the current version.",
+  "approved_version": "2.8.10",
+  "reviewed_at": "2026-11-16",
+  "basis": "2026-11-13 user-facing editorial review: current guides describe present use; implementation and unpublished batch-shot import notes remain outside docs. The user confirmed the seven-day online trial and new offline licenses are released. Historical release bodies were rewritten with explicit user authorization, preserving original versions, dates, historical capabilities, pricing and upgrade conditions. No payment launch, new compatibility guarantee or measured performance claim is inferred. Existing privacy, refund and acceptable-use boundaries are retained. Chinese copy, existing English copy, summaries and legacy anchors are reviewed together. The user explicitly requested removal of the creative assistant from the website, including historical mentions, setup tutorials, summaries, bilingual policies and dedicated assets. Independent tools, external Agent integration and their privacy/use boundaries remain covered; this editorial scope does not claim removal from the desktop application. The user requested 2.8.8 as the latest release; both regional installers were verified with HTTP Range responses on 2026-11-13. Current version labels and downloads are synchronized, without inferring feature changes from development commits. Historical release dates and capabilities are retained; the 2.8.6 download link now explicitly targets the current version. 2026-11-16 release review: the user confirmed 2.8.10 is published, with fixes for licensing and task enqueueing. Both regional installers returned HTTP 206 with MZ headers; the international asset upload date is 2026-11-16. Current version labels, download links and release entries are synchronized. Earlier release records and unrelated product boundaries are retained.",
   "sources": {
-    "docs/content/about.md": "1afe90ecdf9c00a9480c332617bc10e4cb9e11a27edd37b4d1675b810fc73ad2",
+    "docs/content/about.md": "498405640a928d1837d54c58093c3345f4b4ce02ed6e4d1910d6c638f16ccd5d",
     "docs/content/changelog/v1.0.1.md": "f42ebcf0174be595d6d444e999952d93af5f41bff31a01ae5786a79f83a0b37f",
     "docs/content/changelog/v1.0.3.md": "1b72e0c776d14612bd1502ac948b86ddae9f5b2d1f88289da91f6d9773e5f8da",
     "docs/content/changelog/v1.0.4.md": "d3ab86a9d3b28b0f240c915027635d4edff79c6250125e5a28549518823777bc",
@@ -29,15 +29,15 @@
     "docs/content/changelog/v2.6.0.md": "1e759e30568f43f317d403acab2fbc7fa1f8e20eee83b63821824a2a5800a9d4",
     "docs/content/changelog/v2.7.0.md": "1c33a953517a5205e4fb175aea25c74005ac2656a3933a27b6b802b722833e48",
     "docs/content/changelog/v2.8.2.md": "6b0b163550a75bfe1e2a28d7410b4010a0ab7704d028809c3d2757be632c6b6f",
-    "docs/content/download.md": "47a9aec23b860f9e4891e5478c01db578099113d1b2140ffc0940ce9f0ec5aac",
-    "docs/content/faq.md": "72802da8fb73e30b8657fcdedeecfc9d11360e283c106b4070737f6ec565b437",
-    "docs/content/manual.md": "a1885603a884d96970d78e5e5636313500df1f77df80d4b8b27d0dedca8a5a0a",
+    "docs/content/download.md": "8551d1e8029816c66d6e0cd990eb91521b0df267ff1316d3fd09832fdac040e0",
+    "docs/content/faq.md": "2eda7c492c61cbc9935cf5eb06a32ab5805125c65c4907e1be460672403bde6e",
+    "docs/content/manual.md": "29cf64cf2882fb122c65aa639d932101dc592c877f7ac9ecfd2612cf80efd743",
     "docs/content/privacy.md": "6b6d75c10766bfeb434633c7c66e523ee467bfdb3e2caaecad327d2ece2bca48",
     "docs/content/refund.en.md": "83ab9916b3f7ea8d02eab505bda381e1b426c6dc6cf314e567998d06bceca799",
     "docs/content/refund.md": "5c94cc57020fb74d3dd97972950bbd4092e3c389e3a15857c08d1bb735e14215",
-    "docs/content/requirements.md": "9d34b27695958a7e55c7ff9398aba1f5ee1bb5ea69df94624bbc1fbf84780a56",
+    "docs/content/requirements.md": "7df230a55243db5b1fabe232dbd88e31fca037f74ddac068bdb043e2a040ecb6",
     "docs/content/scenes/find-similar-images.md": "e5aa08ec5ace868538c27bd558436a30ef115d7a6f4c974ae95cf1365321ce5a",
-    "docs/content/scenes/index.md": "ae6eb3c1f1d039a5384e70a1ee9ed6743d1d851f97eea7a2ea00d3610c923fb3",
+    "docs/content/scenes/index.md": "50171ce6d7a2632efbbd90f661a4bce13ed57777ef957ff98ae0ffe0c925025c",
     "docs/content/scenes/manage-multiple-drives.md": "bbaa39a1b01d2bfd721a906e266be4790e0fa5fd0606c7a15567f108f524c261",
     "docs/content/scenes/organize-media-by-person.md": "3062a03cfc089e55d3e3cff46c3c5fbcea91b3f68f4f5afbf324003605905bb9",
     "docs/content/scenes/search-video-dialogue.md": "bf8893b13314e2317053af4e709bbe5626040821d35e37d3f661552542e10803",
@@ -49,6 +49,7 @@
     "docs/content/acceptable-use.md": "b9620cc379287753b99ea802783f419b66d159dd3b8a4c999f42f25722330398",
     "docs/content/acceptable-use.en.md": "8d2ef5884602155d0468f80a47d4292a42fb3948f87bed89fe6e44a305eefd0d",
     "docs/content/changelog/v2.8.6.md": "afaba5c69f1e7c0afbea96fa2a448e000f668c146a8ede4445875dc053b7a2d5",
-    "docs/content/changelog/v2.8.8.md": "8280d16ecd4ee98de0218c0e52007e02f1a4a45bc7ab65ef3e4488f10467d212"
+    "docs/content/changelog/v2.8.8.md": "8280d16ecd4ee98de0218c0e52007e02f1a4a45bc7ab65ef3e4488f10467d212",
+    "docs/content/changelog/v2.8.10.md": "7ad34ca54888228d48bbf188336a315e359f535b992c590aa99f4254d1d49b8c"
   }
 }

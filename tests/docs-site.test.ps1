@@ -45,6 +45,7 @@ $requiredFiles = @(
   'docs/content/changelog/v2.7.0.md',
   'docs/content/changelog/v2.8.6.md',
   'docs/content/changelog/v2.8.8.md',
+  'docs/content/changelog/v2.8.10.md',
   'docs/manual/index.html',
   'docs/faq/index.html',
   'docs/changelog/index.html',
@@ -62,6 +63,7 @@ $requiredFiles = @(
   'docs/changelog/v2.7.0/index.html',
   'docs/changelog/v2.8.6/index.html',
   'docs/changelog/v2.8.8/index.html',
+  'docs/changelog/v2.8.10/index.html',
   'docs/assets/docs.js',
   'manual/website-assets.md'
 )
@@ -147,6 +149,9 @@ Assert-TextContains 'docs/changelog/index.html' 'href="v2.4.4/"'
 Assert-TextContains 'docs/changelog/index.html' 'href="v2.5.0/"'
 Assert-TextContains 'docs/changelog/index.html' 'href="v2.6.0/"'
 Assert-TextContains 'docs/changelog/index.html' 'href="v2.7.0/"'
+Assert-TextContains 'docs/changelog/index.html' 'href="v2.8.10/"'
+Assert-TextContains 'docs/changelog/v2.8.10/index.html' 'data-doc-src="../../content/changelog/v2.8.10.md"'
+Assert-TextContains 'docs/sitemap.xml' 'https://clipknife.cn/changelog/v2.8.10/'
 Assert-TextContains 'docs/changelog/v2.3.0/index.html' 'data-doc-src="../../content/changelog/v2.3.0.md"'
 Assert-TextContains 'docs/changelog/v2.4.0/index.html' 'data-doc-src="../../content/changelog/v2.4.0.md"'
 Assert-TextContains 'docs/changelog/v2.4.4/index.html' 'data-doc-src="../../content/changelog/v2.4.4.md"'
