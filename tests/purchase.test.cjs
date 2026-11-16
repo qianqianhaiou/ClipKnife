@@ -127,3 +127,28 @@ test('purchase page retains free access, accessible errors, recovery and safe SD
   assert.equal(core.stateLabel({ state: 'pending', mode: 'production' }), '待确认付款');
   assert.equal(core.stateLabel({ state: 'paid', mode: 'sandbox' }), '沙箱付款已确认');
 });
+
+test('CSP permits Alipay cashier redirects while initial POSTs stay pinned to the gateway', () => {
+  const html = fs.readFileSync('docs/purchase/index.html', 'utf8');
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const directives = Object.fromEntries(policy.split(';').map(value => value.trim().split(/\s+/))
+    .filter(parts => parts[0]).map(([name, ...sources]) => [name, sources]));
+  assert.deepEqual(directives['form-action'], [
+    'https://*.alipay.com',
+    'https://openapi-sandbox.dl.alipaydev.com',
+    'https://unitradeprod-sandbox.dl.alipaydev.com',
+    'https://excashier-sandbox.dl.alipaydev.com',
+  ]);
+  for (const name of ['default-src', 'script-src', 'style-src', 'img-src', 'connect-src']) {
+    assert.deepEqual(directives[name], ["'self'"]);
+  }
+  for (const name of ['base-uri', 'object-src']) assert.deepEqual(directives[name], ["'none'"]);
+  const { order, fields } = sdkPostFormFixture();
+  for (const host of ['unitradeprod.alipay.com', 'excashier.alipay.com',
+    'unitradeprod-sandbox.dl.alipaydev.com', 'excashier-sandbox.dl.alipaydev.com',
+    'openapi.alipay.com.evil.invalid']) {
+    for (const mode of ['sandbox', 'production']) {
+      assert.throws(() => core.validatePaymentForm(`https://${host}/gateway.do`, 'POST', fields, { ...order, mode }));
+    }
+  }
+});

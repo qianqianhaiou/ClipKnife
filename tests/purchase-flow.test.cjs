@@ -5,12 +5,22 @@ const { webcrypto } = require('node:crypto');
 const core = require('../docs/assets/purchase-core.js');
 const { fixture: languageFixture } = require('./helpers/home-language-fixture.cjs');
 
+function alipayForm(order) {
+  const action = new URL(order.mode === 'sandbox' ? 'https://openapi-sandbox.dl.alipaydev.com/gateway.do' : 'https://openapi.alipay.com/gateway.do');
+  action.search = new URLSearchParams({ method: 'alipay.trade.page.pay', sign_type: 'RSA2', sign: 'fixture-signature' }).toString();
+  const biz = JSON.stringify({ out_trade_no: order.id, product_code: 'FAST_INSTANT_TRADE_PAY', total_amount: (order.amountFen / 100).toFixed(2), subject: '素刀买断授权' });
+  // Match the installed official SDK: public query parameters, one hidden business field and an inert auto-submit script.
+  return `<form action="${action}" method="post"><input type="hidden" name="biz_content" value="${biz.replaceAll('"', '&quot;')}" /></form><script>document.forms[0].submit();</script>`;
+}
+
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900 } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
   const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
-  const storage = new Map(), redirects = [], calls = [];
+  const storage = new Map(), redirects = [], calls = [], submissions = [], timers = new Map();
+  let now = 0, timerId = 0, releasePay;
+  const payReady = new Promise(resolve => { releasePay = resolve; });
   storage.set('clipknife-home-language', language);
   if (restored) storage.set(edition === 'global' || language === 'en' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
   const url = edition === 'global' || language === 'en' ? 'https://clipknife.net/purchase/?order=private&token=private' : 'https://clipknife.cn/purchase/';
@@ -19,8 +29,52 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
   dom.window.ClipKnifePurchase = core;
   dom.window.location = { assign: (url) => redirects.push(url) };
   dom.window.localStorage.removeItem = key => storage.delete(key);
+  const body = dom.document.querySelector('body');
+  body.append = (...children) => { for (const child of children) { child.parentElement = body; body.childNodes.push(child); dom.elements.push(child); } };
+  dom.document.body = body;
+  dom.document.createElement = tagName => {
+    const attributes = {}, node = { tagName, attributes, childNodes: [], parentElement: null,
+      append(...children) { for (const child of children) { child.parentElement = this; this.childNodes.push(child); } },
+      remove() {
+        if (this.parentElement) this.parentElement.childNodes = this.parentElement.childNodes.filter(child => child !== this);
+        this.parentElement = null;
+        const index = dom.elements.indexOf(this); if (index !== -1) dom.elements.splice(index, 1);
+      },
+    };
+    for (const name of ['id', 'method', 'action', 'type', 'name', 'value']) Object.defineProperty(node, name, {
+      get: () => attributes[name] || '', set: value => { attributes[name] = String(value); },
+    });
+    return node;
+  };
+  class DOMParser {
+    parseFromString(source, contentType) {
+      assert.equal(contentType, 'text/html');
+      // Reuse the existing HTML DOM double; this tests page control flow, not a browser parser or CSP engine.
+      const parsed = languageFixture({ htmlSource: String(source), runScripts: false });
+      for (const node of parsed.elements) {
+        if (node.tagName === 'input') { node.type = (node.attributes.type || 'text').toLowerCase(); node.name = node.attributes.name || ''; }
+        node.querySelectorAll = selector => {
+          assert.equal(selector, 'input');
+          return parsed.elements.filter(candidate => {
+            if (candidate.tagName !== 'input') return false;
+            for (let parent = candidate.parentElement; parent; parent = parent.parentElement) if (parent === node) return true;
+            return false;
+          });
+        };
+      }
+      return parsed.document;
+    }
+  }
+  class HTMLFormElement {
+    submit() {
+      assert.equal(this.tagName, 'form'); assert.equal(this.parentElement, body);
+      submissions.push({ action: this.action, method: this.method, fields: this.childNodes.map(input => ({ name: input.name, type: input.type, value: input.value })) });
+    }
+  }
   dom.run(fs.readFileSync('docs/assets/purchase.js', 'utf8'), {
-    Error, AbortController, AbortSignal, URL, Uint8Array, crypto: webcrypto, btoa, setTimeout: () => 1, clearTimeout() {},
+    Error, AbortController, AbortSignal, URL, Uint8Array, crypto: webcrypto, btoa, DOMParser, HTMLFormElement,
+    setTimeout: (callback, delay) => { const id = ++timerId; timers.set(id, { callback, at: now + delay }); return id; },
+    clearTimeout: id => timers.delete(id),
     navigator: { clipboard: { writeText: async () => {} } },
     fetch: async (path, options) => {
       calls.push({ path, options });
@@ -31,21 +85,162 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       let data;
       if (path.endsWith('/catalog')) data = { provider, mode, available,
         product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
-      else if (path.endsWith('/pay')) data = { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode,
-        checkoutId: 'ch_Test', checkoutUrl: badRedirect ? 'https://evil.invalid/ch_Test' : 'https://creem.io/test/checkout/prod_Test/ch_Test' };
+      else if (path.endsWith('/pay')) {
+        if (deferPay) await payReady;
+        data = provider === 'alipay' ? { form: paymentForm ? paymentForm(alipayForm(order), order) : alipayForm(order) }
+          : { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode,
+            checkoutId: 'ch_Test', checkoutUrl: badRedirect ? 'https://evil.invalid/ch_Test' : 'https://creem.io/test/checkout/prod_Test/ch_Test' };
+      }
       else data = order;
       return Response.json({ code: 'OK', data }, { headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
     },
   });
   const settle = async () => { for (let index = 0; index < 5; index++) await new Promise(resolve => setImmediate(resolve)); };
-  const fire = async (id, event) => { for (const handler of nodes.get(id).listeners.get(event) || []) await handler({ preventDefault() {} }); await settle(); };
-  return { ...dom, nodes, storage, redirects, calls, order, settle,
+  const fire = async (id, event, respectDisabled = true) => {
+    if (event === 'click' && respectDisabled && nodes.get(id).disabled) return;
+    for (const handler of nodes.get(id).listeners.get(event) || []) handler({ preventDefault() {} });
+    await settle();
+  };
+  const advance = async milliseconds => {
+    const target = now + milliseconds;
+    for (let count = 0; count < 100; count++) {
+      const next = [...timers].filter(([, timer]) => timer.at <= target).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next) { now = target; return; }
+      const [id, timer] = next; now = timer.at; timers.delete(id); timer.callback(); await settle();
+    }
+    throw new Error('Fixture timer loop exceeded its limit');
+  };
+  return { ...dom, nodes, storage, redirects, submissions, calls, order, settle, advance, releasePay,
     available: (value) => { available = value; },
     catalogResponse: (status, json = true) => { catalogStatus = status; catalogJson = json; },
-    click: id => fire(id, 'click'), submit: id => fire(id, 'submit'),
+    click: id => fire(id, 'click'), dispatchClick: id => fire(id, 'click', false), submit: id => fire(id, 'submit'),
+    cspViolation: (event = {}) => dom.document.dispatchEvent({ type: 'securitypolicyviolation', effectiveDirective: 'form-action', violatedDirective: 'form-action', disposition: 'enforce', ...event }),
     confirmReceipt: () => { nodes.get('receipt-saved').checked = true; for (const handler of nodes.get('receipt-saved').listeners.get('change') || []) handler(); },
   };
 }
+
+test('Alipay prepares and submits the validated CNY 49 form exactly once while navigation is pending', async () => {
+  for (const mode of ['sandbox', 'production']) {
+    const f = fixture({ provider: 'alipay', edition: 'cn', mode, deferPay: true });
+    await f.settle(); await f.click('create-order');
+    await f.click('pay-order');
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 0, 'The unchecked receipt must prevent payment');
+    f.confirmReceipt(); await f.click('pay-order');
+    assert.equal(f.nodes.get('checkout-message').textContent, '正在准备付款，请稍候…');
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    assert.equal(f.nodes.get('pay-order').getAttribute('aria-busy'), 'true');
+    await f.dispatchClick('pay-order');
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+    f.releasePay(); await f.settle();
+    assert.equal(f.submissions.length, 1);
+    assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
+    const submitted = f.submissions[0];
+    assert.equal(submitted.method, 'POST');
+    assert.equal(new URL(submitted.action).origin, mode === 'sandbox' ? 'https://openapi-sandbox.dl.alipaydev.com' : 'https://openapi.alipay.com');
+    assert.deepEqual(submitted.fields.map(field => [field.name, field.type]), [['biz_content', 'hidden']]);
+    assert.equal(JSON.parse(submitted.fields[0].value).total_amount, '49.00');
+    assert.equal(JSON.parse(submitted.fields[0].value).out_trade_no, f.order.id);
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    await f.click('pay-order'); await f.dispatchClick('pay-order'); await f.advance(5000);
+    assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+    assert.equal(f.submissions.length, 1, 'Neither another event nor polling may submit another form');
+    assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
+  }
+});
+
+test('Alipay rejects invalid forms and keeps the actionable error through order polling', async () => {
+  const malformed = [
+    ['wrong amount', html => html.replace('49.00', '99.00'), '付款订单校验失败。'],
+    ['wrong order', html => html.replace('CK' + 'a'.repeat(32), 'CK' + 'b'.repeat(32)), '付款订单校验失败。'],
+    ['untrusted gateway', html => html.replace('https://openapi.alipay.com', 'https://evil.invalid'), '付款地址校验失败，请稍后重试。'],
+    ['multiple forms', html => html + '<form></form>', '付款表单不可用。'],
+    ['visible input', html => html.replace('type="hidden"', 'type="text"'), '付款表单格式无效。'],
+    ['duplicate parameter', html => html.replace('</form>', '<input type="hidden" name="sign_type" value="RSA2" /></form>'), '付款表单无效。'],
+  ];
+  for (const [label, paymentForm, expected] of malformed) {
+    const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true, paymentForm });
+    await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+    assert.equal(f.submissions.length, 0, label);
+    assert.equal(f.nodes.get('checkout-message').textContent, expected, label);
+    assert.equal(f.nodes.get('checkout-message').dataset.error, 'true', label);
+    assert.equal(f.nodes.get('pay-order').disabled, false, label);
+    const reads = f.calls.filter(call => call.path.endsWith('/' + f.order.id)).length;
+    await f.advance(5000);
+    assert.ok(f.calls.filter(call => call.path.endsWith('/' + f.order.id)).length > reads, 'A real scheduled refresh must run: ' + label);
+    assert.equal(f.nodes.get('checkout-message').textContent, expected, label);
+    assert.equal(f.nodes.get('checkout-message').dataset.error, 'true', label);
+    assert.equal(f.submissions.length, 0, label);
+  }
+});
+
+test('an enforced form-action violation shows a persistent safe payment error and permits an explicit retry', async () => {
+  const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
+  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  const blockedURI = 'https://example.invalid/private?sign=do-not-expose&token=do-not-expose';
+  f.cspViolation({ effectiveDirective: 'img-src', violatedDirective: 'img-src', blockedURI });
+  f.cspViolation({ disposition: 'report', blockedURI });
+  assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
+  f.cspViolation({ blockedURI }); await f.settle();
+  const expected = '浏览器安全策略阻止了付款跳转，请联系支持。若已扣款，请勿重复付款。';
+  assert.equal(f.nodes.get('checkout-message').textContent, expected);
+  assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+  assert.doesNotMatch(f.document.body.textContent, /example\.invalid|do-not-expose/);
+  assert.equal(f.document.getElementById('alipay-submit-form'), undefined);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  await f.advance(11000);
+  assert.equal(f.nodes.get('checkout-message').textContent, expected, 'Polling and the stale handoff timeout must not replace the CSP error');
+  assert.equal(f.submissions.length, 1);
+  await f.click('pay-order');
+  assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
+  assert.equal(f.submissions.length, 2);
+});
+
+test('a payment handoff that never leaves the page times out visibly without a second payment request', async () => {
+  const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
+  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  await f.advance(9999);
+  assert.equal(f.nodes.get('checkout-message').textContent, '正在前往付款页面，请稍候…');
+  assert.equal(f.nodes.get('pay-order').disabled, true);
+  await f.advance(1);
+  const expected = '付款页面未能打开，请重试或联系客服。若已扣款，请勿重复付款。';
+  assert.equal(f.nodes.get('checkout-message').textContent, expected);
+  assert.equal(f.nodes.get('checkout-message').dataset.error, 'true');
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.equal(f.nodes.get('pay-order').getAttribute('aria-busy'), 'false');
+  assert.equal(f.document.getElementById('alipay-submit-form'), undefined);
+  await f.advance(5000);
+  assert.equal(f.nodes.get('checkout-message').textContent, expected);
+  assert.equal(f.calls.filter(call => call.path.endsWith('/pay')).length, 1);
+  assert.equal(f.submissions.length, 1);
+  f.order.state = 'paid'; await f.advance(5000);
+  assert.equal(f.nodes.get('checkout-message').textContent, '付款已确认，请保存订单凭证与激活码。');
+  assert.equal(f.nodes.get('checkout-message').dataset.error, 'false');
+  assert.equal(f.nodes.get('pay-order').disabled, true);
+});
+
+test('pagehide stops payment timers and a persisted pageshow restores the order with a fresh request signal', async () => {
+  const f = fixture({ provider: 'alipay', edition: 'cn', mode: 'production', restored: true });
+  await f.settle(); f.confirmReceipt(); await f.click('pay-order');
+  const saved = f.storage.get('clipknife-payment-v1');
+  const oldSignal = f.calls.find(call => call.path.endsWith('/pay')).options.signal;
+  f.dispatchWindow('pagehide', { persisted: true });
+  assert.equal(oldSignal.aborted, true);
+  const requestsAtHide = f.calls.length;
+  await f.advance(11000);
+  assert.equal(f.calls.length, requestsAtHide);
+  assert.doesNotMatch(f.nodes.get('checkout-message').textContent, /未能打开|阻止了付款跳转/);
+  f.dispatchWindow('pageshow', { persisted: true }); await f.settle();
+  assert.equal(f.document.getElementById('alipay-submit-form'), undefined);
+  assert.equal(f.nodes.get('order-id').textContent, f.order.id);
+  assert.equal(f.storage.get('clipknife-payment-v1'), saved);
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+  assert.notEqual(f.calls.at(-1).options.signal, oldSignal);
+  assert.equal(f.calls.at(-1).options.signal.aborted, false);
+  assert.equal(f.submissions.length, 1);
+  await f.click('pay-order');
+  assert.equal(f.submissions.length, 2);
+  assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0);
+});
 
 test('domestic Alipay shows the server-authoritative sale and keeps historical order amounts', async () => {
   for (const amount of [4900, 9900]) {

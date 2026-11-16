@@ -108,6 +108,16 @@ Nginx 的地区映射与首页规则已用 Windows Nginx 1.30.6 执行语法检�
 
 可复跑的真实 Nginx 检查：设置 `CLIPKNIFE_NGINX` 为本机 Nginx 可执行文件绝对路径，然后执行 `node scripts/test-nginx-regions.cjs`。脚本只监听 loopback，使用独立临时配置和伪后端，结束后清理自身进程与数据，不修改现有 Nginx。
 
+## 支付宝按钮点击后停留在原页
+
+若控制台出现 `form-action` CSP 拦截，检查 `/purchase/` 的响应头和 HTML 中的 CSP。浏览器可能对提交后的 HTTP 重定向继续检查 `form-action`，仅放行 `openapi.alipay.com` 并不足以到达收银台，参见 [MDN form-action](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action)。
+
+购买页仅在 `form-action` 放行 HTTPS 下的支付宝子域，以及实际验证过的三个沙箱域。真实沙箱 HTTP 链路为 `openapi-sandbox.dl.alipaydev.com` → `unitradeprod-sandbox.dl.alipaydev.com` → `excashier-sandbox.dl.alipaydev.com`；该检查到达收银台 HTTP 200，未执行付款。前端初始 POST 仍只接受对应环境的精确网关 `/gateway.do`，并核对订单号、金额、方法及签名类型。其他 CSP 指令保持不变。
+
+更新时同时发布对应地区产物里的 `purchase/index.html`、`assets/purchase.js`、`assets/purchase-i18n.js`；按完整地区目录发布可以避免 HTML 与脚本缓存版本混用。若 Nginx/CDN 另有 CSP 响应头，多个策略会同时生效，需要将其中的 `form-action` 与页面保持一致，不能只在 HTML 中添加域名，也不要删除整份 CSP。当前官网修复不要求修改服务端环境变量或重新编译服务端。
+
+付款准备和跳转期间会显示进度并阻止重复提交；被拦截或 10 秒仍未离页时会显示可保留的错误。超时仅表示页面尚未离开，不代表交易失败；如已扣款应查单，勿再次付款。排查时只提供指令名称和域名，不复制含签名的完整网关地址或订单凭证。
+
 ## 上线与回滚
 
 先把两站部署到各自服务器临时目录，在本机 hosts 或受控请求中验证 HTTPS/站内链接/`edition.json`，再原子切换 web root。服务端先更新，再更新客户端，最后开启官网自动选区。未完成国际密钥、组件和安装包验收前保持购买关闭。

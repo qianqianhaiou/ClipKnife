@@ -10,6 +10,7 @@
   let receipt = null, order = null, catalog = null, busy = false, timer = null, polls = 0, stopped = false;
   let currentMessage = { text: '', error: false };
   let catalogFailed = false;
+  let handoffPending = false, handoffTimer = null;
   function message(text, error = false) {
     currentMessage = { text, error };
     $('checkout-message').textContent = t(text); $('checkout-message').dataset.error = String(error);
@@ -66,14 +67,31 @@
     return body.data;
   }
   function controls() {
-    $('create-order').disabled = busy || !catalog?.available;
-    $('reload-catalog').disabled = busy;
-    $('pay-order').disabled = busy || !$('receipt-saved').checked || !core.canPay(order, catalog);
-    $('refresh-order').disabled = busy;
-    $('new-order').disabled = busy;
-    $('restore-form').querySelector('button').disabled = busy;
+    const locked = busy || handoffPending;
+    $('create-order').disabled = locked || !catalog?.available;
+    $('reload-catalog').disabled = locked;
+    $('pay-order').disabled = locked || !$('receipt-saved').checked || !core.canPay(order, catalog);
+    $('pay-order').setAttribute('aria-busy', String(locked));
+    $('refresh-order').disabled = locked;
+    $('new-order').disabled = locked;
+    $('restore-form').querySelector('button').disabled = locked;
+  }
+  function clearHandoff() {
+    clearTimeout(handoffTimer); handoffTimer = null; handoffPending = false;
+    $('alipay-submit-form')?.remove();
+  }
+  function failHandoff(text) {
+    clearHandoff(); message(text, true); controls(); schedule();
+  }
+  function beginHandoff() {
+    handoffPending = true; clearTimeout(timer);
+    message('正在前往付款页面，请稍候…'); controls();
+    handoffTimer = setTimeout(() => {
+      if (!stopped && handoffPending) failHandoff('付款页面未能打开，请重试或联系客服。若已扣款，请勿重复付款。');
+    }, 10000);
   }
   function render(current) {
+    if (order?.id !== current.id) currentMessage = { text: '', error: false };
     order = current;
     $('create-order').hidden = true;
     $('order-panel').hidden = false;
@@ -92,6 +110,8 @@
     if (current.state === 'pending' && current.checkoutRecoveryRequired) message('付款创建结果待确认，请联系支持并提供订单号，勿重复付款。');
     else if (current.state === 'disputed') message('订单存在付款争议，授权已暂停。请联系支持核对。');
     else if (current.state === 'pending' && current.expiresAt && Date.parse(current.expiresAt) <= Date.now()) message('订单已超过付款时间，正在核对最终状态。若已扣款，请勿重复付款。');
+    // Background status polling must not erase a failed checkout or a pending navigation.
+    else if (current.state === 'pending' && (currentMessage.error || handoffPending)) { /* retain feedback */ }
     else if (current.state === 'pending' && current.confirmationPending) message('付款结果尚未确认，请稍后刷新。若已扣款，请勿重复付款。');
     else message(current.state === 'paid' ? '付款已确认，请保存订单凭证与激活码。' : '');
     controls();
@@ -99,16 +119,17 @@
   }
   function schedule() {
     clearTimeout(timer);
-    if (!stopped && !document.hidden && order?.state === 'pending' && polls < 24) timer = setTimeout(() => { polls++; void refresh(); }, 5000);
+    if (!stopped && !handoffPending && !document.hidden && order?.state === 'pending' && polls < 24) timer = setTimeout(() => { polls++; void refresh(); }, 5000);
   }
   async function task(action) {
-    if (busy || stopped) return;
+    if (busy || stopped || handoffPending) return;
     busy = true; controls();
     try { await action(); } catch (error) { if (!stopped) {
+      clearHandoff();
       if (!catalog) { catalogFailed = true; renderCatalog(); }
       message(i18n.errorSource(error), true);
     } }
-    finally { busy = false; if (!stopped) controls(); }
+    finally { busy = false; if (!stopped) { controls(); schedule(); } }
   }
   async function refresh() {
     if (!receipt?.orderId || busy) { schedule(); return; }
@@ -135,10 +156,12 @@
   });
   $('receipt-saved').addEventListener('change', controls);
   $('pay-order').addEventListener('click', () => task(async () => {
-    if (!$('receipt-saved').checked || !order || !receipt) return;
+    if (!$('receipt-saved').checked || !receipt || !core.canPay(order, catalog)) return;
+    message('正在准备付款，请稍候…'); clearTimeout(timer);
     const response = await request('/orders/' + order.id + '/pay', { method: 'POST', body: '{}' });
     if (order.provider === 'creem') {
-      window.location.assign(core.validateCheckoutRedirect(response, order));
+      const target = core.validateCheckoutRedirect(response, order);
+      beginHandoff(); window.location.assign(target);
       return;
     }
     const documentCopy = new DOMParser().parseFromString(response.form, 'text/html');
@@ -150,11 +173,18 @@
     });
     const checked = core.validatePaymentForm(source.getAttribute('action'), source.getAttribute('method') || '', fields, order);
     // 只重建已校验的隐藏字段，绝不执行响应 HTML 中的脚本或事件属性。
+    $('alipay-submit-form')?.remove();
     const form = document.createElement('form'); form.id = 'alipay-submit-form'; form.method = 'POST'; form.action = checked.action;
     for (const field of checked.fields) { const input = document.createElement('input'); input.type = 'hidden'; input.name = field.name; input.value = field.value; form.append(input); }
-    document.body.append(form); HTMLFormElement.prototype.submit.call(form);
+    document.body.append(form); beginHandoff(); HTMLFormElement.prototype.submit.call(form);
   }));
-  $('refresh-order').addEventListener('click', () => { polls = 0; void refresh(); });
+  document.addEventListener('securitypolicyviolation', (event) => {
+    if (handoffPending && event.effectiveDirective === 'form-action' && event.disposition === 'enforce') {
+      // Never expose blockedURI: the signed gateway URL can contain payment parameters.
+      failHandoff('浏览器安全策略阻止了付款跳转，请联系支持。若已扣款，请勿重复付款。');
+    }
+  });
+  $('refresh-order').addEventListener('click', () => { currentMessage = { text: '', error: false }; polls = 0; void refresh(); });
   $('copy-code').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('activation-code').textContent); message('激活码已复制。'); }
     catch { message('请选中激活码手动复制。'); $('activation-code').focus(); }
@@ -176,11 +206,11 @@
     });
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { polls = 0; void refresh(); } else clearTimeout(timer); });
-  window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); controller.abort(); });
+  window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); clearHandoff(); controller.abort(); });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     controller = new AbortController(); stopped = false; busy = false; polls = 0;
-    $('alipay-submit-form')?.remove(); loadReceipt(); controls(); void refresh();
+    clearHandoff(); currentMessage = { text: '', error: false }; loadReceipt(); controls(); void refresh();
   });
   async function loadCatalog() {
     catalog = null;
@@ -222,7 +252,7 @@
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
-  $('reload-catalog').addEventListener('click', () => task(async () => { await loadCatalog(); if (receipt?.orderId) render(await request('/orders/' + receipt.orderId)); }));
+  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; await loadCatalog(); if (receipt?.orderId) render(await request('/orders/' + receipt.orderId)); }));
   document.addEventListener('clipknife:languagechange', () => {
     const previousMessage = currentMessage;
     renderCatalog();

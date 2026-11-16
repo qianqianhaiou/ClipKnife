@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#000000" />
   <meta name="referrer" content="no-referrer" />
   <meta name="description" content="购买素刀买断授权，通过 支付宝 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，每台设备可免费试用 7 天。" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action https://openapi.alipay.com https://openapi-sandbox.dl.alipaydev.com; base-uri 'none'; object-src 'none'" />
+  <!-- form-action also covers gateway redirects to Alipay cashier hosts. The initial POST remains pinned to the exact gateway by purchase-core.js. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action https://*.alipay.com https://openapi-sandbox.dl.alipaydev.com https://unitradeprod-sandbox.dl.alipaydev.com https://excashier-sandbox.dl.alipaydev.com; base-uri 'none'; object-src 'none'" />
   <title>购买素刀 · 买断授权</title>
   <link rel="canonical" href="https://clipknife.cn/purchase/" />
   <link rel="icon" type="image/png" href="../assets/icon.png" />
