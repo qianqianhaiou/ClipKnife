@@ -6,10 +6,10 @@ const core = require('../docs/assets/purchase-core.js');
 const { fixture: languageFixture } = require('./helpers/home-language-fixture.cjs');
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900 } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
-  const order = { id: 'CR' + 'a'.repeat(32), provider: 'creem', mode, state: 'pending', amountMinor: 1490, currency: 'USD', expiresAt: null };
+  const order = { id: (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
   const storage = new Map(), redirects = [], calls = [];
   storage.set('clipknife-home-language', language);
   if (restored) storage.set(edition === 'global' || language === 'en' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1', JSON.stringify({ orderId: order.id, token: 'A'.repeat(43) }));
@@ -29,8 +29,8 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       if (path.endsWith('/catalog') && (catalogStatus !== 200 || !catalogJson)) return new Response(catalogJson ? JSON.stringify({ code: 'INTERNAL_ERROR' }) : '<html>404 Not Found</html>', { status: catalogStatus, headers: { 'content-type': catalogJson ? 'application/json' : 'text/html' } });
       if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示' }, { status: 503, headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
       let data;
-      if (path.endsWith('/catalog')) data = { provider: 'creem', mode, available,
-        product: { id: 'clipknife-perpetual', amountMinor: 1490, currency: 'USD', taxMode: 'exclusive', deviceLimit: 2 } };
+      if (path.endsWith('/catalog')) data = { provider, mode, available,
+        product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
       else if (path.endsWith('/pay')) data = { provider: 'creem', kind: 'redirect', orderId: order.id, mode: order.mode,
         checkoutId: 'ch_Test', checkoutUrl: badRedirect ? 'https://evil.invalid/ch_Test' : 'https://creem.io/test/checkout/prod_Test/ch_Test' };
       else data = order;
@@ -46,6 +46,38 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
     confirmReceipt: () => { nodes.get('receipt-saved').checked = true; for (const handler of nodes.get('receipt-saved').listeners.get('change') || []) handler(); },
   };
 }
+
+test('domestic Alipay shows the server-authoritative sale and keeps historical order amounts', async () => {
+  for (const amount of [4900, 9900]) {
+    const f = fixture({ provider: 'alipay', edition: 'cn', restored: true, orderAmountFen: amount });
+    await f.settle();
+    assert.equal(f.nodes.get('price').textContent, '49');
+    assert.equal(f.nodes.get('currency').textContent, 'CNY');
+    assert.equal(f.nodes.get('original-price').hidden, false);
+    assert.equal(f.nodes.get('original-price').textContent, '原价 CNY 99.00 · 当前优惠');
+    assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
+    assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+    f.confirmReceipt();
+    assert.equal(f.nodes.get('pay-order').disabled, false);
+    assert.equal(f.calls.filter(call => call.path.endsWith('/orders')).length, 0);
+    f.catalogResponse(404, false); await f.click('reload-catalog');
+    assert.equal(f.nodes.get('original-price').hidden, true);
+    assert.equal(f.nodes.get('pay-order').disabled, true);
+  }
+});
+
+test('discount is never invented for invalid prices or international Creem orders', async () => {
+  for (const originalAmountFen of [null, 1000, 4900, 99.5, '9900']) {
+    const f = fixture({ provider: 'alipay', originalAmountFen }); await f.settle();
+    assert.equal(f.nodes.get('original-price').hidden, true);
+  }
+  const global = fixture({ edition: 'global', restored: true }); await global.settle();
+  assert.equal(global.nodes.get('price').textContent, '14.90');
+  assert.equal(global.nodes.get('currency').textContent, 'USD');
+  assert.equal(global.nodes.get('original-price').hidden, true);
+  assert.equal(global.nodes.get('order-amount').textContent, 'USD 14.90');
+});
 
 test('international checkout requires a matching backend edition and never follows redirects', async () => {
   for (const serverEdition of [null, 'cn', 'global']) {

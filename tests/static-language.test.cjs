@@ -82,7 +82,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
     ...documentSources.flatMap(source => ['docs/' + source, 'locales/en/' + source]), 'locales/en/sources.json',
     'docs/assets/docs.js', 'docs/assets/image-dimensions.json',
-    'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/demo/entry.js',
+    'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/purchase.js', 'docs/assets/purchase-core.js', 'docs/assets/demo/entry.js',
     ...['material-library', 'smart-search', 'video-storyboard'].flatMap(name =>
       [`docs/assets/screenshots/${name}.webp`, `docs/assets/screenshots/en/${name}.webp`]),
     ...['terms', 'refund', 'privacy', 'acceptable-use', 'download'].flatMap(route => route === 'download' ? ['docs/download/index.html'] : [`docs/${route}/index.html`, `docs/${route}/en/index.html`])];
@@ -97,7 +97,7 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
       const html = fs.readFileSync(path.join(output, route), 'utf8');
       assert.match(html, edition === 'global' ? /<html\b[^>]* lang="en"/ : /<html\b[^>]* lang="zh-CN"/);
       assert.equal(html.includes('class="region-notice"'), edition === 'cn');
-      for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:docs|site-region|home-i18n|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
+      for (const [, src, version] of html.matchAll(/src="([^"]*assets\/(?:docs|site-region|home-i18n|purchase|purchase-core|purchase-i18n|demo\/entry)\.js)\?v=([a-f0-9]{16})"/g)) {
         const bytes = fs.readFileSync(path.join(output, src.slice(src.indexOf('assets/'))));
         assert.equal(version, createHash('sha256').update(bytes).digest('hex').slice(0,16));
       }
@@ -127,6 +127,10 @@ test('actual regional builds deliver fixed-language HTML with release-specific l
     assert.ok(alias.includes(`content="0;url=/privacy/${edition === 'global' ? 'en/' : ''}"`));
     const metadata = JSON.parse(fs.readFileSync(path.join(output, 'edition.json'), 'utf8'));
     assert.equal(metadata.downloadReady, true);
+    assert.equal(metadata.payments, edition === 'cn' ? 'alipay' : 'creem');
+    const purchaseHtml = fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8');
+    assert.match(purchaseHtml, /purchase\.js\?v=[a-f0-9]{16}/);
+    assert.match(purchaseHtml, /purchase-core\.js\?v=[a-f0-9]{16}/);
     if (edition === 'global') {
       assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(facts.globalDownloadUrl));
       assert.doesNotMatch(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);

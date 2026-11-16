@@ -39,11 +39,12 @@ test('visible download links, guide versions and public pricing agree with the r
   }
   assert.match(read('docs/content/download.md'), /USD 14\.90（美元）/);
   assert.match(read('docs/content/download.md'), /每台设备一次 7 天免费试用/);
-  assert.doesNotMatch(read('docs/assets/home-i18n.js'), /US\$15|CNY 99|priceCurrency: 'CNY'/);
-  assert.match(read('docs/assets/home-i18n.js'), /offers: \{ \.\.\.originalSchema\.offers \}/);
-  assert.equal(facts.pricing.regularPrice, 14.9);
-  assert.equal(facts.pricing.currency, 'USD');
-  assert.equal(facts.pricing.currentPrice, facts.pricing.regularPrice);
+  assert.match(read('docs/content/download.md'), /当前优惠价 \*\*49 元人民币/);
+  assert.equal(facts.globalPricing.currentPrice, 14.9);
+  assert.equal(facts.globalPricing.currency, 'USD');
+  assert.equal(facts.pricing.regularPrice, 99);
+  assert.equal(facts.pricing.currency, 'CNY');
+  assert.equal(facts.pricing.currentPrice, 49);
   assert.equal(facts.pricing.trialDays, 7);
 });
 

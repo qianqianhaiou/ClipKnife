@@ -19,7 +19,7 @@
     "route": "download",
     "label": "下载与安装",
     "title": "素刀 2.8.10 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.8.10 Windows x64 安装包。买断价 USD 14.90，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "description": "下载素刀 2.8.10 Windows x64 安装包。国内买断原价 99 元、优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
     "reviewedAt": "2026-11-16"
   },
@@ -67,7 +67,7 @@
     "route": "terms",
     "label": "服务条款",
     "title": "素刀服务条款 — 买断授权、交付与使用条件",
-    "description": "素刀买断授权服务条款：USD 14.90 一次付费、最多 2 台设备、激活码交付及使用责任。付款 7 天内且未激活可申请退款，保留法定消费者权利。",
+    "description": "素刀买断授权服务条款：国内原价 99 元、优惠价 49 元，一次付费、最多 2 台设备、激活码交付及使用责任。付款 7 天内且未激活可申请退款，保留法定消费者权利。",
     "source": "docs/content/terms.md",
     "reviewedAt": "2026-11-13"
   },

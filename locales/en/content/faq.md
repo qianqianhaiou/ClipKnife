@@ -11,7 +11,7 @@ Licenses are bound to the device and its local key. Contact support to apply aga
 
 ## How much does ClipKnife cost? Do I need to obtain an activation code manually?
 
-The China and international editions both have a Creem one-time purchase price of USD 14.90, with one free seven-day trial per device. Trial activation is automatic; you do not need to obtain or enter a code manually. Online activation and online license verification require internet access. Purchase each edition from its corresponding website: orders and licenses do not transfer between regions. Check the [purchase page](../purchase/) for current availability and the [download page](../download/) for the current version and installer.
+The international edition costs USD 14.90 as a one-time purchase through Creem. The China edition is sold separately on clipknife.cn through Alipay: its regular price is CNY 99 and its current sale price is CNY 49. Each edition offers one free seven-day trial per device. Trial activation is automatic; you do not need to obtain or enter a code manually. Online activation and online license verification require internet access. Purchase each edition from its corresponding website: orders and licenses do not transfer between regions. Check the [purchase page](../purchase/) for current availability and the [download page](../download/) for the current version and installer.
 
 ## How is the seven-day trial measured? Can reinstalling grant another trial?
 

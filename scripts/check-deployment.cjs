@@ -1,5 +1,5 @@
 'use strict';
-const { readFacts } = require('./site-facts.cjs');
+const { readFacts, pricingForEdition } = require('./site-facts.cjs');
 const { profiles, validateGlobalDownload } = require('./build-regions.cjs');
 
 function validateOrigin(value) {
@@ -14,6 +14,7 @@ function validateOrigin(value) {
 async function checkDeployment({ edition, origin, review = false, fetchImpl = fetch, facts = readFacts() }) {
   if (!Object.hasOwn(profiles, edition)) throw new Error('Edition must be cn or global');
   const profile = profiles[edition];
+  const pricing = pricingForEdition(facts, edition);
   const target = validateOrigin(origin || profile.origin);
   const suffix = edition === 'global' ? 'en/' : '';
   const legal = ['privacy', 'terms', 'refund', 'acceptable-use'].map(route => `/${route}/${suffix}`);
@@ -30,7 +31,7 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
       if (!(response.headers.get('content-type') || '').includes('application/json')) throw new Error('Expected JSON, received a static/error page');
       const body = JSON.parse(text);
       if (route === '/edition.json') {
-        if (body.edition !== edition || body.origin !== profile.origin || body.defaultLanguage !== profile.language || body.version !== facts.version || body.payments !== 'creem') {
+        if (body.edition !== edition || body.origin !== profile.origin || body.defaultLanguage !== profile.language || body.version !== facts.version || body.payments !== profile.payments) {
           throw new Error('Wrong or outdated regional artifact; publish the complete regional build');
         }
         if (typeof body.downloadReady !== 'boolean') throw new Error('Missing installer readiness status');
@@ -38,16 +39,16 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
       } else {
         if (response.headers.get('X-ClipKnife-Edition') !== edition) throw new Error('Missing or mismatched backend edition');
         const catalog = body.data;
-        if (body.code !== 'OK' || catalog?.provider !== 'creem' || typeof catalog.available !== 'boolean' || !['disabled', 'sandbox', 'production'].includes(catalog.mode)) {
-          throw new Error('Invalid Creem catalog response');
+        if (body.code !== 'OK' || catalog?.provider !== profile.payments || typeof catalog.available !== 'boolean' || !['disabled', 'sandbox', 'production'].includes(catalog.mode)) {
+          throw new Error('Invalid regional payment catalog response');
         }
         const product = catalog.product;
-        if (!product || (product.amountMinor ?? product.amountFen) !== Math.round(facts.pricing.currentPrice * 100) || product.currency !== facts.pricing.currency || product.deviceLimit !== 2) {
+        if (!product || (product.amountMinor ?? product.amountFen) !== Math.round(pricing.currentPrice * 100) || product.currency !== pricing.currency || product.deviceLimit !== 2 || (pricing.currentPrice < pricing.regularPrice && (product.originalAmountMinor ?? product.originalAmountFen) !== Math.round(pricing.regularPrice * 100))) {
           throw new Error('Catalog price, currency or device limit differs from the published offer');
         }
         if (catalog.available && catalog.mode === 'disabled') throw new Error('Disabled catalog cannot accept orders');
         if (review && (!catalog.available || catalog.mode === 'disabled')) throw new Error('Checkout is disabled; validate an available Test Mode or Live flow before review');
-        return { route, ok: true, message: `Creem ${catalog.mode}; checkout ${catalog.available ? 'available' : 'closed'}` };
+        return { route, ok: true, message: `${profile.payments} ${catalog.mode}; checkout ${catalog.available ? 'available' : 'closed'}` };
       }
     } else {
       const canonical = profile.origin + new URL(target + route).pathname;

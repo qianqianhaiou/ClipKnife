@@ -45,7 +45,7 @@ test('canonical origin and executable links are regional; manual links only cont
     if (edition === 'global') {
       assert.ok(!result.includes(facts.downloadUrl));
       assert.ok(!result.includes('"downloadUrl"'));
-    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.regularPrice.toFixed(2)} 美元</p>`));
+    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.currentPrice} 元</p>`));
     const other = profiles[edition].other;
     assert.ok(result.includes(`${profiles[other].origin}/?edition=${other}`));
     assert.ok(!result.includes(`${profiles[edition].origin}/?edition=${edition}`));
@@ -53,7 +53,7 @@ test('canonical origin and executable links are regional; manual links only cont
     for (const schema of result.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(schema[1]));
     const dom = fixture({ htmlSource: result });
     assert.equal(dom.document.documentElement.lang, profiles[edition].language);
-    assert.equal(JSON.parse(dom.document.querySelector('script[type="application/ld+json"]').textContent).offers.priceCurrency, 'USD');
+    assert.equal(JSON.parse(dom.document.querySelector('script[type="application/ld+json"]').textContent).offers.priceCurrency, edition === 'global' ? 'USD' : 'CNY');
   }
 });
 
@@ -64,11 +64,25 @@ test('both editions retain checkout controls; only the missing global release bl
     assert.match(result, /id="create-order"/);
     assert.match(result, /id="restore-form"/);
     assert.match(result, /assets\/purchase\.js/);
-    assert.match(result, /Creem/);
-    assert.ok(result.includes(facts.pricing.regularPrice.toFixed(2)));
+    assert.match(result, edition === 'global' ? /Creem/ : /支付宝/);
+    assert.ok(result.includes(edition === 'global' ? facts.globalPricing.currentPrice.toFixed(2) : String(facts.pricing.currentPrice)));
     assert.equal(result.includes('data-purchases-ready="false"'), edition === 'global');
     assert.doesNotMatch(result, /暂无人民币正式售价|国内购买暂未开放/);
   }
+});
+
+test('regional product facts keep the domestic offer out of international pricing and schema', () => {
+  const domestic = transformText(html, 'index.html', 'cn', facts, facts.globalDownloadUrl);
+  const global = transformText(html, 'index.html', 'global', facts, facts.globalDownloadUrl);
+  assert.match(domestic, /优惠价 49 元（原价 99 元）/);
+  assert.match(domestic, /"price": "49.00"/);
+  assert.match(domestic, /"priceCurrency": "CNY"/);
+  assert.match(global, /USD 14\.90/);
+  assert.match(global, /"price": "14.90"/);
+  assert.match(global, /"priceCurrency": "USD"/);
+  assert.doesNotMatch(global, /data-cn-offer|CNY|原价|优惠价/);
+  assert.equal(profiles.cn.payments, 'alipay');
+  assert.equal(profiles.global.payments, 'creem');
 });
 
 test('Nginx geography is confined to an uncached exact homepage location', () => {

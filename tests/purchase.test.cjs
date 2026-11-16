@@ -82,6 +82,19 @@ test('accepts official SDK POST forms with signed common parameters in the actio
   assert.deepEqual(validated.fields, fields);
 });
 
+test('sale and historical Alipay forms are bound to their own recorded amounts', () => {
+  const { order, action, fields } = sdkPostFormFixture();
+  for (const amountFen of [4900, 9900]) {
+    const current = { ...order, amountFen, state: 'pending' };
+    const catalog = { provider: 'alipay', available: true, mode: current.mode, product: { amountFen: 4900 } };
+    const amount = (amountFen / 100).toFixed(2);
+    const signedFields = fields.map(field => field.name === 'biz_content' ? { ...field, value: JSON.stringify({ ...JSON.parse(field.value), total_amount: amount }) } : field);
+    assert.equal(core.canPay(current, catalog), true);
+    assert.equal(core.validatePaymentForm(action, 'post', signedFields, current).action, action);
+    assert.throws(() => core.validatePaymentForm(action, 'post', signedFields, { ...current, amountFen: amountFen === 4900 ? 9900 : 4900 }));
+  }
+});
+
 test('SDK query parameters cannot bypass duplicate, signature, order or amount checks', () => {
   const { order, action, fields } = sdkPostFormFixture();
   for (const name of ['method', 'sign_type', 'sign', 'app_id']) {

@@ -195,6 +195,8 @@
     renderCatalog();
   }
   function renderCatalog() {
+    $('original-price').hidden = true;
+    $('original-price').textContent = '';
     if (!catalog) {
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
       $('environment').hidden = true;
@@ -207,9 +209,17 @@
     }
     renderProvider(catalog.provider, catalog.mode);
     const amount = catalog.product.amountMinor ?? catalog.product.amountFen;
+    const originalAmount = catalog.product.originalAmountMinor ?? catalog.product.originalAmountFen;
+    const currency = catalog.product.currency || 'CNY';
+    const discounted = edition === 'cn' && (catalog.provider || 'alipay') === 'alipay' && currency === 'CNY' &&
+      Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(originalAmount) && originalAmount > amount;
+    if (discounted) {
+      $('original-price').textContent = t('原价 {amount} · 当前优惠', { amount: core.money(originalAmount, currency) });
+      $('original-price').hidden = false;
+    }
     $('currency').textContent = Number.isSafeInteger(amount) ? (catalog.product.currency || 'CNY') : '';
     $('price').textContent = Number.isSafeInteger(amount) ? (amount / 100).toFixed(2).replace(/\.00$/, '') : t('待开放');
-    $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : '正式开放后会在此显示付款币种与价格。');
+    $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
   $('reload-catalog').addEventListener('click', () => task(async () => { await loadCatalog(); if (receipt?.orderId) render(await request('/orders/' + receipt.orderId)); }));

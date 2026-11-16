@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="购买素刀买断授权，通过 Creem 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，每台设备可免费试用 7 天。" />
+  <meta name="description" content="购买素刀买断授权，通过 支付宝 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，每台设备可免费试用 7 天。" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action https://openapi.alipay.com https://openapi-sandbox.dl.alipaydev.com; base-uri 'none'; object-src 'none'" />
   <title>购买素刀 · 买断授权</title>
   <link rel="canonical" href="https://clipknife.cn/purchase/" />
@@ -27,7 +27,8 @@
       <p class="eyebrow">为你的素材，留一把好用的刀。</p>
       <h1 id="purchase-title">一次购买，<br />专注创作。</h1>
       <p class="intro-copy">素刀买断授权。整理本地素材，用一句话找到需要的画面。</p>
-      <div class="purchase-price"><span id="currency">USD</span><strong id="price">14.90</strong><span>一次付费</span></div>
+      <div class="purchase-price"><span id="currency">CNY</span><strong id="price">49</strong><span>一次付费</span></div>
+      <p id="original-price" class="muted small" hidden></p>
       <p id="price-note" class="muted small">正在确认付款币种与价格。</p>
       <dl class="purchase-facts">
         <div><dt>授权方式</dt><dd>买断授权，无订阅扣款</dd></div>
@@ -38,7 +39,7 @@
       <aside class="beta-note"><strong>每台设备可免费试用 7 天</strong><p>每台设备可自动领取一次 7 天试用，首次成功后连续计时 168 小时。重装或解绑不恢复资格，无需先购买。</p><a href="../download/">先免费试用 <span aria-hidden="true">↗</span></a></aside>
     </section>
     <section class="checkout-panel" aria-labelledby="checkout-title">
-      <div class="checkout-heading"><span id="payment-provider" class="step-label">Creem 付款</span><span id="environment" class="environment" hidden>沙箱测试</span></div>
+      <div class="checkout-heading"><span id="payment-provider" class="step-label">支付宝 付款</span><span id="environment" class="environment" hidden>沙箱测试</span></div>
       <h2 id="checkout-title">购买买断授权</h2>
       <p id="availability" class="muted" role="status" aria-live="polite">正在确认购买入口…</p>
       <p class="muted small" id="purchase-policy">付款后 7 天内且未激活可申请退款。购买前请阅读<a href="../terms/" data-policy-link>服务条款</a>、<a href="../refund/" data-policy-link>退款说明</a>、<a href="../acceptable-use/" data-policy-link>可接受使用政策</a>和<a href="../privacy/" data-policy-link>隐私政策</a>。</p>
@@ -52,13 +53,13 @@
           <p class="muted small">凭证用于恢复订单和领取激活码，请妥善保管，不要发到公开反馈区。</p>
           <button id="save-receipt" class="button-secondary" type="button">保存订单凭证</button>
           <label class="receipt-confirm"><input id="receipt-saved" type="checkbox" />我已保存凭证</label>
-          <button id="pay-order" class="button-primary" type="button" disabled>前往 Creem 付款</button>
+          <button id="pay-order" class="button-primary" type="button" disabled>前往 支付宝 付款</button>
         </div>
         <div id="delivery-panel" hidden><h3 id="delivery-title">你的激活码</h3><pre id="activation-code" tabindex="0"></pre><button id="copy-code" class="button-secondary" type="button">复制激活码</button><p id="delivery-help" class="muted small">在素刀的授权页面兑换。请保留订单凭证，方便以后查询。</p></div>
         <div class="order-actions"><button id="refresh-order" class="button-text" type="button">刷新付款结果</button><button id="new-order" class="button-text" type="button" hidden>购买另一份授权</button></div>
       </div>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
-      <p id="payment-note" class="payment-note">支付由 Creem 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。</p>
+      <p id="payment-note" class="payment-note">支付由 支付宝 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。</p>
       <details class="restore-details"><summary>已有订单，恢复查询</summary><form id="restore-form"><label for="restore-receipt">订单凭证</label><textarea id="restore-receipt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴已保存文件中的订单凭证" required></textarea><button class="button-secondary" type="submit">恢复订单</button></form></details>
       <noscript><p class="checkout-message">购买和查单需要启用 JavaScript。仍可通过上方链接免费下载体验。</p></noscript>
     </section>

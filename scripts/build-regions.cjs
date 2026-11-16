@@ -2,14 +2,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { readFacts } = require('./site-facts.cjs');
+const { readFacts, pricingForEdition } = require('./site-facts.cjs');
 const { renderEnglish } = require('./render-language.cjs');
 const { readEnglishMarkdown } = require('./document-language.cjs');
 
 const root = path.resolve(__dirname, '..');
 const profiles = Object.freeze({
-  cn: { origin: 'https://clipknife.cn', language: 'zh-CN', label: '中国大陆版', other: 'global' },
-  global: { origin: 'https://clipknife.net', language: 'en', label: 'International', other: 'cn' },
+  cn: { origin: 'https://clipknife.cn', language: 'zh-CN', label: '中国大陆版', other: 'global', payments: 'alipay' },
+  global: { origin: 'https://clipknife.net', language: 'en', label: 'International', other: 'cn', payments: 'creem' },
 });
 const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -52,6 +52,25 @@ function transformText(text, relative, edition, facts, download, projectRoot) {
     text = text.replace(/https:\/\/[^\s"'<>\])]+\.exe/gi, url => url === facts.downloadUrl && download ? download : `${profile.origin}/download/`);
   }
   if (!relative.endsWith('.html')) return text;
+  if (edition === 'global') {
+    const pricing = pricingForEdition(facts, edition);
+    // Price and provider belong to the edition, independently of translation.
+    text = text.replace(/<(p|span)\b[^>]*\bdata-cn-offer\b[^>]*>[\s\S]*?<\/\1>/g, '');
+    text = text.replace(/(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g, (_, open, json, close) => {
+      const replaceOffer = value => {
+        if (Array.isArray(value)) return value.map(replaceOffer);
+        if (!value || typeof value !== 'object') return value;
+        const result = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, replaceOffer(item)]));
+        if (value['@type'] === 'SoftwareApplication' && value.offers) result.offers = { ...result.offers, price: pricing.currentPrice.toFixed(2), priceCurrency: pricing.currency };
+        return result;
+      };
+      return open + JSON.stringify(replaceOffer(JSON.parse(json)), null, 2).replace(/</g, '\\u003c') + close;
+    });
+    if (relative === 'purchase/index.html') text = text
+      .replace(/(<span id="currency">)[^<]*(<\/span>)/, (_, open, close) => open + pricing.currency + close)
+      .replace(/(<strong id="price">)[^<]*(<\/strong>)/, (_, open, close) => open + pricing.currentPrice.toFixed(2) + close)
+      .replaceAll('支付宝', 'Creem');
+  }
   // Ship only this edition's contact block so the correct links also work without JavaScript.
   if (relative === 'index.html') {
     text = text.replace(/<aside\b[^>]*\bdata-home-contact="(cn|global)"[^>]*>[\s\S]*?<\/aside>/g,
@@ -128,12 +147,12 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
     fs.writeFileSync(path.join(output, 'download/index.html'), noticePage('global', 'download', 'International download', content));
   }
   // The provider identifies the integration; actual availability comes from the server catalog.
-  fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: 'creem' }, null, 2) + '\n');
+  fs.writeFileSync(path.join(output, 'edition.json'), JSON.stringify({ edition, origin: profiles[edition].origin, defaultLanguage: profiles[edition].language, version: facts.version, downloadReady: edition === 'cn' || Boolean(download), payments: profiles[edition].payments }, null, 2) + '\n');
   // Cached language scripts must agree with the HTML shipped in the same release.
   const versions = new Map();
   for (const name of fs.readdirSync(output, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const file = path.join(output, name);
-    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:docs|site-region|home-i18n|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
+    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:docs|site-region|home-i18n|purchase|purchase-core|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
       const asset = src.slice(src.indexOf('assets/'));
       if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(output, asset))).digest('hex').slice(0,16));
       return `${start}${src}?v=${versions.get(asset)}${end}`;

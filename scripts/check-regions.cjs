@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { check } = require('./check-site.cjs');
-const { readFacts } = require('./site-facts.cjs');
+const { readFacts, pricingForEdition } = require('./site-facts.cjs');
 const { profiles, transformText } = require('./build-regions.cjs');
 const { renderEnglish } = require('./render-language.cjs');
 const { isDocumentSource } = require('./document-language.cjs');
@@ -16,8 +16,9 @@ for (const [edition, directory] of targets) {
   const docs = path.join(root, directory);
   const metadata = JSON.parse(fs.readFileSync(path.join(docs, 'edition.json'), 'utf8'));
   if (metadata.edition !== edition || metadata.origin !== profiles[edition].origin) throw new Error('Regional artifact identity mismatch');
-  if (metadata.payments !== 'creem') throw new Error('Both editions must use Creem');
-  const facts = { ...readFacts(), siteUrl: profiles[edition].origin };
+  if (metadata.payments !== profiles[edition].payments) throw new Error('Regional payment provider mismatch');
+  const sourceFacts = readFacts();
+  const facts = { ...sourceFacts, siteUrl: profiles[edition].origin, pricing: pricingForEdition(sourceFacts, edition) };
   console.log(directory, check(root, { docs, facts }));
   if (edition === 'global') {
     for (const name of fs.readdirSync(path.join(root, 'docs/content'), { recursive: true })

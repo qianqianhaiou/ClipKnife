@@ -1,6 +1,12 @@
 (function () {
   'use strict';
   const english = {
+    '原价 {amount} · 当前优惠': 'Regular price {amount} · Current offer',
+    '一次付费买断，请在支付宝核对订单金额。': 'One-time purchase. Check the order total in Alipay.',
+    '购买素刀买断授权，通过 支付宝 结账并查看付款结果与激活码。购买入口开放状态以页面提示为准，每台设备可免费试用 7 天。': 'Buy a perpetual ClipKnife license and retrieve your activation code after payment. Check this page for availability. Each device can claim one free 7-day trial.',
+    '支付宝 付款': 'Alipay checkout',
+    '前往 支付宝 付款': 'Continue to Alipay',
+    '支付由 支付宝 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。': 'Payment is processed by Alipay. If you have been charged, please refresh later and do not pay again.',
     '隐私政策': 'Privacy Policy',
     '购买服务暂时不可用，请稍后重试或联系客服。': 'Checkout is temporarily unavailable. Please retry later or contact support.',
     '暂时无法核对付款价格，请重试或联系客服。': 'The payment price could not be verified. Retry or contact support.',
