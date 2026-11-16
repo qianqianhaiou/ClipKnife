@@ -4,6 +4,16 @@
   const headingCounts = new Map();
   const imageDimensions = typeof module !== 'undefined' && module.exports && typeof require === 'function'
     ? require('./image-dimensions.json') : {};
+  const documentLanguage = () => typeof document !== 'undefined' && /^en(?:-|$)/i.test(document.documentElement?.lang || '') ? 'en' : 'zh-CN';
+  const messages = {
+    table: ['内容表格，可横向滚动', 'Content table; scroll horizontally'],
+    image: ['文档图片', 'Documentation image'],
+    emptyToc: ['暂无目录', 'No sections available'],
+    imageError: ['图片暂时无法加载，请刷新页面或稍后重试。', 'This image could not be loaded. Refresh the page or try again later.'],
+    loadError: ['文档加载失败：', 'Unable to load document: '],
+    source: ['打开 Markdown 源文件', 'Open the Markdown source'],
+  };
+  const message = (key, language = documentLanguage()) => messages[key][language === 'en' ? 1 : 0];
   // Preserve shared links when user-facing section titles change.
   const legacyAnchors = {
     '素刀-需要联网吗': 'clipknife-需要联网吗',
@@ -85,7 +95,7 @@
     }
   }
 
-  function renderMarkdown(markdown) {
+  function renderMarkdown(markdown, { language = documentLanguage(), headingIds = [] } = {}) {
     headingCounts.clear();
     const html = [];
     const toc = [];
@@ -102,7 +112,7 @@
         if (headers.length === separators.length && separators.every((cell) => /^:?-{3,}:?$/.test(cell))) {
           closeList(state, html);
           tableRows.add(index + 1);
-          html.push('<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr>' + headers.map((cell) => '<th scope="col">' + renderInline(cell) + '</th>').join('') + '</tr></thead><tbody>');
+          html.push(`<table tabindex="0" aria-label="${message('table', language)}"><thead><tr>` + headers.map((cell) => '<th scope="col">' + renderInline(cell) + '</th>').join('') + '</tr></thead><tbody>');
           for (let row = index + 2; row < lines.length && lines[row].trim().startsWith('|'); row++) {
             const values = cells(lines[row]);
             if (values.length !== headers.length) break;
@@ -126,7 +136,9 @@
         const level = heading[1].length;
         const text = heading[2].trim();
         const id = slugify(text);
-        if (legacyAnchors[id]) html.push(`<span class="anchor-alias" aria-hidden="true" id="${escapeHtml(legacyAnchors[id])}"></span>`);
+        const sourceId = headingIds[toc.length] || id;
+        const aliases = new Set([sourceId, legacyAnchors[sourceId]].filter(alias => alias && alias !== id));
+        for (const alias of aliases) html.push(`<span class="anchor-alias" aria-hidden="true" id="${escapeHtml(alias)}"></span>`);
         html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(text)}</h${level}>`);
         toc.push({ level, text, id });
         return;
@@ -135,7 +147,7 @@
       const image = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
       if (image) {
         closeList(state, html);
-        const alt = escapeHtml(image[1] || '文档图片');
+        const alt = escapeHtml(image[1] || message('image', language));
         const src = escapeHtml(safeUrl(image[2]));
         if (!src) {
           html.push(`<p>${alt}</p>`);
@@ -188,7 +200,7 @@
       return entry.level === 2 || entry.level === 3;
     });
     if (!items.length) {
-      tocEl.innerHTML = '<p class="doc-muted">暂无目录</p>';
+      tocEl.innerHTML = `<p class="doc-muted">${message('emptyToc')}</p>`;
       return;
     }
     tocEl.innerHTML = items.map(function (entry) {
@@ -204,7 +216,7 @@
         img.hidden = true;
         const placeholder = document.createElement('div');
         placeholder.className = 'doc-image-placeholder';
-        placeholder.textContent = '图片暂时无法加载，请刷新页面或稍后重试。';
+        placeholder.textContent = message('imageError');
         figure.insertBefore(placeholder, figure.firstChild);
       });
     });
@@ -333,7 +345,8 @@
         return response.text();
       })
       .then(function (markdown) {
-        const rendered = renderMarkdown(markdown);
+        const headingIds = JSON.parse(mount.getAttribute('data-doc-heading-ids') || '[]');
+        const rendered = renderMarkdown(markdown, { headingIds });
         mount.innerHTML = rendered.html;
         renderToc(rendered.toc);
         prepareImageFallbacks(mount);
@@ -345,7 +358,7 @@
       .catch(function (error) {
         if (status) {
           status.hidden = false;
-          status.innerHTML = `文档加载失败：${escapeHtml(error.message)}。<a href="${src}">打开 Markdown 源文件</a>`;
+          status.innerHTML = `${message('loadError')}${escapeHtml(error.message)}. <a href="${src}">${message('source')}</a>`;
         }
       });
   }

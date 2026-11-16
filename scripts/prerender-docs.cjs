@@ -93,8 +93,8 @@ function renderGuidePage(template, markdown, pageUrl) {
   return renderDocument(template, markdown, pageUrl);
 }
 
-function renderDocument(template, markdown, pageUrl) {
-  const rendered = renderMarkdown(normalize(markdown));
+function renderDocument(template, markdown, pageUrl, options = {}) {
+  const rendered = renderMarkdown(normalize(markdown), options);
   if (rendered.toc.filter((entry) => entry.level === 1).length !== 1) throw new Error('Expected exactly one source H1');
   const mount = /<div\b([^>]*\bdata-doc-src="[^"]+"[^>]*)>[\s\S]*?<\/div>/g;
   if ([...template.matchAll(mount)].length !== 1) throw new Error('Expected exactly one document mount');

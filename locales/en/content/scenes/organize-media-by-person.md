@@ -1,0 +1,37 @@
+# How can I group local photos and videos featuring the same person?
+
+With person indexing enabled, ClipKnife analyzes faces in images and video shots locally and suggests person groups. You can name, merge and organize these groups manually. Automatic grouping can miss or misclassify faces, so check the original images and footage.
+
+## What is person grouping useful for?
+
+Use it to organize earlier footage of an interviewee or find a person across different shooting dates. It is not identity verification and cannot promise to recognize every profile, obscured face or distant person.
+
+If you only have a general scene reference, try [image search](../find-similar-images/). If you remember spoken content, use [speech search](../search-video-dialogue/).
+
+## Getting started
+
+1. Add the local images and videos you want to organize and complete their scans and indexes.
+2. Enable person indexing in the relevant settings and check the required components and device status.
+3. Wait for the tasks to finish, then open the person view to review suggested groups.
+4. Name confirmed people, examine similar candidates and merge or organize them as appropriate.
+5. Open original media within each group to verify it, then add useful items to your own working groups.
+
+Person indexing and ordinary visual search are separate processing scopes. If only visual indexing is complete, an empty person group does not mean your media is missing.
+
+## Why are faces missed or grouped incorrectly?
+
+Lighting, angles, obstructions, image size and video sampling affect the available clues. A person who appears briefly may not be captured in a representative frame. Different people with similar appearances can also end up in the same suggested group.
+
+Check task statuses and original footage before correcting candidates. Model-generated group names and similarity scores are not proof of identity.
+
+## Does organizing move or delete original files?
+
+Naming people, grouping them and adding media to working groups organize records inside the application; they do not move originals on disk. Removing an item from a working group changes membership only. Removing library records, clearing derived caches and deleting files in the system file manager are separate operations.
+
+Person analysis runs locally. Optional sharing, external models and product connectivity have separate boundaries. See [connectivity and privacy](../../privacy/en/).
+
+## Learn more
+
+Related help: [current product overview](../../) and [group management manual](../../manual/#10.-分组管理).
+
+[Check system requirements](../../requirements/) · [Download ClipKnife](../../download/) · [All use cases](../)

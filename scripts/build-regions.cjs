@@ -4,6 +4,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { readFacts } = require('./site-facts.cjs');
 const { renderEnglish } = require('./render-language.cjs');
+const { readEnglishMarkdown } = require('./document-language.cjs');
 
 const root = path.resolve(__dirname, '..');
 const profiles = Object.freeze({
@@ -42,7 +43,8 @@ function noticePage(edition, route, title, content, redirectTo = null) {
 <body>${regionNavigation(edition)}<header class="purchase-header"><a class="purchase-brand" href="/">ClipKnife</a><nav>${edition === 'global' ? siteSwitch(edition) : ''}<a href="/manual/">${edition === 'global' ? 'Manual' : '使用手册'}</a><a href="/">${edition === 'global' ? 'Home' : '首页'}</a></nav></header><main id="main-content" class="purchase-layout"><section><h1>${title}</h1>${content}</section></main><footer class="purchase-footer">${policies}<a href="mailto:support@clipknife.vip">support@clipknife.vip</a></footer></body></html>\n`;
 }
 
-function transformText(text, relative, edition, facts, download) {
+function transformText(text, relative, edition, facts, download, projectRoot) {
+  if (edition === 'global' && relative.endsWith('.md')) text = readEnglishMarkdown(relative, projectRoot) ?? text;
   const profile = profiles[edition];
   text = text.replaceAll('https://clipknife.cn', profile.origin);
   if (edition === 'global') {
@@ -60,7 +62,7 @@ function transformText(text, relative, edition, facts, download) {
     (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));
   text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund|privacy|acceptable-use)(?:\/en)?\/" \/>/g,
     (_, language, policy) => `<link rel="alternate" hreflang="${language}" href="${language === 'en' ? profiles.global.origin : profiles.cn.origin}/${policy}/${language === 'en' ? 'en/' : ''}" />`);
-  // Every page, including untranslated manuals, links directly to this edition's legal pages.
+  // Every page links directly to this edition's legal pages.
   text = text.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*\/?)(terms|refund|privacy|acceptable-use)\/(?:en\/)?("[^>]*>)/g,
     (_, start, prefix, policy, end) => `${start}${prefix}${policy}/${edition === 'global' ? 'en/' : ''}${end}`);
   text = text.replace(/<html\b/, `<html data-edition="${edition}" data-default-language="${profile.language}"`)
@@ -70,7 +72,7 @@ function transformText(text, relative, edition, facts, download) {
     text = text.replace(/"downloadUrl"\s*:\s*"[^"]*",?/g, '');
     if (relative === 'purchase/index.html') text = text.replace('<html ', '<html data-purchases-ready="false" ');
   }
-  return edition === 'global' ? renderEnglish(text, relative) : text;
+  return edition === 'global' ? renderEnglish(text, relative, projectRoot) : text;
 }
 
 function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = false } = {}) {
@@ -98,7 +100,7 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
       if (entry.isDirectory()) { fs.mkdirSync(target, { recursive: true }); copy(input, name); }
       else {
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        if (/\.(html|md|xml|txt|json)$/.test(name)) fs.writeFileSync(target, transformText(fs.readFileSync(input, 'utf8'), name, edition, facts, download));
+        if (/\.(html|md|xml|txt|json)$/.test(name)) fs.writeFileSync(target, transformText(fs.readFileSync(input, 'utf8'), name, edition, facts, download, projectRoot));
         else fs.copyFileSync(input, target);
       }
     }
@@ -131,7 +133,7 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
   const versions = new Map();
   for (const name of fs.readdirSync(output, { recursive: true }).filter(name => name.endsWith('.html'))) {
     const file = path.join(output, name);
-    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:site-region|home-i18n|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
+    const html = fs.readFileSync(file, 'utf8').replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)*\/?assets\/(?:docs|site-region|home-i18n|purchase-i18n|demo\/entry)\.js)(?:\?v=[a-f0-9]+)?("[^>]*>)/g, (_, start, src, end) => {
       const asset = src.slice(src.indexOf('assets/'));
       if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(output, asset))).digest('hex').slice(0,16));
       return `${start}${src}?v=${versions.get(asset)}${end}`;

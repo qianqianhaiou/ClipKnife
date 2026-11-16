@@ -2,6 +2,8 @@
 const home = require('../docs/assets/home-i18n.js');
 const purchase = require('../docs/assets/purchase-i18n.js');
 const demo = Object.fromEntries(Object.values(require('../demo/src/fallback-copy.json')));
+const documents = require('../locales/en/site-copy.json');
+const { isDocumentPage, prepareEnglishDocument } = require('./document-language.cjs');
 const dictionaries = { 'index.html': home, 'purchase/index.html': purchase, 'demo/index.html': demo };
 const names = new Set(['alt', 'aria-label', 'title', 'placeholder', 'data-description', 'data-title', 'content']);
 const entities = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', copy: '©', nbsp: '\u00a0' };
@@ -14,9 +16,10 @@ const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 
 // Tokenize the authored static pages, leaving comments, scripts, styles and site links intact.
 // Quoted angle brackets are part of attributes, not tag boundaries.
-function renderEnglish(html, relative) {
-  const english = dictionaries[relative];
+function renderEnglish(html, relative, projectRoot) {
+  const english = dictionaries[relative] || (isDocumentPage(relative) ? documents : null);
   if (!english) return html;
+  html = prepareEnglishDocument(html, relative, projectRoot);
   function translate(value) {
     const key = value.replace(/\s+/g, ' ').trim();
     if (Object.hasOwn(english, key)) return value.replace(/\S[\s\S]*\S|\S/, () => english[key]);
