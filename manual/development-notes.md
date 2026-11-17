@@ -122,3 +122,29 @@
 发布后补充手册：设置 → MCP → 新增 Agent，选择全权授权素材库（含后续新增）或指定源；功能能力独立勾选。MCP 设置可导出匹配当前版本的 Skill ZIP，并复制不含凭据的安装指令。ZIP 包含 manifest 文件版本与 SHA-256，安装前验证；客户端不支持 Skills 时作为工作流参考。
 
 开发验收重点：按路径反查既有描述/转写/分镜，6 集各 20 镜以 6 次 media_understanding 读取；reuse=false 强制重算；shot 直接入轨和 speed 公式；quality 静态检查。先部署服务端新工具白名单，再发布桌面和更新公开文案。不要提前把这些新增 UI/API 写成已上线能力，不修改既有版本日志。
+
+## MCP 契约 1.1 与剪映组件适配 · 2026-11-17（开发实现，尚未发布）
+
+工具发现共用注册目录，capabilities_get 与 tools/list 包含相同的已授权工具（含通用任务和产物接口），execution 区分 read/job/control；availability=not-probed 仅表示尚未检查组件就绪情况。
+
+素材概览保留旧 coverage/state 的描述投影含义，并新增 stateScope 与 domains.shots/vision/speech。各域标明统计单位和 indexedUnit，分别统计 ready、missing、stale、building、failed、partial；未授权域不返回数量。旧空语音索引若无法区分无音轨和静音，使用 emptyUnknown 和原因码，不假造原因；独立分析产物仍由 getter 查询。
+
+quality 恒速误差按目标时间轴计算，容差为一帧加微秒舍入误差；缺少有效 fps 时标记默认 30fps。检查执行状态单列在 summary.checks；voiceTrackNames 与 voiceTrackIds 互斥，所选旁白合并后比较视频结束时间。未选择旁白明确 skipped 并返回候选，不按名字推断角色。
+
+安全建议可调用 clipknife_jianying_speed_reconcile 保留源区间、目标位置与目标时长，只重算恒速，复制共享速度素材；曲线、越界和不完整数据拒绝。每次都校验 expectedRevision、写入回执及保存后的非目标内容。字幕建议只插入换行，保持全部文字；复杂样式或共享素材转人工。执行建议补充稳定 requestId，每次修复后重读新 revision。音频混音/ducking 不在本次范围。
+
+新增 clipknife_semantic_scenes_save/get，保存 Agent 组织的单视频剧情段、连续 shotIds、边界、摘要、证据和不确定项。保存需 shots.plan + shots.read；证据还受 vision.read/speech.read/people.read/library.read 约束。绑定 media_understanding 的 media、range、include 和版本，跨会话读取，版本变化返回 stale；旧授权不自动扩权，不新增剧情模型。
+
+剪映组件源码固定官方 pyJianYingDraft 0.3.1，采用隔离依赖和构建清单；适配单个 mix_mode 字段、已有 TrackSpec/track 入口及外部 fallback_loader。原生 API 1.2.0 提供能力和版本探测；旧组件不支持的新写操作明确拒绝。drafts_list 保留 supported，新增读/写状态、原因和下一步；明文可读不代表所有操作可写，外部加载器可读的加密草稿仍禁止回写。加载器代码与密钥不进入 EXE。
+
+发布顺序：先部署服务端三项工具统计白名单，再发布匹配的剪映组件、桌面与 Skill，最后更新公开手册及中英文说明。此处是开发归档，本轮不部署、不发布、不改历史版本日志。静态检查与 EXE 冒烟不等于所有剪映版本中的播放或导出验收。
+
+### English release copy (unreleased)
+
+MCP contract 1.1 returns the same authorized tool set from tools/list and capabilities_get, including job controls and artifact readers. Library coverage separates shot, visual-description and speech indexes, with explicit units and missing, stale, running and failed states. Legacy coverage refers only to the description projection. Empty legacy speech results with no recorded cause remain unknown.
+
+Draft checks report which checks ran. Selected narration tracks are evaluated together; no selection is reported as skipped. Constant-speed repair preserves the source range, target position and duration. Safe subtitle suggestions insert line breaks without dropping text. Each edit requires a current revision and is verified after saving.
+
+Agents can save and retrieve evidence-backed semantic scenes across sessions. Saving requires the new shots.plan permission plus shots.read; existing grants are not expanded. Results are tied to the media, selected range, included evidence and understanding version, and become stale when these change. This stores the Agent’s analysis; it does not introduce a new inference model.
+
+The draft component is pinned to official pyJianYingDraft 0.3.1. Read support, write support and external-loader errors are reported separately. Decoded drafts remain read-only. Update the component to use new repairs. Audio mixing and ducking are outside this update. Deploy the server tool allowlist before releasing matching desktop, component and Skill versions. Native smoke checks do not establish playback or export compatibility with every Jianying version.
