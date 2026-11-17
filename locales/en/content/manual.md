@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-11-16
-Applies to: Windows x64, v2.8.10. Features that require companion components follow this version's release manifest.
+Updated: 2026-11-17
+Applies to: Windows x64, v2.9.0. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 

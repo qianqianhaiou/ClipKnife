@@ -1,12 +1,12 @@
 # 下载素刀 Windows 版
 
-当前公开版本为 **2.8.10**，提供 Windows x64 安装包。素刀用于本地图片、视频和音频素材管理；完成相应索引后，可以按画面描述、参考图片或转写后的说话内容寻找素材。
+当前公开版本为 **2.9.0**，提供 Windows x64 安装包。素刀用于本地图片、视频和音频素材管理；完成相应索引后，可以按画面描述、参考图片或转写后的说话内容寻找素材。
 
 ## 当前下载
 
-[下载素刀 2.8.10 安装包](https://atomgit.com/gcw_DvNLXsnW/ClipKnife/releases/download/v2.0.0/%E7%B4%A0%E5%88%80_2.8.10_x64-setup.exe)
+[下载素刀 2.9.0 安装包](https://atomgit.com/gcw_DvNLXsnW/ClipKnife/releases/download/v2.0.0/%E7%B4%A0%E5%88%80_2.9.0_x64-setup.exe)
 
-[查看 2.8.10 发布说明](../changelog/v2.8.10/) · [查看全部版本记录](../changelog/)
+[查看 2.9.0 发布说明](../changelog/v2.9.0/) · [查看全部版本记录](../changelog/)
 
 请通过本页官方入口下载安装包，并核对版本及发行地区。下载失败时，可使用[首页备用下载入口](../#download)，安装前确认包内版本。
 

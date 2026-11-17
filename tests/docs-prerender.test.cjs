@@ -444,7 +444,7 @@ test('historical log dates stay unchanged while newly optimized pages have valid
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
     assert.equal(new Date(date).toISOString().slice(0, 10), date);
     assert.ok(date <= today, 'Sitemap cannot claim a future modification');
-    const reviewDate = version === 'v2.8.10' ? '2026-11-16' : '2026-11-13';
+    const reviewDate = version === 'v2.9.0' ? '2026-11-17' : version === 'v2.8.10' ? '2026-11-16' : '2026-11-13';
     assert.equal(date, reviewDate, 'Sitemap records the copy review while preserving historical entries');
     const source = fs.readFileSync(path.join(docsRoot, 'content/changelog', version + '.md'), 'utf8');
     assert.equal(source.match(/20\d{2}-\d{2}-\d{2}/)?.[0], require('./fixtures/release-dates.json')[version], 'Original publication date stays unchanged');

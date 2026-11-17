@@ -35,7 +35,8 @@ test('global downloads must identify the separate product and exact version', ()
   }
   assert.match(validateGlobalDownload(`https://downloads.example.test/ClipKnife Global_${facts.version}_x64-setup.exe`, facts.version), /ClipKnife%20Global/);
   assert.equal(validateGlobalDownload(facts.globalDownloadUrl, facts.version), facts.globalDownloadUrl);
-  assert.ok(new URL(facts.globalDownloadUrl).pathname.endsWith(`/ClipKnife.Global_${facts.version}_x64-setup.exe`));
+  const dottedDownload = `https://downloads.example.test/ClipKnife.Global_${facts.version}_x64-setup.exe`;
+  assert.ok(new URL(validateGlobalDownload(dottedDownload, facts.version)).pathname.endsWith(`/ClipKnife.Global_${facts.version}_x64-setup.exe`));
 });
 
 test('canonical origin and executable links are regional; manual links only contain an edition', () => {

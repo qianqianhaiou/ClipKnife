@@ -17,15 +17,16 @@ function fixture(overrides = {}) {
     if (path === '/api/payments/catalog') return Response.json({ code: 'OK', data: catalog }, { headers: { 'X-ClipKnife-Edition': overrides.serverEdition || 'global' } });
     const legal = ['privacy', 'terms', 'refund', 'acceptable-use'].filter(name => name !== overrides.omitPolicy).map(name => `<a href="/${name}/en/">${name}</a>`).join('');
     const emailControls = overrides.legacyPurchase ? '<input id="receipt-saved" type="checkbox">' : '<input id="buyer-email" type="email"><details id="email-recovery-details"></details>';
-    const html = `<html lang="${overrides.language || 'en'}" data-edition="global"><head><link rel="canonical" href="${overrides.canonicalOrigin || 'https://clipknife.net'}${path}"></head><body><main data-doc-prerendered="true">Reviewed policy</main><button id="create-order"></button><form id="restore-form"></form>${emailControls}${legal}<a href="mailto:support@clipknife.vip">Support</a><a href="${facts.globalDownloadUrl}">Download</a></body></html>`;
+    const html = `<html lang="${overrides.language || 'en'}" data-edition="global"><head><link rel="canonical" href="${overrides.canonicalOrigin || 'https://clipknife.net'}${path}"></head><body><main data-doc-prerendered="true">Reviewed policy</main><button id="create-order"></button><form id="restore-form"></form>${emailControls}${legal}<a href="mailto:support@clipknife.vip">Support</a><a href="${overrides.globalDownloadUrl ?? facts.globalDownloadUrl}">Download</a></body></html>`;
     return new Response(html, { headers: { 'content-type': 'text/html' } });
   };
   return { fetchImpl, calls };
 }
 
 test('deployment verification reads all public review pages and catalog without creating an order', async () => {
-  const f = fixture();
-  const results = await checkDeployment({ edition: 'global', review: true, fetchImpl: f.fetchImpl });
+  const availableFacts = { ...facts, globalDownloadUrl: `https://downloads.example.test/ClipKnife.Global_${facts.version}_x64-setup.exe` };
+  const f = fixture({ globalDownloadUrl: availableFacts.globalDownloadUrl });
+  const results = await checkDeployment({ edition: 'global', review: true, fetchImpl: f.fetchImpl, facts: availableFacts });
   assert.ok(results.every(result => result.ok), JSON.stringify(results));
   assert.equal(results.length, 9);
   assert.ok(f.calls.some(call => call.url === 'https://clipknife.net/acceptable-use/en/'));

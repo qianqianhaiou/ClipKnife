@@ -91,6 +91,8 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(project, file));
   }
+  const availableFacts = { ...facts, globalDownloadUrl: `https://downloads.example.test/ClipKnife.Global_${facts.version}_x64-setup.exe` };
+  fs.writeFileSync(path.join(project, 'manual/site-facts.json'), JSON.stringify(availableFacts));
   function languageVersion(html) { return html.match(/home-i18n\.js\?v=([a-f0-9]{16})/)?.[1]; }
   function purchaseStyleVersion(html) { return html.match(/purchase\.css\?v=([a-f0-9]{16})/)?.[1]; }
   for (const edition of ['global', 'cn']) {
@@ -143,7 +145,7 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
     assert.ok(purchaseStyleVersion(purchaseHtml), 'Checkout CSS must not reuse an unversioned cached URL');
     assert.deepEqual(fs.readFileSync(path.join(output, 'assets/purchase.css')), fs.readFileSync(path.join(project, 'docs/assets/purchase.css')));
     if (edition === 'global') {
-      assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(facts.globalDownloadUrl));
+      assert.ok(fs.readFileSync(path.join(output, 'download/index.html'), 'utf8').includes(availableFacts.globalDownloadUrl));
       assert.doesNotMatch(fs.readFileSync(path.join(output, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);
       for (const route of ['download/index.html', 'privacy/index.html', 'privacy/en/index.html']) {
         assert.doesNotMatch(fs.readFileSync(path.join(output, route), 'utf8'), /class="region-notice"|International edition · Licenses and purchases/);
@@ -182,6 +184,13 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
   assert.equal(fs.existsSync(path.join(upload, 'retired-page.html')), false);
   assert.deepEqual(fs.readFileSync(path.join(project, 'docs/index.html')), sourceHome);
   assert.throws(() => buildRegion('cn', { projectRoot: project, upload: true }), /only available for the global/);
+
+  const pending = buildRegion('global', { projectRoot: project, globalDownloadUrl: null });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(pending, 'edition.json'), 'utf8')).downloadReady, false);
+  const pendingDownload = fs.readFileSync(path.join(pending, 'download/index.html'), 'utf8');
+  assert.match(pendingDownload, /international installer is being prepared/);
+  assert.doesNotMatch(pendingDownload, /href="[^"]+\.exe"/);
+  assert.match(fs.readFileSync(path.join(pending, 'purchase/index.html'), 'utf8'), /data-purchases-ready="false"/);
 
   const saved = path.join(project, 'saved-global');
   assert.equal(path.dirname(saved), project);
