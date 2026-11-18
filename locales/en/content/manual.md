@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-11-17
-Applies to: Windows x64, v2.9.0. Features that require companion components follow this version's release manifest.
+Updated: 2026-11-18
+Applies to: Windows x64, v2.10.0. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 
@@ -208,6 +208,8 @@ You can use Chinese or English descriptions, for example:
 
 Results show thumbnails or previews, filenames, paths, match types and similarity or relevance information. Video results include start and end times. Audio and video speech results include transcript text.
 
+When text results are sorted by relevance, select “Broaden search” beside the result count or on the empty results page to find related material in the same library with the same filters. Select “Restore standard results” to return to the previous results.
+
 During the first library build, search already indexed media while other files continue processing. Wait for Task Center indexing to finish when you need the full searchable scope.
 
 If a "Text index backfill" task appears, use Task Center to view progress, pause, resume or retry it. Visual search remains available while text-search coverage gradually returns. The operation does not modify original media.
@@ -276,7 +278,7 @@ Removing members or deleting a group affects group records only, keeping origina
 
 ## 11. Toolbox
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement and Batch Video Shot Splitting. Install text-to-speech, image upscaling and video enhancement from their cards as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement or intro and outro removal from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
 
 If no installable version is available, refresh later or contact support. Do not copy executables from unknown sources into tool directories.
 
@@ -309,6 +311,10 @@ Image Upscaling uses Real-ESRGAN locally to enlarge images and enhance detail:
 ![Video enhancement toolbox](../assets/manual/15-toolbox-video-enhance.png)
 
 Video Enhancement uses Video2X locally. Increase resolution, increase frame rate, or increase resolution followed by frame rate. The anime video resolution model supports 2×/3×/4×; general live-action and high-quality anime models support 4× only. Frame interpolation uses RIFE with 2×/4× frame rates and an optional UHD mode. All current outputs are MP4.
+
+### Remove intros and outros
+
+Open “Creative Tools → Remove intros and outros” and add MP4 files from the same series. After detection, preview and adjust each episode’s cut points. To trim only the closing credits, choose “No intro” for that episode. Select the episodes to process, choose “Confirm batch”, then “Export” to save each trimmed episode as a new MP4.
 
 ### Batch video shot splitting
 

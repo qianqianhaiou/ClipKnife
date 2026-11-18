@@ -1,7 +1,7 @@
 # ClipKnife FAQ
 
-Updated: 2026-11-17
-Applies to: Windows x64, v2.9.0. Features requiring companion components follow this version's release manifest.
+Updated: 2026-11-18
+Applies to: Windows x64, v2.10.0. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 
@@ -149,7 +149,7 @@ Yes. "Pause all" affects pausable tasks already present when clicked. The queue 
 
 Try this order:
 
-1. Use a more specific description.
+1. For a text search sorted by relevance, select “Broaden search” to find related material, or try a more specific description.
 2. Check that the search mode is not too narrow.
 3. Confirm in Task Center that indexing has finished.
 4. Check that media sources remain accessible.
@@ -309,7 +309,7 @@ A completed download means the installer is ready, not that installation has fin
 
 ### Which tools are available, and why are some installed separately?
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement and Batch Video Shot Splitting. Video understanding needs a local vision model. Text-to-speech and image/video enhancement install on demand to avoid unnecessary downloads and storage. Batch splitting uses the bundled component. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, and Batch Video Shot Splitting. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement and intro and outro removal as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
 
 ### How does batch shot splitting differ from automatic library shot detection?
 

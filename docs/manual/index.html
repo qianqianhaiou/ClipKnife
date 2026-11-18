@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组</title>
-  <meta name="description" content="素刀 2.9.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。" />
+  <meta name="description" content="素刀 2.10.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="https://clipknife.cn/manual/" />
   <link rel="icon" type="image/png" href="../assets/icon.png" />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../assets/styles.css" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组" />
-  <meta property="og:description" content="素刀 2.9.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。" />
+  <meta property="og:description" content="素刀 2.10.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。" />
   <meta property="og:url" content="https://clipknife.cn/manual/" />
   <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
   <script type="application/ld+json">{
@@ -23,9 +23,9 @@
       "@id": "https://clipknife.cn/manual/#page",
       "url": "https://clipknife.cn/manual/",
       "name": "素刀使用手册",
-      "description": "素刀 2.9.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
+      "description": "素刀 2.10.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-17",
+      "dateModified": "2026-11-18",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -95,6 +95,7 @@
 <a class="toc-link toc-level-3" href="#%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3">文本转语音</a>
 <a class="toc-link toc-level-3" href="#%E5%9B%BE%E7%89%87%E6%B8%85%E6%99%B0%E5%8C%96">图片清晰化</a>
 <a class="toc-link toc-level-3" href="#%E8%A7%86%E9%A2%91%E5%A2%9E%E5%BC%BA">视频增强</a>
+<a class="toc-link toc-level-3" href="#%E8%87%AA%E5%8A%A8%E5%8E%BB%E9%99%A4%E7%89%87%E5%A4%B4%E7%89%87%E5%B0%BE">自动去除片头片尾</a>
 <a class="toc-link toc-level-3" href="#%E6%89%B9%E9%87%8F%E8%A7%86%E9%A2%91%E6%8B%86%E5%88%86%E9%95%9C">批量视频拆分镜</a>
 <a class="toc-link toc-level-2" href="#12.-%E4%BB%BB%E5%8A%A1%E4%B8%AD%E5%BF%83">12. 任务中心</a>
 <a class="toc-link toc-level-2" href="#13.-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E7%BD%AE">13. 系统设置</a>
@@ -109,13 +110,13 @@
 <a class="toc-link toc-level-2" href="#18.-%E5%BB%BA%E8%AE%AE%E7%9A%84%E6%97%A5%E5%B8%B8%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F">18. 建议的日常使用方式</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../">首页</a> / 使用手册</p>
-      <p class="doc-review">适用版本 2.9.0 · 核对日期 <time datetime="2026-11-17">2026-11-17</time> · <a href="../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.10.0 · 核对日期 <time datetime="2026-11-18">2026-11-18</time> · <a href="../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../content/manual.md" data-doc-prerendered="true" data-doc-source-sha256="961e938d296343fa58ce705ec28cc9ce403f48a3e7d7474f39d1af72b0023915">
+      <div class="doc-content" data-doc-src="../content/manual.md" data-doc-prerendered="true" data-doc-source-sha256="cf2ce6605d9cc20ead8c1302041aa1e3a2255efc4f8dcc0c166d2167973e949c">
 <span class="anchor-alias" aria-hidden="true" id="clipknife-使用手册"></span>
 <h1 id="素刀使用手册">素刀使用手册</h1>
-<p>更新时间：2026-11-17</p>
-<p>适用版本：Windows x64，v2.9.0；需要配套组件的能力以该版本发布清单为准</p>
+<p>更新时间：2026-11-18</p>
+<p>适用版本：Windows x64，v2.10.0；需要配套组件的能力以该版本发布清单为准</p>
 <p>素刀（ClipKnife）是一款本地素材管理、智能检索与辅助创作工具。你可以把分散在文件夹、盘符和外接硬盘里的图片、视频、音频素材加入素材库，通过自然语言快速找回内容。创作工具提供视频理解与高光、文本转语音、图片清晰化、视频增强和批量视频拆分镜能力。</p>
 <p>本手册按使用流程说明操作；截图用于识别入口，布局和示例状态可能随版本变化。下载前先查看<a href="../requirements/">系统要求</a>和<a href="../privacy/">联网与隐私说明</a>。</p>
 <figure class="doc-image"><img src="../assets/manual/01-first-launch.png" alt="首次启动与初始化界面" width="1400" height="926" loading="lazy" data-placeholder="../assets/manual/01-first-launch.png"><figcaption>首次启动与初始化界面</figcaption></figure>
@@ -259,6 +260,7 @@
 <li>会议里提到预算调整。</li>
 </ul>
 <p>搜索结果会展示缩略图或媒体预览、文件名、路径、匹配类型、相似度或相关性信息。视频结果会显示片段起止时间；音频和视频语音结果会显示转写文本。</p>
+<p>文字搜索按相关性排序时，可在结果数量旁或空结果页点击“扩大检索范围”，用相同的素材库和筛选条件查找意思相近的素材。点击“恢复普通检索”可回到之前的结果。</p>
 <p>首次建库时可先搜索已完成索引的素材，其他素材处理完成后会逐步加入搜索范围。需要完整结果时，等待任务中心的索引任务结束后再搜索。</p>
 <p>出现“文本索引补建”任务时，可以在任务中心查看进度、暂停、继续或重试。处理期间画面搜索仍可使用，文字搜索范围会逐步恢复；这项操作不会修改原始素材。</p>
 <p>如果搜索没有结果，可以检查：</p>
@@ -307,7 +309,7 @@
 <p>移出成员或删除分组只影响分组记录，不删除原始素材或已导出的文件。删除分组需要确认。</p>
 <span class="anchor-alias" aria-hidden="true" id="13.-工具箱"></span>
 <h2 id="11.-工具箱">11. 工具箱</h2>
-<p>创作工具包括“视频理解与高光”“文本转语音”“图片清晰化”“视频增强”和“批量视频拆分镜”。文本转语音、图片清晰化和视频增强需要在对应卡片上按需安装；安装完成后，点击“进入工具”。安装与更新进度可在任务中心查看。“批量视频拆分镜”使用随素刀安装的分镜组件；组件缺失时请到“系统设置 → 组件管理”修复。</p>
+<p>创作工具包括“视频理解与高光”“文本转语音”“图片清晰化”“视频增强”“自动去除片头片尾”和“批量视频拆分镜”。文本转语音、图片清晰化、视频增强和自动去除片头片尾可在对应卡片上按需安装。安装完成后，点击“进入工具”。安装与更新进度可在任务中心查看。“批量视频拆分镜”使用随素刀安装的分镜组件；组件缺失时请到“系统设置 → 组件管理”修复。</p>
 <p>工具没有可安装版本时，请稍后刷新或联系支持。不要将来源不明的可执行文件复制到工具目录。</p>
 <h3 id="视频理解与高光">视频理解与高光</h3>
 <p>在“创作工具 → 视频理解与高光”中选择一个不超过 6 小时的视频，填写关注点并选择高光偏好。分析完成后查看理解报告、事件时间线与高光候选，回到原视频核对并调整片段范围，再选择需要的片段导出为 MP4。结果保存在应用下载目录，不覆盖原视频。</p>
@@ -331,6 +333,8 @@
 <h3 id="视频增强">视频增强</h3>
 <figure class="doc-image"><img src="../assets/manual/15-toolbox-video-enhance.png" alt="工具箱" width="1920" height="1032" loading="lazy" data-placeholder="../assets/manual/15-toolbox-video-enhance.png"><figcaption>工具箱</figcaption></figure>
 <p>“视频增强”使用 Video2X 在本机处理视频。你可以只提升分辨率、只提升帧率，或选择“先提升分辨率，再提升帧率”。动漫视频分辨率模型支持 2×/3×/4×，通用实拍和动漫高质量模型仅支持 4×；帧率提升使用 RIFE，可选择 2×/4× 帧率和 UHD 模式。当前结果统一输出为 MP4。</p>
+<h3 id="自动去除片头片尾">自动去除片头片尾</h3>
+<p>打开“创作工具 → 自动去除片头片尾”，添加同一部剧的 MP4 文件。识别完成后，可逐集预览并调整切点。只想去除片尾时，将该集的片头设为“无片头”。勾选要处理的剧集，点击“批量确认”，再点“导出”，将正片另存为 MP4。</p>
 <h3 id="批量视频拆分镜">批量视频拆分镜</h3>
 <p>“批量视频拆分镜”在本机自动识别视频中的全部镜头并逐帧精确导出。导入前可在工具详情页右上角点击“导出设置”，选择“视频同级目录”或“指定文件夹”。选择会保存在本机，仅影响之后导入的视频，已经排队的任务保持原保存位置。</p>
 <ol>

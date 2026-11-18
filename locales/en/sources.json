@@ -1,8 +1,8 @@
 {
-  "content/manual.md": "961e938d296343fa58ce705ec28cc9ce403f48a3e7d7474f39d1af72b0023915",
-  "content/faq.md": "392dba14e44be2b210d5688450384f04b15cf8adb6ce8722f11fb550c7ac1d7f",
+  "content/manual.md": "cf2ce6605d9cc20ead8c1302041aa1e3a2255efc4f8dcc0c166d2167973e949c",
+  "content/faq.md": "b15ab24867f8cc0957157da1b34941f7456c46b2f4777707c5b58e5230234cf6",
   "content/scenes/find-similar-images.md": "e5aa08ec5ace868538c27bd558436a30ef115d7a6f4c974ae95cf1365321ce5a",
-  "content/scenes/index.md": "100101f7000e9ac44191618e9214c91fb7509c6e869471fbca5c248141fc7482",
+  "content/scenes/index.md": "a3eca208e20a5189c07ba764d9cc442ff534772053e36da07d494ca2d0492d0f",
   "content/scenes/manage-multiple-drives.md": "bbaa39a1b01d2bfd721a906e266be4790e0fa5fd0606c7a15567f108f524c261",
   "content/scenes/organize-media-by-person.md": "3062a03cfc089e55d3e3cff46c3c5fbcea91b3f68f4f5afbf324003605905bb9",
   "content/scenes/search-video-dialogue.md": "bf8893b13314e2317053af4e709bbe5626040821d35e37d3f661552542e10803",
@@ -36,5 +36,6 @@
   "content/changelog/v2.8.2.md": "6b0b163550a75bfe1e2a28d7410b4010a0ab7704d028809c3d2757be632c6b6f",
   "content/changelog/v2.8.6.md": "afaba5c69f1e7c0afbea96fa2a448e000f668c146a8ede4445875dc053b7a2d5",
   "content/changelog/v2.8.8.md": "8280d16ecd4ee98de0218c0e52007e02f1a4a45bc7ab65ef3e4488f10467d212",
-  "content/changelog/v2.9.0.md": "5b468cb48faa11f7478c85e82a3291db2cb3dfdf260413bb7ae57470804ee884"
+  "content/changelog/v2.9.0.md": "5b468cb48faa11f7478c85e82a3291db2cb3dfdf260413bb7ae57470804ee884",
+  "content/changelog/v2.10.0.md": "abdc8e610cf85ddd0f9f91274cfad6123325d07de100da54b54796cfc1da586b"
 }

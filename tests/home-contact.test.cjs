@@ -7,7 +7,7 @@ const { fixture, html } = require('./helpers/home-language-fixture.cjs');
 const facts = readFacts();
 const destinations = {
   global: ['https://discord.gg/wFZtnv9sY', 'https://x.com/qianqianhaiou'],
-  cn: ['assets/wechat.jpg', 'assets/wechatgroup1117.jpg'],
+  cn: ['assets/wechat.jpg', 'assets/wechatgroup1125.jpg'],
 };
 
 function assertContact(f, edition) {

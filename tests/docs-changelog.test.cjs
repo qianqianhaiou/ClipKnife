@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
-const publishedVersions = ['v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
+const publishedVersions = ['v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
 const releaseIndex = fs.readFileSync(path.join(docsRoot, 'changelog', 'index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(docsRoot, 'sitemap.xml'), 'utf8');
 const releaseItems = [...releaseIndex.matchAll(/<a class="release-item" href="([^"]+)">([\s\S]*?)<\/a>/g)];
@@ -64,7 +64,18 @@ for (const version of publishedVersions) {
 }
 
 test('the release index lists the newest published versions first', () => {
-  assert.deepEqual(releaseItems.slice(0, 16).map((item) => item[1]), ['v2.9.0/', 'v2.8.10/', 'v2.8.8/', 'v2.8.6/', 'v2.8.2/', 'v2.7.0/', 'v2.6.0/', 'v2.5.0/', 'v2.4.4/', 'v2.4.0/', 'v2.3.0/', 'v2.2.1/', 'v2.2.0/', 'v2.1.0/', 'v2.0.1/', 'v2.0.0/']);
-  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.9\.0/);
-  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.9\.0/);
+  const expected = Object.keys(require('./fixtures/release-dates.json')).reverse();
+  assert.deepEqual(releaseItems.map((item) => item[1]), expected.map((version) => version + '/'));
+  assert.match(releaseIndex, /<meta name="description" content="[^"]*v2\.10\.0/);
+  assert.match(releaseIndex, /<meta property="og:description" content="[^"]*v2\.10\.0/);
+});
+
+test('v2.10.0 describes broader search and episode trimming in both languages', () => {
+  const file = 'content/changelog/v2.10.0.md';
+  const chinese = fs.readFileSync(path.join(docsRoot, file), 'utf8');
+  const english = fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8');
+  assert.match(chinese, /扩大语义范围检索/);
+  assert.match(chinese, /去除连续剧片段的片尾/);
+  assert.match(english, /Broaden search/);
+  assert.match(english, /trim the closing credits from TV episodes/);
 });
