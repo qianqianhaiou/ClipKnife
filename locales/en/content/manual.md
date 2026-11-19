@@ -432,7 +432,11 @@ Quitting stops downloads. Restoring the tray window does not trigger installatio
 
 A brief online check before installation confirms that the update is still available. If offline or timed out, the existing version starts and you can retry later. Download completion is not installation completion; wait for the result after restart and keep any error message for troubleshooting.
 
-Notifications can be refreshed and marked read, with an unread count. About shows the application version and open-source acknowledgments.
+The notification bell shows the unread count and lets you refresh notices or mark them as read.
+
+On desktop versions that support startup notices, unread notices flagged by an administrator appear together in one dialog when you enter the main window at startup. Closing it marks the displayed notices as read on this device. Reading a notice or marking it as read from the bell also clears its startup reminder. When offline, ClipKnife can show unexpired notices cached for this device and app version.
+
+About shows the application version and open-source acknowledgments.
 
 ## 16. Privacy and local file boundaries
 
