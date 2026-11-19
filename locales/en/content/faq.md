@@ -1,7 +1,7 @@
 # ClipKnife FAQ
 
-Updated: 2026-11-18
-Applies to: Windows x64, v2.10.0. Features requiring companion components follow this version's release manifest.
+Updated: 2026-11-19
+Applies to: Windows x64, v2.10.2. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 

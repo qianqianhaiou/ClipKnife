@@ -1,13 +1,13 @@
 {
-  "version": "2.10.0",
-  "releaseDate": "2026-11-18",
+  "version": "2.10.2",
+  "releaseDate": "2026-11-19",
   "reviewedAt": "2026-11-09",
   "siteUrl": "https://clipknife.cn",
   "name": "素刀 ClipKnife",
   "author": "qianqianhaiou",
   "authorUrl": "https://github.com/qianqianhaiou",
   "repositoryUrl": "https://github.com/qianqianhaiou/ClipKnife",
-  "downloadUrl": "https://atomgit.com/gcw_DvNLXsnW/ClipKnife/releases/download/v2.0.0/%E7%B4%A0%E5%88%80_2.10.0_x64-setup.exe",
+  "downloadUrl": "https://atomgit.com/gcw_DvNLXsnW/ClipKnife/releases/download/v2.0.0/%E7%B4%A0%E5%88%80_2.10.2_x64-setup.exe",
   "operatingSystem": "Windows 10 22H2 / Windows 11 (x64)",
   "minimumMemoryGB": 16,
   "pricing": {
@@ -19,7 +19,7 @@
     "trialDays": 7
   },
   "description": "素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。国内买断原价99元，当前优惠价49元，每台设备一次 7 天免费试用，应用自动激活，无需手动获取或输入激活码；在线激活、在线许可验证与组件下载需联网。首次索引需等待。",
-  "globalDownloadUrl": "https://github.com/qianqianhaiou/ClipKnifeGlobal/releases/download/software/ClipKnife.Global_2.10.0_x64-setup.exe",
+  "globalDownloadUrl": "https://github.com/qianqianhaiou/ClipKnifeGlobal/releases/download/software/ClipKnife.Global_2.10.2_x64-setup.exe",
   "globalPricing": {
     "currency": "USD",
     "regularPrice": 14.9,

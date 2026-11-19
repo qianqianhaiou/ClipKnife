@@ -71,7 +71,7 @@ See the [manual](https://clipknife.cn/manual/) for detailed controls and data-tr
 
 ## Download, pricing and feedback
 
-The international edition of ClipKnife costs USD 14.90 through Creem. The China edition uses Alipay, with a regular price of CNY 99 and a current sale price of CNY 49. Both are one-time purchases. Each device can automatically activate one free 7-day trial (168 consecutive hours), with no code to obtain or enter. Reinstalling, unbinding or switching accounts does not restore eligibility. Initial activation and license verification require internet access. The current public version is 2.10.0. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
+The international edition of ClipKnife costs USD 14.90 through Creem. The China edition uses Alipay, with a regular price of CNY 99 and a current sale price of CNY 49. Both are one-time purchases. Each device can automatically activate one free 7-day trial (168 consecutive hours), with no code to obtain or enter. Reinstalling, unbinding or switching accounts does not restore eligibility. Initial activation and license verification require internet access. The current public version is 2.10.2. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
 
 Report problems through [GitHub Issues](https://github.com/qianqianhaiou/ClipKnife/issues). Include the app and Windows versions, relevant hardware, reproduction steps, expected and actual behavior, and redacted diagnostics where useful.
 
