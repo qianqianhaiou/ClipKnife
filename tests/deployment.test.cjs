@@ -54,7 +54,8 @@ test('a policy page without a visible AUP link cannot pass review checks', async
 test('a shared-source deployment, wrong region and price mismatch are rejected', async () => {
   for (const changes of [
     { language: 'zh-CN' }, { canonicalOrigin: 'https://clipknife.cn' }, { serverEdition: 'cn' },
-    { metadata: { edition: 'cn' } }, { catalog: { product: { amountMinor: 1990, currency: 'USD', deviceLimit: 2 } } },
+    { metadata: { edition: 'cn' } }, { catalog: { product: { amountMinor: 1490, currency: 'USD', deviceLimit: 2 } } },
+    { catalog: { product: { amountMinor: 1990, currency: 'USD', deviceLimit: 2 } } },
   ]) {
     const results = await checkDeployment({ edition: 'global', fetchImpl: fixture(changes).fetchImpl });
     assert.ok(results.some(result => !result.ok), JSON.stringify(changes));

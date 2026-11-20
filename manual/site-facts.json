@@ -22,8 +22,8 @@
   "globalDownloadUrl": "https://github.com/qianqianhaiou/ClipKnifeGlobal/releases/download/software/ClipKnife.Global_2.11.0_x64-setup.exe",
   "globalPricing": {
     "currency": "USD",
-    "regularPrice": 14.9,
-    "currentPrice": 14.9,
+    "regularPrice": 20,
+    "currentPrice": 20,
     "billing": "one-time",
     "stage": "trial-and-purchase",
     "trialDays": 7

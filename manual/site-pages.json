@@ -75,9 +75,9 @@
     "route": "terms/en",
     "label": "Terms of Service",
     "title": "ClipKnife Terms of Service — Perpetual License and Delivery",
-    "description": "Terms for ClipKnife's USD 14.90 perpetual license for up to two devices: payment, activation, use and seven-day refunds for unactivated orders, with statutory rights preserved.",
+    "description": "Terms for ClipKnife's USD 20.00 perpetual license for up to two devices: payment, activation, use and seven-day refunds for unactivated orders, with statutory rights preserved.",
     "source": "docs/content/terms.en.md",
-    "reviewedAt": "2026-11-13"
+    "reviewedAt": "2026-11-20"
   },
   {
     "route": "refund",

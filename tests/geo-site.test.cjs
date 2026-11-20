@@ -37,10 +37,11 @@ test('visible download links, guide versions and public pricing agree with the r
     assert.ok(source.includes(`Windows x64，v${facts.version}`));
     assert.ok(source.includes(`更新时间：${page.reviewedAt}`));
   }
-  assert.match(read('docs/content/download.md'), /USD 14\.90（美元）/);
+  assert.match(read('docs/content/download.md'), /USD 20\.00（美元）/);
   assert.match(read('docs/content/download.md'), /每台设备一次 7 天免费试用/);
   assert.match(read('docs/content/download.md'), /当前优惠价 \*\*49 元人民币/);
-  assert.equal(facts.globalPricing.currentPrice, 14.9);
+  assert.equal(facts.globalPricing.currentPrice, 20);
+  assert.equal(facts.globalPricing.regularPrice, 20);
   assert.equal(facts.globalPricing.currency, 'USD');
   assert.equal(facts.pricing.regularPrice, 99);
   assert.equal(facts.pricing.currency, 'CNY');

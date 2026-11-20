@@ -1,6 +1,6 @@
 # ClipKnife Terms of Service
 
-Updated: November 13, 2026. These terms cover the ClipKnife website and software licenses purchased through it. The operator is qianqianhaiou, based in Shanghai, China, and can be contacted at [support@clipknife.vip](mailto:support@clipknife.vip). Before purchasing, read these terms, the [Acceptable Use Policy](../../acceptable-use/en/), the [Refund Policy](../../refund/en/) and the [Privacy Policy](../../privacy/en/).
+Updated: November 20, 2026. These terms cover the ClipKnife website and software licenses purchased through it. The operator is qianqianhaiou, based in Shanghai, China, and can be contacted at [support@clipknife.vip](mailto:support@clipknife.vip). Before purchasing, read these terms, the [Acceptable Use Policy](../../acceptable-use/en/), the [Refund Policy](../../refund/en/) and the [Privacy Policy](../../privacy/en/).
 
 ## Product and license
 
@@ -12,7 +12,7 @@ Each device can automatically claim one free 7-day trial per regional edition, l
 
 ## Price and payment
 
-The listed one-time price is USD 14.90. Review the currency, taxes, discounts and final total on the purchase and checkout pages before paying. Checkout availability is shown on the website.
+The listed one-time price is USD 20.00. Review the currency, taxes, discounts and final total on the purchase and checkout pages before paying. Checkout availability is shown on the website.
 
 When you pay through Creem, Creem acts as the Merchant of Record, processes payment and applicable taxes, and handles transaction receipts, refunds and disputes under its applicable rules. Refer to the information and payment terms shown in Creem's checkout. Test Mode does not grant a production license.
 

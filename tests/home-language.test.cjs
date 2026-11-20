@@ -92,7 +92,7 @@ test('blocked storage and old preferences cannot override the site language', ()
 test('each edition keeps its price and currency while preserving the seven-day trial', () => {
   for (const [url, amount, freeLabel] of [
     ['https://clipknife.cn/', '49 元', '7 天免费试用'],
-    ['https://clipknife.net/', 'USD 14.90', '7-day free trial'],
+    ['https://clipknife.net/', 'USD 20.00', '7-day free trial'],
   ]) {
     const f = fixture({ url });
     for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
@@ -102,7 +102,7 @@ test('each edition keeps its price and currency while preserving the seven-day t
     assert.ok(f.document.querySelector('[id="pricing"]').textContent.includes(freeLabel));
     assert.equal(f.elements.some(node => node.tagName === 's' && node.closest('[id="pricing"]')), false, 'A time-limited trial is not a discount on the license');
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
-    assert.equal(schema.offers.price, url.includes('.net') ? '14.90' : '49.00');
+    assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '49.00');
     assert.match(schema.offers.url, /\/purchase\/$/);
     assert.equal(schema.offers.priceCurrency, url.includes('.net') ? 'USD' : 'CNY');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {

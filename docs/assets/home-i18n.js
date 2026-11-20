@@ -55,8 +55,8 @@
     '买断制': 'One-time purchase',
     '无需手动获取或输入激活码': 'No need to obtain or enter an activation code',
     '价格说明': 'Pricing',
-    '49 元': 'USD 14.90',
-    '优惠价 49 元（原价 99 元）': 'USD 14.90',
+    '49 元': 'USD 20.00',
+    '优惠价 49 元（原价 99 元）': 'USD 20.00',
     '原价 99 元 · 当前优惠价 49 元': '',
     '买断制 · 一次付费': 'One-time purchase',
     '下载体验，无需手动激活': 'Try it with automatic activation',
@@ -203,7 +203,7 @@
     '团队共享素材盘时，成员可以用自然语言快速共享与复用历史素材。': 'With a shared media drive, team members can find and reuse past assets using natural language.',
     '关于价格、隐私、格式与使用方式的快速解答。': 'Quick answers about pricing, privacy, formats and getting started.',
     '素刀如何收费？需要激活码吗？': 'How much does ClipKnife cost? Do I need an activation code?',
-    '素刀国内版原价 99 元，当前优惠价 49 元，一次付费买断。当前每台设备一次 7 天免费试用，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs USD 14.90 as a one-time purchase. Each device can claim one free 7-day trial. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
+    '素刀国内版原价 99 元，当前优惠价 49 元，一次付费买断。当前每台设备一次 7 天免费试用，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs USD 20.00 as a one-time purchase. Each device can claim one free 7-day trial. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
     '素刀 需要联网吗？': 'Does ClipKnife need an internet connection?',
     '本机建库、索引、搜索和分镜在电脑上完成。在线激活、在线许可验证、组件下载与更新检查需要联网；已导入的离线永久许可无需联网复验。完成所需组件安装并保持有效许可后，核心处理可在本机使用。局域网共享使用本地网络；外部视觉模型按配置访问模型服务。': 'Library creation, indexing, search and shot detection run on your computer. Online activation and license checks, component downloads and update checks require internet access. An imported perpetual offline license needs no online revalidation. Core processing runs locally once the required components are installed and the license remains valid. LAN sharing uses your local network; external vision models connect to configured model services.',
     '支持哪些图片和视频格式？': 'Which image and video formats are supported?',
@@ -229,7 +229,7 @@
     '流程': 'Workflow',
     '下载': 'Download',
     '素刀，创作者的生产力工具，素材界的瑞士军刀。': 'ClipKnife. A versatile media toolkit for creators.',
-    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。国内买断原价99元，当前优惠价49元，每台设备一次 7 天免费试用，应用自动激活，无需手动获取或输入激活码；在线激活、在线许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is USD 14.90. Each device can claim one free 7-day trial with automatic activation. Online activation, online license checks and component downloads require internet access. Initial indexing takes time.',
+    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。国内买断原价99元，当前优惠价49元，每台设备一次 7 天免费试用，应用自动激活，无需手动获取或输入激活码；在线激活、在线许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is USD 20.00. Each device can claim one free 7-day trial with automatic activation. Online activation, online license checks and component downloads require internet access. Initial indexing takes time.',
     '主导航': 'Main navigation',
     'ClipKnife 首页': 'ClipKnife home',
     '打开菜单': 'Open menu',
@@ -338,7 +338,7 @@
     if (structuredData && originalSchema) {
       structuredData.textContent = JSON.stringify({ ...originalSchema,
         name: translate(originalSchema.name), description: translate(originalSchema.description), inLanguage: language,
-        offers: { ...originalSchema.offers, ...(window.ClipKnifeSite.edition === 'global' ? { price: '14.90', priceCurrency: 'USD' } : {}) },
+        offers: { ...originalSchema.offers, ...(window.ClipKnifeSite.edition === 'global' ? { price: '20.00', priceCurrency: 'USD' } : {}) },
       }, null, 2);
     }
     // Only replace our sample query. Never overwrite something the visitor typed.

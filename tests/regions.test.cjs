@@ -78,8 +78,8 @@ test('regional product facts keep the domestic offer out of international pricin
   assert.match(domestic, /优惠价 49 元（原价 99 元）/);
   assert.match(domestic, /"price": "49.00"/);
   assert.match(domestic, /"priceCurrency": "CNY"/);
-  assert.match(global, /USD 14\.90/);
-  assert.match(global, /"price": "14.90"/);
+  assert.match(global, /USD 20\.00/);
+  assert.match(global, /"price": "20\.00"/);
   assert.match(global, /"priceCurrency": "USD"/);
   assert.doesNotMatch(global, /data-cn-offer|CNY|原价|优惠价/);
   assert.equal(profiles.cn.payments, 'alipay');

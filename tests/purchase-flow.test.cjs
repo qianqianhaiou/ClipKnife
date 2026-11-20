@@ -14,10 +14,10 @@ function alipayForm(order) {
 }
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountFen = 4900, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null, sharedStorage = new Map(), tabStorage = new Map(), orderId, sessionReadError = false, sessionWriteError = false, failLocalWrite = () => false, pageUrl } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountMinor = provider === 'alipay' ? 4900 : 2000, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null, sharedStorage = new Map(), tabStorage = new Map(), orderId, sessionReadError = false, sessionWriteError = false, failLocalWrite = () => false, pageUrl } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
-  const order = { id: orderId ?? (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD' }), expiresAt: null };
+  const order = { id: orderId ?? (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountMinor, currency: 'CNY' } : { amountMinor: orderAmountMinor, currency: 'USD' }), expiresAt: null };
   const storage = sharedStorage, redirects = [], calls = [], submissions = [], downloads = [], timers = new Map();
   let now = 0, timerId = 0, releasePay, releaseCreate;
   const clockOrigin = Date.UTC(2026, 10, 16, 0, 0);
@@ -138,7 +138,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示', ...(serverFields ? { data: { fields: serverFields } } : {}) }, { status: 503, headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
       let data;
       if (path.endsWith('/catalog')) data = { provider, mode, available, buyerEmailRequired,
-        product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 1490, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
+        product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 2000, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
       else if (path.endsWith('/pay')) {
         if (deferPay) await payReady;
         data = provider === 'alipay' ? { form: paymentForm ? paymentForm(alipayForm(order), order) : alipayForm(order) }
@@ -1356,7 +1356,7 @@ test('pagehide stops payment timers and a persisted pageshow restores the order 
 
 test('domestic Alipay shows the server-authoritative sale and keeps historical order amounts', async () => {
   for (const amount of [4900, 9900]) {
-    const f = fixture({ provider: 'alipay', edition: 'cn', restored: true, orderAmountFen: amount });
+    const f = fixture({ provider: 'alipay', edition: 'cn', restored: true, orderAmountMinor: amount });
     await f.settle();
     assert.equal(f.nodes.get('price').textContent, '49');
     assert.equal(f.nodes.get('currency').textContent, 'CNY');
@@ -1377,10 +1377,11 @@ test('discount is never invented for invalid prices or international Creem order
     const f = fixture({ provider: 'alipay', originalAmountFen }); await f.settle();
     assert.equal(f.nodes.get('original-price').hidden, true);
   }
-  const global = fixture({ edition: 'global', restored: true }); await global.settle();
-  assert.equal(global.nodes.get('price').textContent, '14.90');
+  const global = fixture({ edition: 'global', restored: true, orderAmountMinor: 1490 }); await global.settle();
+  assert.equal(global.nodes.get('price').textContent, '20');
   assert.equal(global.nodes.get('currency').textContent, 'USD');
   assert.equal(global.nodes.get('original-price').hidden, true);
+  assert.equal(global.nodes.get('checkout-product-amount').textContent, 'USD 20.00');
   assert.equal(global.nodes.get('order-amount').textContent, 'USD 14.90');
 });
 
@@ -1437,7 +1438,7 @@ test('domestic Creem checkout uses the domestic backend and receipt store and re
     assert.equal(f.calls[0].options.redirect, 'error');
     assert.equal(f.nodes.get('create-order').disabled, serverEdition === 'global');
     if (serverEdition === 'global') continue;
-    assert.equal(f.nodes.get('price').textContent, '14.90');
+    assert.equal(f.nodes.get('price').textContent, '20');
     assert.equal(f.nodes.get('currency').textContent, 'USD');
     await f.click('create-order');
     assert.equal(JSON.parse(f.storage.get('clipknife-payment-v1')).orderId, f.order.id);
@@ -1458,14 +1459,14 @@ test('missing international installer blocks live orders but permits sandbox tes
 test('Creem purchase displays currency, saves an opaque receipt, and permits checkout without downloading a receipt', async () => {
   const f = fixture(); await f.settle();
   assert.equal(f.nodes.get('currency').textContent, 'USD');
-  assert.equal(f.nodes.get('price').textContent, '14.90');
+  assert.equal(f.nodes.get('price').textContent, '20');
   assert.match(f.nodes.get('price-note').textContent, /未含适用税费/);
   assert.equal(f.nodes.get('create-order').disabled, false);
   await f.click('create-order');
   const saved = JSON.parse(f.storage.get('clipknife-payment-v1'));
   assert.equal(saved.orderId, f.order.id);
   assert.match(saved.token, /^[A-Za-z0-9_-]{43}$/);
-  assert.equal(f.nodes.get('order-amount').textContent, 'USD 14.90');
+  assert.equal(f.nodes.get('order-amount').textContent, 'USD 20.00');
   assert.equal(f.nodes.get('pay-order').disabled, false);
   await f.click('pay-order');
   assert.deepEqual(f.redirects, ['https://creem.io/test/checkout/prod_Test/ch_Test']);
@@ -1524,7 +1525,7 @@ test('international checkout translates static text and ignores stale preference
   assert.equal(switchLink.getAttribute('href'), 'https://clipknife.cn/?edition=cn');
   assert.equal(switchLink.textContent, '国内站');
   assert.equal(f.document.querySelector('[data-purchase-language]'), null);
-  assert.equal(f.nodes.get('order-amount').textContent, 'USD 14.90');
+  assert.equal(f.nodes.get('order-amount').textContent, 'USD 20.00');
   assert.equal(f.nodes.get('pay-order').disabled, false);
   assert.equal(f.nodes.has('receipt-saved'), false);
   assert.equal(f.nodes.get('restore-receipt').value, 'unfinished receipt input');
