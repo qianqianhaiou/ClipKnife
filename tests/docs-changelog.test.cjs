@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
-const publishedVersions = ['v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
+const publishedVersions = ['v2.11.0', 'v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
 const releaseIndex = fs.readFileSync(path.join(docsRoot, 'changelog', 'index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(docsRoot, 'sitemap.xml'), 'utf8');
 const releaseItems = [...releaseIndex.matchAll(/<a class="release-item" href="([^"]+)">([\s\S]*?)<\/a>/g)];
@@ -86,4 +86,10 @@ test('v2.10.2 lists the reference-image search fix in both languages', () => {
   const file = 'content/changelog/v2.10.2.md';
   assert.ok(fs.readFileSync(path.join(docsRoot, file), 'utf8').includes('修复以图搜图异常问题'));
   assert.ok(fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8').includes('Fixed an issue when searching with a reference image.'));
+});
+
+test('v2.11.0 lists the Subtitle Eraser tool in both languages', () => {
+  const file = 'content/changelog/v2.11.0.md';
+  assert.ok(fs.readFileSync(path.join(docsRoot, file), 'utf8').includes('新增字幕擦除工具'));
+  assert.ok(fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8').includes('Added the Subtitle Eraser tool.'));
 });

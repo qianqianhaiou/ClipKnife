@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-11-19
-Applies to: Windows x64, v2.10.2. Features that require companion components follow this version's release manifest.
+Updated: 2026-11-20
+Applies to: Windows x64, v2.11.0. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 
@@ -278,7 +278,7 @@ Removing members or deleting a group affects group records only, keeping origina
 
 ## 11. Toolbox
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement or intro and outro removal from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, or Subtitle Eraser from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
 
 If no installable version is available, refresh later or contact support. Do not copy executables from unknown sources into tool directories.
 
@@ -315,6 +315,10 @@ Video Enhancement uses Video2X locally. Increase resolution, increase frame rate
 ### Remove intros and outros
 
 Open “Creative Tools → Remove intros and outros” and add MP4 files from the same series. After detection, preview and adjust each episode’s cut points. To trim only the closing credits, choose “No intro” for that episode. Select the episodes to process, choose “Confirm batch”, then “Export” to save each trimmed episode as a new MP4.
+
+### Subtitle Eraser
+
+Open “Creative Tools → Subtitle Eraser” and choose a video with burned-in subtitles. The tool locates dialogue subtitles automatically. You can also select the area to erase in the video preview.
 
 ### Batch video shot splitting
 
