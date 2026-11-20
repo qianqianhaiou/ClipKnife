@@ -10,8 +10,8 @@
   {
     "route": "faq",
     "label": "常见问题",
-    "title": "素刀常见问题 — 价格、激活、配置、搜索与隐私",
-    "description": "查阅素刀当前版本的价格、自动激活、系统配置、素材索引、搜索无结果和数据传输说明。按功能核对组件与兼容条件，定位常见问题。",
+    "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
+    "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
     "reviewedAt": "2026-11-19"
   },
@@ -163,7 +163,7 @@
     "route": "changelog/v2.8.6",
     "label": "v2.8.6 更新日志",
     "title": "素刀 ClipKnife v2.8.6 更新日志",
-    "description": "素刀 v2.8.6 更新日志：优化大数据量下的应用响应，改善大量素材下的操作流畅度，并提供国内版与国际版的下载和升级入口。",
+    "description": "素刀（ClipKnife）v2.8.6 更新日志，2026-11-12 发布：优化大数据量下的应用响应，改善大量素材下的操作流畅度，并提供国内版与国际版的下载和升级入口。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.8.6.md",
     "reviewedAt": "2026-11-13"
   },
@@ -171,7 +171,7 @@
     "route": "changelog/v2.8.8",
     "label": "v2.8.8 更新日志",
     "title": "素刀 ClipKnife v2.8.8 更新日志",
-    "description": "素刀 v2.8.8 发布记录：提供 Windows x64 国内版与国际版安装包，查阅下载入口、系统要求、升级步骤和使用帮助。",
+    "description": "素刀（ClipKnife）v2.8.8 更新日志，2026-11-13 发布：提供 Windows x64 国内版与国际版安装包，查阅下载入口、系统要求、升级步骤和使用帮助。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.8.8.md",
     "reviewedAt": "2026-11-13"
   },
@@ -179,7 +179,7 @@
     "route": "changelog/v2.8.10",
     "label": "v2.8.10 更新日志",
     "title": "素刀 ClipKnife v2.8.10 更新日志",
-    "description": "素刀 v2.8.10 更新日志：修复许可问题和任务入队问题，提供国内版与国际版的下载和升级入口。",
+    "description": "素刀（ClipKnife）v2.8.10 更新日志，2026-11-16 发布：修复许可问题和任务入队问题，提供国内版与国际版的下载和升级入口。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.8.10.md",
     "reviewedAt": "2026-11-16"
   },
@@ -187,7 +187,7 @@
     "route": "changelog/v2.9.0",
     "label": "v2.9.0 更新日志",
     "title": "素刀 ClipKnife v2.9.0 更新日志",
-    "description": "素刀 v2.9.0 更新日志：优化简易初始化流程和 MCP 服务，提供国内版与国际版的下载和升级入口。",
+    "description": "素刀（ClipKnife）v2.9.0 更新日志，2026-11-17 发布：优化简易初始化流程和 MCP 服务，提供国内版与国际版的下载和升级入口。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.9.0.md",
     "reviewedAt": "2026-11-17"
   },
@@ -195,7 +195,7 @@
     "route": "changelog/v2.10.0",
     "label": "v2.10.0 更新日志",
     "title": "素刀 ClipKnife v2.10.0 更新日志",
-    "description": "素刀 v2.10.0 支持扩大智能搜索的语义范围，并可在创作工具中去除连续剧片尾。",
+    "description": "素刀（ClipKnife）v2.10.0 更新日志，2026-11-18 发布：支持扩大智能搜索的语义范围，并可在创作工具中去除连续剧片尾。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.10.0.md",
     "reviewedAt": "2026-11-18"
   },
@@ -203,7 +203,7 @@
     "route": "changelog/v2.10.2",
     "label": "v2.10.2 更新日志",
     "title": "素刀 ClipKnife v2.10.2 更新日志",
-    "description": "素刀 v2.10.2 修复以图搜图异常问题。",
+    "description": "素刀（ClipKnife）v2.10.2 更新日志，2026-11-19 发布：修复以图搜图异常问题。本页提供该版本完整更新记录与官方下载入口，更多版本见更新日志索引。",
     "source": "docs/content/changelog/v2.10.2.md",
     "reviewedAt": "2026-11-19"
   }
