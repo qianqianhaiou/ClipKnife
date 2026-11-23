@@ -26,7 +26,10 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .eyebrow { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
 h1 { margin: 0; font-size: clamp(38px, 4.5vw, 56px); line-height: 1.2; letter-spacing: -.035em; font-weight: 650; }
 .intro-copy { max-width: 380px; margin: 24px 0; color: var(--muted); }
-.purchase-price { display: flex; align-items: baseline; gap: 10px; margin: 32px 0 20px; }
+.purchase-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin: 32px 0 20px; }
+.purchase-current-price { display: inline-flex; align-items: baseline; gap: 6px; }
+.purchase-price .offer-label:not([hidden]) + .purchase-current-price { color: var(--accent); }
+.purchase-price .offer-original { font-size: 18px; }
 .purchase-price strong { font-size: 54px; line-height: 1; font-weight: 600; letter-spacing: -.035em; }
 .purchase-price > span:last-child { font-size: 13px; color: var(--muted); margin-left: 6px; }
 .purchase-facts { border-top: 1px solid var(--line); padding-top: 18px; margin: 0; }

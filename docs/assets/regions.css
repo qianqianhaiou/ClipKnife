@@ -5,4 +5,3 @@
 .region-notice a { color: #d4d4d6; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .region-notice a[aria-current] { color: #f95106; }
 .region-notice a:focus-visible { outline: 2px solid #f95106; outline-offset: 4px; }
-html[data-edition="cn"] .home-original-price { display: none; }

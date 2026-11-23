@@ -61,7 +61,10 @@ test('search-to-edit guidance describes current delivery and its compatibility b
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const article = schema['@graph'].find(node => node['@type'] === 'Article');
   assert.equal(article.datePublished, '2026-10-03');
-  assert.equal(article.dateModified, require('../manual/content-review.json').reviewed_at);
+  const { releaseDate } = require('../manual/site-facts.json');
+  const { reviewed_at } = require('../manual/content-review.json');
+  assert.ok(article.dateModified >= releaseDate && article.dateModified <= reviewed_at,
+    'The guide covers the current release and falls within the approved review period');
   const entry = read('docs/sitemap.xml').match(/<url>\s*<loc>https:\/\/clipknife.cn\/scenes\/search-video-content\/<\/loc>([\s\S]*?)<\/url>/);
   assert.ok(entry);
   assert.ok(entry[1].includes(`<lastmod>${article.dateModified}</lastmod>`));

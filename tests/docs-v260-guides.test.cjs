@@ -61,7 +61,8 @@ test('both static guides contain the exact Markdown render, with current sitemap
     const xml = read('docs/sitemap.xml');
     const row = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find((m) => m[1].includes(`<loc>https://clipknife.cn/${name}/</loc>`));
     assert.ok(row);
-    assert.ok(row[1].includes(`<lastmod>${require('../manual/content-review.json').reviewed_at}</lastmod>`), 'Guide content and shared policy links must carry the latest review date');
+    const page = require('../manual/site-pages.json').find(page => page.route === name);
+    assert.ok(row[1].includes(`<lastmod>${page.reviewedAt}</lastmod>`), `${name} sitemap reflects its own review date`);
   }
 });
 

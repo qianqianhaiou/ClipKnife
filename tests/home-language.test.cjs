@@ -100,7 +100,19 @@ test('each edition keeps its price and currency while preserving the seven-day t
     }
     assert.equal(f.document.querySelector('[class="home-pricing-price"]').textContent, amount);
     assert.ok(f.document.querySelector('[id="pricing"]').textContent.includes(freeLabel));
-    assert.equal(f.elements.some(node => node.tagName === 's' && node.closest('[id="pricing"]')), false, 'A time-limited trial is not a discount on the license');
+    for (const section of ['[class="hero-pricing"]', '[id="pricing"]', '[class="home-release-note"]']) {
+      const badge = f.elements.find(node => node.getAttribute('class') === 'offer-label' && node.closest(section));
+      const original = f.elements.find(node => node.tagName === 's' && node.closest(section));
+      const domestic = url.includes('.cn');
+      assert.equal(badge.hidden, !domestic);
+      assert.equal(original.parentElement.hidden, !domestic);
+      if (domestic) {
+        assert.equal(badge.textContent, '限时优惠');
+        assert.equal(original.textContent, '99 元');
+        assert.match(original.parentElement.textContent, /原价\s*99 元/);
+      }
+      assert.ok(!original.textContent.includes(freeLabel));
+    }
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
     assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '49.00');
     assert.match(schema.offers.url, /\/purchase\/$/);

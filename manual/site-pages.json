@@ -13,15 +13,15 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-23"
   },
   {
     "route": "download",
     "label": "下载与安装",
     "title": "素刀 2.11.0 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.11.0 Windows x64 安装包。国内买断原价 99 元、优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "description": "下载素刀 2.11.0 Windows x64 安装包。国内买断原价 99 元、限时优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-23"
   },
   {
     "route": "requirements",
@@ -67,9 +67,9 @@
     "route": "terms",
     "label": "服务条款",
     "title": "素刀服务条款 — 买断授权、交付与使用条件",
-    "description": "素刀买断授权服务条款：国内原价 99 元、优惠价 49 元，一次付费、最多 2 台设备、激活码交付及使用责任。付款 7 天内且未激活可申请退款，保留法定消费者权利。",
+    "description": "素刀买断授权服务条款：国内原价 99 元、限时优惠价 49 元，一次付费、最多 2 台设备、激活码交付及使用责任。付款 7 天内且未激活可申请退款，保留法定消费者权利。",
     "source": "docs/content/terms.md",
-    "reviewedAt": "2026-11-13"
+    "reviewedAt": "2026-11-23"
   },
   {
     "route": "terms/en",

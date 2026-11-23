@@ -1359,15 +1359,20 @@ test('domestic Alipay shows the server-authoritative sale and keeps historical o
     const f = fixture({ provider: 'alipay', edition: 'cn', restored: true, orderAmountMinor: amount });
     await f.settle();
     assert.equal(f.nodes.get('price').textContent, '49');
-    assert.equal(f.nodes.get('currency').textContent, 'CNY');
+    assert.equal(f.nodes.get('currency').textContent, '¥');
+    assert.equal(f.nodes.get('offer-label').hidden, false);
+    assert.equal(f.nodes.get('offer-label').textContent, '限时优惠');
     assert.equal(f.nodes.get('original-price').hidden, false);
-    assert.equal(f.nodes.get('original-price').textContent, '原价 CNY 99.00 · 当前优惠');
+    assert.equal(f.nodes.get('original-price').textContent, '原价 ¥99');
+    assert.equal(f.nodes.get('original-price-amount').tagName, 's');
     assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
     assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
     assert.equal(f.nodes.get('pay-order').disabled, false);
     assert.equal(f.calls.filter(call => call.path.endsWith('/orders')).length, 0);
     f.catalogResponse(404, false); await f.click('reload-catalog');
+    assert.equal(f.nodes.get('offer-label').hidden, true);
     assert.equal(f.nodes.get('original-price').hidden, true);
+    assert.equal(f.nodes.get('original-price-amount').textContent, '');
     assert.equal(f.nodes.get('pay-order').disabled, true);
   }
 });
@@ -1375,11 +1380,13 @@ test('domestic Alipay shows the server-authoritative sale and keeps historical o
 test('discount is never invented for invalid prices or international Creem orders', async () => {
   for (const originalAmountFen of [null, 1000, 4900, 99.5, '9900']) {
     const f = fixture({ provider: 'alipay', originalAmountFen }); await f.settle();
+    assert.equal(f.nodes.get('offer-label').hidden, true);
     assert.equal(f.nodes.get('original-price').hidden, true);
   }
   const global = fixture({ edition: 'global', restored: true, orderAmountMinor: 1490 }); await global.settle();
   assert.equal(global.nodes.get('price').textContent, '20');
   assert.equal(global.nodes.get('currency').textContent, 'USD');
+  assert.equal(global.nodes.get('offer-label').hidden, true);
   assert.equal(global.nodes.get('original-price').hidden, true);
   assert.equal(global.nodes.get('checkout-product-amount').textContent, 'USD 20.00');
   assert.equal(global.nodes.get('order-amount').textContent, 'USD 14.90');

@@ -75,13 +75,14 @@ test('both editions retain checkout controls; only the missing global release bl
 test('regional product facts keep the domestic offer out of international pricing and schema', () => {
   const domestic = transformText(html, 'index.html', 'cn', facts, facts.globalDownloadUrl);
   const global = transformText(html, 'index.html', 'global', facts, facts.globalDownloadUrl);
-  assert.match(domestic, /优惠价 49 元（原价 99 元）/);
+  assert.equal((domestic.match(/data-cn-offer>限时优惠<\/span>/g) || []).length, 3);
+  assert.equal((domestic.match(/data-cn-offer>原价 <s>99 元<\/s>/g) || []).length, 3);
   assert.match(domestic, /"price": "49.00"/);
   assert.match(domestic, /"priceCurrency": "CNY"/);
   assert.match(global, /USD 20\.00/);
   assert.match(global, /"price": "20\.00"/);
   assert.match(global, /"priceCurrency": "USD"/);
-  assert.doesNotMatch(global, /data-cn-offer|CNY|原价|优惠价/);
+  assert.doesNotMatch(global, /data-cn-offer|CNY|原价|优惠价|限时优惠|limited-time offer/i);
   assert.equal(profiles.cn.payments, 'alipay');
   assert.equal(profiles.global.payments, 'creem');
 });

@@ -75,6 +75,7 @@
     $('buyer-email').setAttribute('aria-invalid', String(Boolean(text)));
   }
   function providerName(value) { return value === 'creem' ? 'Creem' : t('支付宝'); }
+  function displayAmount(minor) { return (minor / 100).toFixed(2).replace(/\.00$/, ''); }
   function renderProvider(provider, mode) {
     const values = { provider: providerName(provider) };
     $('payment-provider').textContent = t('{provider} 付款', values);
@@ -529,9 +530,10 @@
     }
   }
   function renderCatalog() {
-    $('original-price').hidden = true;
-    $('original-price').textContent = '';
     if (!catalog) {
+      $('offer-label').hidden = true;
+      $('original-price').hidden = true;
+      $('original-price-amount').textContent = '';
       $('checkout-product-amount').textContent = t('正在确认价格…');
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
       $('environment').hidden = true;
@@ -546,12 +548,12 @@
     $('checkout-product-amount').textContent = Number.isSafeInteger(amount) ? core.money(amount, currency) : t('待开放');
     const discounted = edition === 'cn' && (catalog.provider || 'alipay') === 'alipay' && currency === 'CNY' &&
       Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(originalAmount) && originalAmount > amount;
-    if (discounted) {
-      $('original-price').textContent = t('原价 {amount} · 当前优惠', { amount: core.money(originalAmount, currency) });
-      $('original-price').hidden = false;
-    }
-    $('currency').textContent = Number.isSafeInteger(amount) ? (catalog.product.currency || 'CNY') : '';
-    $('price').textContent = Number.isSafeInteger(amount) ? (amount / 100).toFixed(2).replace(/\.00$/, '') : t('待开放');
+    $('offer-label').hidden = !discounted;
+    $('original-price').hidden = !discounted;
+    $('original-price-amount').textContent = discounted ? '¥' + displayAmount(originalAmount) : '';
+    const currencyLabel = edition === 'cn' && currency === 'CNY' ? '¥' : currency;
+    $('currency').textContent = Number.isSafeInteger(amount) ? currencyLabel : '';
+    $('price').textContent = Number.isSafeInteger(amount) ? displayAmount(amount) : t('待开放');
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
