@@ -25,7 +25,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .purchase-layout { max-width: 1140px; margin: 74px auto 68px; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 64px; align-items: start; }
 .eyebrow { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
 h1 { margin: 0; font-size: clamp(38px, 4.5vw, 56px); line-height: 1.2; letter-spacing: -.035em; font-weight: 650; }
-.intro-copy { max-width: 380px; margin: 24px 0; color: var(--muted); }
+.intro-copy { max-width: 400px; margin: 24px 0; color: var(--muted); }
 .purchase-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin: 32px 0 20px; }
 .purchase-current-price { display: inline-flex; align-items: baseline; gap: 6px; }
 .purchase-price .offer-label:not([hidden]) + .purchase-current-price { color: var(--accent); }

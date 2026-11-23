@@ -79,12 +79,16 @@
 .home-buyout:lang(zh-CN) strong { color:#ff965f; font-size:22px; font-weight:700; line-height:1.2; }
 .home-button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:9px; padding:10px 0; border:1px solid transparent; border-radius:8px; font-size:14px; font-weight:500; line-height:22px; white-space:nowrap; transition:color 160ms,background 160ms,border-color 160ms; }
 .home-button svg { width:17px; height:17px; flex-shrink:0; transition:transform 160ms; }
-.home-button-primary { min-width:140px; padding-inline:20px; color:#fff; background:#f95106; border-color:#ff6a2b; box-shadow:inset 0 1px 0 #ffffff12,0 1px 2px #0004; }
+.home-button-primary, .home-button-outlined:lang(zh-CN) { min-width:140px; padding-inline:20px; }
+.home-button-primary { color:#fff; background:#f95106; border-color:#ff6a2b; box-shadow:inset 0 1px 0 #ffffff12,0 1px 2px #0004; }
 .home-button-primary:hover { background:#ff631b; }
 .home-button-primary:active { background:#df4905; }
 .home-button-secondary { color:#c5c8d0; background:transparent; }
 .home-button-secondary:hover { color:#fff; }
 .home-button-secondary:active { color:#9ca0a9; }
+.home-button-outlined:lang(zh-CN) { color:#ff965f; border-color:#f95106; }
+.home-button-outlined:lang(zh-CN):hover { color:#ffb695; border-color:#ff8150; background:#211710; }
+.home-button-outlined:lang(zh-CN):active { color:#ffb695; border-color:#ff6a2b; background:#2b1b14; }
 .home-button-primary:hover svg { transform:translateY(1px); }
 .home-button-secondary:hover svg { transform:translateX(3px); }
 .hero-visual { margin:0; min-width:0; }
@@ -353,7 +357,7 @@
   .hero-description { margin:18px 0 22px; font-size:13px; line-height:1.9; }
   .hero-actions { gap:22px; }
   .home-button { font-size:13px; }
-  .home-button-primary { min-width:132px; padding-inline:18px; }
+  .home-button-primary, .home-button-outlined:lang(zh-CN) { min-width:132px; padding-inline:18px; }
   .hero-reel { margin-inline:4px; margin-bottom:16px; }
   .hero-photo { padding:3px; border-radius:9px; }
   .hero-photo img { border-radius:5px; }

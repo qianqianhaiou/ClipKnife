@@ -141,6 +141,25 @@
       await pause(350);
       return;
     }
+    if (scenario === 'purchase-button' || scenario === 'purchase-button-en') {
+      await until(() => window.ClipKnifeHomeI18n && $$('link[rel="stylesheet"]').every(link => link.sheet), 'homepage styles ready');
+      await document.fonts.ready;
+      const button = $('.home-pricing-actions a[href="purchase/"]');
+      const download = $('.home-pricing-actions a[href="#download"]');
+      const domestic = scenario === 'purchase-button';
+      check('purchase link has the expected destination and label', button?.origin === location.origin && button.pathname === '/purchase/' && button.textContent.trim() === (domestic ? '购买买断授权' : 'Buy a perpetual license'));
+      const style = getComputedStyle(button);
+      check('purchase button has a transparent fill', style.backgroundColor === 'rgba(0, 0, 0, 0)');
+      check('only the domestic purchase button has a visible border', style.borderTopStyle === 'solid' && style.borderTopWidth === '1px' && style.borderTopColor === (domestic ? 'rgb(249, 81, 6)' : 'rgba(0, 0, 0, 0)'));
+      const height = button.getBoundingClientRect().height;
+      check('purchase and download targets have the same accessible height', height >= 44 && height === download.getBoundingClientRect().height);
+      button.focus({ preventScroll: true });
+      check('purchase button has a visible keyboard focus ring', document.activeElement === button && style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2);
+      button.blur();
+      $('#pricing').scrollIntoView({ block: 'start', behavior: 'instant' });
+      await pause(300);
+      return;
+    }
     if (scenario.startsWith('pricing-')) {
       await until(() => window.ClipKnifeHomeI18n, 'homepage language controls');
       const english = scenario.endsWith('-en');
