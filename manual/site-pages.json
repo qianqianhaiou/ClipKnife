@@ -3,9 +3,9 @@
     "route": "manual",
     "label": "使用手册",
     "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
-    "description": "素刀 2.11.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
+    "description": "素刀 2.12.0 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
     "source": "docs/content/manual.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "faq",
@@ -13,15 +13,15 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-11-23"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "download",
     "label": "下载与安装",
-    "title": "素刀 2.11.0 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.11.0 Windows x64 安装包。国内买断原价 99 元、限时优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "title": "素刀 2.12.0 下载 — Windows x64 安装、价格与激活",
+    "description": "下载素刀 2.12.0 Windows x64 安装包。国内买断原价 99 元、限时优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
-    "reviewedAt": "2026-11-23"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "requirements",
@@ -29,7 +29,7 @@
     "title": "素刀系统要求 — CPU、显卡、内存和可选组件",
     "description": "素刀支持 Windows 10 22H2 / Windows 11 x64，至少 16GB 内存。分别核对基础 CPU 检索、语音、本地视觉、CUDA 与 Vulkan 工具的条件。",
     "source": "docs/content/requirements.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "privacy",
@@ -101,7 +101,7 @@
     "title": "关于素刀 ClipKnife — 产品定位、作者与官方渠道",
     "description": "素刀是面向创作者的 Windows 本地素材管理与自然语言检索工具。了解适用场景、官方下载、购买与支持渠道。",
     "source": "docs/content/about.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "scenes",
@@ -109,7 +109,7 @@
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
     "description": "按实际任务了解素刀：搜索视频画面和说话内容、查找相似图片、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-11-20"
+    "reviewedAt": "2026-11-25"
   },
   {
     "route": "scenes/search-video-dialogue",
@@ -214,5 +214,13 @@
     "description": "素刀（ClipKnife）v2.11.0 于 2026-11-20 发布，新增字幕擦除工具。本页提供该版本的更新说明、Windows 版下载入口和升级步骤。",
     "source": "docs/content/changelog/v2.11.0.md",
     "reviewedAt": "2026-11-20"
+  },
+  {
+    "route": "changelog/v2.12.0",
+    "label": "v2.12.0 更新日志",
+    "title": "素刀 ClipKnife v2.12.0 更新日志",
+    "description": "素刀（ClipKnife）v2.12.0 于 2026-11-25 发布。新增台词串烧工具，可将不同视频中的台词片段按顺序拼接成一个视频。本页提供 Windows 版下载入口与升级步骤。",
+    "source": "docs/content/changelog/v2.12.0.md",
+    "reviewedAt": "2026-11-25"
   }
 ]

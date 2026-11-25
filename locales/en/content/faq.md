@@ -1,7 +1,7 @@
 # ClipKnife FAQ
 
-Updated: 2026-11-23
-Applies to: Windows x64, v2.11.0. Features requiring companion components follow this version's release manifest.
+Updated: 2026-11-25
+Applies to: Windows x64, v2.12.0. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 
@@ -309,7 +309,7 @@ A completed download means the installer is ready, not that installation has fin
 
 ### Which tools are available, and why are some installed separately?
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, and Batch Video Shot Splitting. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, and Batch Video Shot Splitting. Use Dialogue Montage to join clips from transcribed videos into a single video. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
 
 ### How does batch shot splitting differ from automatic library shot detection?
 
