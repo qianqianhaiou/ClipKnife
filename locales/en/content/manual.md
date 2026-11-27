@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-11-25
-Applies to: Windows x64, v2.12.0. Features that require companion components follow this version's release manifest.
+Updated: 2026-11-27
+Applies to: Windows x64, v2.12.2. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 
@@ -158,6 +158,8 @@ Library building and indexing can take time, especially with many files, long vi
 ## 5. Browse the library
 
 The library is the main place to browse, filter, preview and open media details.
+
+The Inspiration view shows images and individual video shots once the shots have been generated. Hover over a shot to preview it.
 
 ![Library list, filters and media cards](../assets/manual/03-library.png)
 
@@ -345,7 +347,7 @@ Toolbox images, videos and text are processed locally, without sending that cont
 
 Task Center shows background work, helps locate failed media and provides retry and recovery controls.
 
-"Start all" and "Pause all" stay visible at the top. "Pause all" affects pausable tasks that exist when clicked; the queue keeps running and newly added tasks still execute normally. "Start all" resumes manually paused tasks that can run, including tasks paused individually. Failed tasks still require "Retry all failed". Bulk actions apply across filters and pages.
+"Start all" and "Pause all" stay visible at the top. "Pause all" affects pausable tasks that exist when clicked; the queue keeps running and newly added tasks still execute normally. "Start all" resumes manually paused tasks that can run, including tasks paused individually. To retry one failed task, click "Retry" in its row or open its details and click "Retry this task". To retry failed tasks together, click "Retry all failed". Bulk actions apply across filters and pages.
 
 Running tasks display "Pausing" until stopped. Completed progress and results are retained, although an interrupted step may repeat on resume. Tasks already submitted to Jianying or Premiere and awaiting confirmation cannot be interrupted; bulk pause reports the blocked count. Resolve missing resources, index checks and inaccessible media first. Manual pauses for scanning and indexing survive restarts; toolbox tasks need to be started again after restart.
 

@@ -1,7 +1,7 @@
 # ClipKnife FAQ
 
-Updated: 2026-11-25
-Applies to: Windows x64, v2.12.0. Features requiring companion components follow this version's release manifest.
+Updated: 2026-11-27
+Applies to: Windows x64, v2.12.2. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 
@@ -267,7 +267,7 @@ First inspect the failure in Task Center. Common remedies include:
 
 - Repair or restore the source file.
 - Reconnect an external disk.
-- Retry the failed task.
+- Click "Retry" in the failed task’s row to retry that task on its own.
 - Rebuild the library.
 - Check local components in Diagnostics and Repair.
 

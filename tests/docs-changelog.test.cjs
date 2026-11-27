@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
-const publishedVersions = ['v2.12.0', 'v2.11.0', 'v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
+const publishedVersions = ['v2.12.2', 'v2.12.0', 'v2.11.0', 'v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
 const releaseIndex = fs.readFileSync(path.join(docsRoot, 'changelog', 'index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(docsRoot, 'sitemap.xml'), 'utf8');
 const releaseItems = [...releaseIndex.matchAll(/<a class="release-item" href="([^"]+)">([\s\S]*?)<\/a>/g)];
@@ -100,4 +100,16 @@ test('v2.12.0 describes joining dialogue clips into a video in both languages', 
   const english = fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8');
   assert.match(chinese, /台词串烧.*拼接台词生成视频/);
   assert.match(english, /Dialogue Montage.*join the clips into a single video/);
+});
+
+test('v2.12.2 covers indexing, search results, shot browsing and individual task retries in both languages', () => {
+  const file = 'content/changelog/v2.12.2.md';
+  const chinese = fs.readFileSync(path.join(docsRoot, file), 'utf8');
+  const english = fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8');
+  for (const change of [/人物索引性能/, /智能搜索.*更多匹配结果/, /灵感漫游.*分镜展示视频/, /单独重试失败任务/]) {
+    assert.match(chinese, change);
+  }
+  for (const change of [/person indexing performance/i, /Smart Search.*more matches/, /Inspiration.*individual video shots/, /retry an individual failed task/]) {
+    assert.match(english, change);
+  }
 });
