@@ -83,10 +83,33 @@ describe("实际 React 界面的语言渲染", () => {
     expect(overview).toContain(translate("查找文件夹", language === "en" ? "en" : "zh-CN"));
     expect(overview).not.toMatch(/role="tablist"|搜索文件名|Search filenames/);
     expect(overview).toContain('dateTime="2026-10-21"');
-    for (const search of [{}, { query: "Coastal sunset" }, { query: "unknown1243" }, { similarId: "traveler" }]) {
+    for (const search of [{}, { query: "Coastal sunset" }, { similarId: "traveler" }]) {
       const html = render(language, { ...state, page: "search", ...search });
       expect(html).toContain('aria-describedby="search-demo-notice"');
       expect(html).toContain(fallbackCopy.note![language === "en" ? 1 : 0]);
     }
+  });
+  it.each([
+    ["zh-CN", "演示版仅供交互体验。不提供 AI 功能，AI功能由桌面版提供，欢迎下载桌面版试用"],
+    ["en", "This is an interactive demo only. The web version does not run AI. Download the desktop app to try its AI features."],
+  ])("文字、筛选和以图搜图的空结果显示桌面版试用提示（%s）", (language, message) => {
+    const state = initialState();
+    const emptySearches: Partial<DemoState>[] = [
+      { query: "unknown1243" },
+      { query: "Coastal sunset", search: { ...state.search, kind: "image", folder: "audio" } },
+      { similarId: "traveler", search: { ...state.search, kind: "audio" } },
+    ];
+    for (const search of emptySearches) {
+      const html = render(language, { ...state, page: "search", ...search });
+      expect(html).toContain(message);
+      expect(html).toMatch(/<a\b[^>]*href="\.\.\/index\.html#download"[^>]*target="_top"/);
+      expect(html).toContain('aria-describedby="search-demo-notice"');
+      expect(html.match(/id="search-demo-notice"/g)).toHaveLength(1);
+      expect(html).not.toMatch(/没有找到匹配的素材|No matching media|0 条示例结果|0 sample results/i);
+      expect(html).not.toContain(fallbackCopy.note![language === "en" ? 1 : 0]);
+    }
+    const library = render(language, { ...state, library: { kind: "image", folder: "audio" } });
+    expect(library).toContain(language === "en" ? "No matching media" : "没有找到匹配的素材");
+    expect(library).not.toContain(message);
   });
 });

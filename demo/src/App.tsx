@@ -75,6 +75,7 @@ export function App({ embed }: { embed: boolean }) {
     return visuals.slice(index).concat(visuals.slice(0, index));
   }, [state.page, results, isGroups, group, filtered, roaming]);
   const explored = state.page === "search" && !state.query && !state.similarId;
+  const emptySearch = state.page === "search" && !explored && !searching && results.length === 0;
 
   useEffect(() => {
     document.documentElement.dataset.demoReady = "true";
@@ -208,10 +209,12 @@ export function App({ embed }: { embed: boolean }) {
                 <div className="search-command-input"><span className="search-library-label"><FolderClosed />{t("示例素材库")}</span><Search /><input ref={searchInput} aria-describedby="search-demo-notice" aria-label={t("描述你想找的画面")} placeholder={t("描述你想找的画面，例如：海边日落")} value={draft} maxLength={160} onChange={event => setDraft(event.target.value)} />{(draft || state.similarId) && <button type="button" className="icon-button" aria-label={t("清空搜索")} onClick={clearSearch}><X /></button>}<button type="button" className="image-search-button" onClick={event => control({ kind: "image-search", title: "从一张图片开始", text: "点击下方任意示例图片，或在图片详情中选择“查找相似”，即可体验示例图片搜索。在线演示不读取或上传你的图片。" }, event.currentTarget)}><Image />{t("以图搜图")}</button></div>
                 <button type="submit" className="button primary search-submit"><Search />{t("搜索")}</button>
               </form>
-              <p id="search-demo-notice" className="search-demo-notice"><Info aria-hidden="true" />{aiNotice}</p>
+              {!emptySearch && <p id="search-demo-notice" className="search-demo-notice"><Info aria-hidden="true" />{aiNotice}</p>}
               {explored ? <div className="search-discovery"><div className="query-suggestions">{sampleQueries.map(query => <button type="button" key={query} onClick={() => runSearch(t(query))}>{t(query)}<ArrowRight /></button>)}</div><div className="discovery-heading"><span>{t("从一张图片开始")}</span><small>{t("点击图片，查找相似素材")}</small></div><div className="discovery-photos">{["mountain", "traveler", "city", "dog", "coffee"].map((id, i) => {
                 const asset = assets.find(item => item.id === id); return asset ? <button type="button" key={id} className={`discovery-photo discovery-photo-${i}`} onClick={() => runSearch("", id)} aria-label={t("查找相似：{name}", { name: t(asset.name) })}><Photo name={asset.photo} alt={asset.description} /><span><Image />{t("查找相似")}<ArrowRight /></span></button> : null;
-              })}</div><div className="discovery-footer"><span><Image />{t("图片")}</span><span><Film />{t("视频分镜")}</span><span><AudioLines />{t("语音内容示例")}</span></div></div> : <div className="search-filterbar"><div className="type-pills">{types.map(type => <button type="button" key={type.kind} aria-pressed={state.search.kind === type.kind} className={state.search.kind === type.kind ? "selected" : ""} onClick={() => dispatch({ type: "search-filter", value: { kind: type.kind } })}><MaterialLibraryIcon kind={type.kind} />{t(type.label)}</button>)}</div><span className="result-count" role="status">{searching ? t("正在检索示例素材…") : t("{count} 条示例结果", { count: results.length })}</span><button type="button" className="button advanced-button" onClick={event => control("advanced", event.currentTarget)}><SlidersHorizontal />{t("高级检索")}{(state.search.folder || state.search.orientation !== "all") && <i />}</button></div>}
+              })}</div><div className="discovery-footer"><span><Image />{t("图片")}</span><span><Film />{t("视频分镜")}</span><span><AudioLines />{t("语音内容示例")}</span></div></div> : <div className="search-filterbar"><div className="type-pills">{types.map(type => <button type="button" key={type.kind} aria-pressed={state.search.kind === type.kind} className={state.search.kind === type.kind ? "selected" : ""} onClick={() => dispatch({ type: "search-filter", value: { kind: type.kind } })}><MaterialLibraryIcon kind={type.kind} />{t(type.label)}</button>)}</div>
+                <span className="result-count" role="status">{searching ? t("正在检索示例素材…") : !emptySearch && t("{count} 条示例结果", { count: results.length })}</span>
+                <button type="button" className="button advanced-button" onClick={event => control("advanced", event.currentTarget)}><SlidersHorizontal />{t("高级检索")}{(state.search.folder || state.search.orientation !== "all") && <i />}</button></div>}
               {!explored && (state.similarId || state.search.folder || state.search.orientation !== "all") && <div className="active-filters">{state.similarId && <button type="button" onClick={clearSearch}><Image />{t("相似：")}{t(items.find(asset => asset.id === state.similarId)?.name)}<X /></button>}{state.search.folder && <button type="button" onClick={() => dispatch({ type: "search-filter", value: { folder: "" } })}>{t(folders.find(folder => folder.id === state.search.folder)?.name)}<X /></button>}{state.search.orientation !== "all" && <button type="button" onClick={() => dispatch({ type: "search-filter", value: { orientation: "all" } })}>{t(state.search.orientation === "portrait" ? "竖屏" : "横屏")}<X /></button>}</div>}
             </>}
 
@@ -224,14 +227,23 @@ export function App({ embed }: { embed: boolean }) {
                   <div className="media-grid">{refs.map(renderCard)}</div>
                 </section>) : <div className="media-grid" key={state.page === "search" ? `search-${searchVersion}` : "library"}>{galleryItems.map(renderCard)}</div>}
                 <p className="gallery-end">{t(state.page === "search" ? "已展示全部示例结果 · 搜索仅匹配内置素材" : "已展示全部示例素材")}</p>
-              </> : <Empty title={t(isGroups && !group?.members.length ? "把第一份灵感放进来" : "没有找到匹配的素材")}
-                  text={t(state.page === "search" ? "试试示例描述，或清除当前搜索条件。" : isGroups && !group?.members.length ? "从素材库或搜索结果中，将图片、视频或分镜添加到这个分组。" : "清除筛选后可以继续浏览素材。")}>
+              </> : emptySearch ? <div className="empty-state search-empty">
+                <span className="empty-symbol" aria-hidden="true"><Info /></span>
+                <p id="search-demo-notice" role="status">{t("演示版仅供交互体验。不提供 AI 功能，AI功能由桌面版提供，欢迎下载桌面版试用")}</p>
+                <div className="search-empty-actions">
+                  <a className="button primary" href="../index.html#download" target="_top"><ArrowDownToLine />{t("下载桌面版")}</a>
+                  <button type="button" className="button" onClick={() => {
+                    dispatch({ type: "search-filter", value: { kind: "all", folder: "", orientation: "all" } });
+                    runSearch(t("海边日落"));
+                  }}>{t("试试“海边日落”")}</button>
+                </div>
+              </div> : <Empty title={t(isGroups && !group?.members.length ? "把第一份灵感放进来" : "没有找到匹配的素材")}
+                  text={t(isGroups && !group?.members.length ? "从素材库或搜索结果中，将图片、视频或分镜添加到这个分组。" : "清除筛选后可以继续浏览素材。")}>
                 <button type="button" className="button primary" onClick={() => {
-                  if (state.page === "search") { dispatch({ type: "search-filter", value: { kind: "all", folder: "", orientation: "all" } }); runSearch(t("海边日落")); }
-                  else if (isGroups && group?.members.length) dispatch({ type: "library-filter", value: { kind: "all", folder: "" } });
+                  if (isGroups && group?.members.length) dispatch({ type: "library-filter", value: { kind: "all", folder: "" } });
                   else if (isGroups) browseLibrary();
                   else clearLibraryFilters();
-                }}>{t(state.page === "search" ? "试试“海边日落”" : isGroups && !group?.members.length ? "浏览素材库" : "清除筛选")}</button>
+                }}>{t(isGroups && !group?.members.length ? "浏览素材库" : "清除筛选")}</button>
               </Empty>}
             </div>}
           </main>

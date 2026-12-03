@@ -29,8 +29,8 @@
     if (!node) throw new Error('Missing control: ' + selector);
     node.focus(); node.click(); await pause(); return node;
   }
-  async function textInput(selector, value) {
-    const node = $(selector);
+  async function textInput(selector, value, root = document) {
+    const node = $(selector, root);
     if (!node) throw new Error('Missing input: ' + selector);
     node.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(node, value);
     node.dispatchEvent(new Event('input', { bubbles: true })); await pause();
@@ -535,7 +535,7 @@
       check('document loaded over HTTP', document.body.textContent.length > 500);
       return;
     }
-    if (scenario === 'home' || scenario === 'home-mobile' || scenario === 'home-video') {
+    if (scenario === 'home' || scenario === 'home-mobile' || scenario === 'home-video' || scenario === 'home-empty') {
       await until(() => $('[data-demo-host]'), 'homepage');
       $('#demo').scrollIntoView({ block: 'start' });
       const caption = $('.site-demo-caption');
@@ -574,6 +574,19 @@
       }
       await click('.desktop-nav-link:nth-child(2)', frame.contentDocument);
       check('embedded search responds', $('.search-intro', frame.contentDocument));
+      if (scenario === 'home-empty') {
+        const inside = frame.contentDocument;
+        await textInput('.search-command input', 'unmatched-9837', inside);
+        await click('.search-submit', inside);
+        await until(() => $('.empty-state #search-demo-notice', inside), 'embedded trial invitation');
+        const download = $('.empty-state a', inside);
+        check('embedded invitation links to the top-level download section', download.target === '_top' && download.href === new URL('index.html#download', location.href).href && $('#download'));
+        const gallery = $('.gallery-scroll', inside);
+        const bounds = gallery.getBoundingClientRect();
+        const action = download.getBoundingClientRect();
+        check('embedded download action fits above the status bar without scrolling', action.top >= bounds.top && action.bottom <= bounds.bottom && gallery.scrollHeight <= gallery.clientHeight + 1);
+        return;
+      }
       await click('.desktop-nav-link:first-child', frame.contentDocument);
       await pause(400); return;
     }
@@ -636,22 +649,28 @@
     if (scenario.startsWith('search-boundary')) {
       const english = document.documentElement.lang === 'en';
       const notice = english ? 'The web version does not run AI.' : '网页版不提供 AI 功能';
-      const visibleNotice = selector => {
+      const visibleNotice = (selector, text = notice) => {
         const el = $(selector);
-        return el?.getBoundingClientRect().height > 0 && el.textContent.includes(notice);
+        return el?.getBoundingClientRect().height > 0 && el.textContent.includes(text);
       };
+      const invitation = english ? 'Download the desktop app to try its AI features.' : '欢迎下载桌面版试用';
       await click('.desktop-nav-link:nth-child(2)');
       check('search landing explains desktop-only AI', visibleNotice('#search-demo-notice'));
       await click('.image-search-button');
       check('image picker explains desktop-only AI', visibleNotice('.dialog-header p'));
       await click('.sample-picker button'); await until(() => $('.gallery-scroll[aria-busy="false"]'), 'similar samples');
       check('image results retain the notice', $$('.media-card').length && visibleNotice('#search-demo-notice'));
+      await click('.type-pills button:last-child');
+      check('filtered image search shows the desktop invitation', visibleNotice('.empty-state #search-demo-notice', invitation));
+      await click('.type-pills button:first-child');
       await click('.advanced-button'); check('advanced filters explain desktop-only AI', visibleNotice('.advanced-dialog .inline-note'));
       await key('Escape'); await search(english ? 'Coastal sunset' : '海边日落');
       check('text results retain the notice', $$('.media-card').length && visibleNotice('#search-demo-notice'));
       await click('.media-card .preview-button'); check('result preview explains desktop-only AI', visibleNotice('.preview-dialog .dialog-header p'));
       await key('Escape'); await search('unmatched-86429');
-      check('empty results retain the notice', $('.empty-state') && visibleNotice('#search-demo-notice'));
+      check('empty text search shows the desktop invitation without a zero count', visibleNotice('.empty-state #search-demo-notice', invitation) && !$('.result-count').textContent);
+      const download = $('.empty-state a');
+      check('empty search links to the homepage download section', download?.target === '_top' && download.getAttribute('href') === '../index.html#download');
       await click('.empty-state button'); await until(() => $('.gallery-scroll[aria-busy="false"]'), 'example recovery');
       check('empty results recover to sample results', $$('.media-card').length > 0);
       return;
@@ -750,7 +769,7 @@
     }
     if (scenario === 'search-landing') { await click('.desktop-nav-link:nth-child(2)'); return; }
     if (scenario === 'search') { await search('海边日落'); return; }
-    if (scenario === 'empty') { await search('深空飞船9837'); check('empty state visible', $('.empty-state')); return; }
+    if (scenario === 'empty' || scenario === 'empty-en') { await search('unmatched-9837'); check('empty search invitation visible', $('.empty-state #search-demo-notice')); return; }
     if (scenario === 'groups') { await click('.organize-trigger'); return; }
     if (scenario === 'advanced') { await search('海边日落'); await click('.advanced-button'); await key('ArrowDown', $('[aria-label="素材来源"]')); return; }
     if (scenario === 'detail') { await click('[data-asset="coast-film"] .tile-hit'); return; }

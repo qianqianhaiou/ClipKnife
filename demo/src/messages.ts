@@ -37,7 +37,7 @@ export const english: Readonly<Record<string, string>> = {
   "当前筛选 {count} 项": "{count} filtered items",
   "共 {count} 项": "{count} items",
   "全部素材源": "All media sources",
-  "试试示例描述，或清除当前搜索条件。": "Try a sample description or clear the search filters.",
+  "演示版仅供交互体验。不提供 AI 功能，AI功能由桌面版提供，欢迎下载桌面版试用": "This is an interactive demo only. The web version does not run AI. Download the desktop app to try its AI features.",
   "清除筛选后可以继续浏览素材。": "Clear the filters to browse the library.",
   "人物分组": "People",
   "桌面版可按已建立的人物索引浏览人物与相关素材。在线体验可以先从素材总览或智能搜索探索，再添加到自己的分组。": "The desktop app lets you browse people and related media after person indexing. Here, explore the library or search, then add media to your own groups.",
