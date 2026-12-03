@@ -4,9 +4,9 @@
 
 ## 设计与交互
 
-设计方向：让访客直接进入紧凑、可操作的素刀工作区。黑色画布、深灰侧栏、品牌橙激活态、彩色实体小图标和中性细边框与工作区的正式 UI 基准一致。头部保留当前四项主导航，分组从「素材库 → 智能分类 → 我的分组」进入。
+设计方向：让访客直接进入紧凑、可操作的素刀工作区。黑色画布、深灰侧栏、品牌橙激活态、彩色实体小图标和中性细边框与工作区的正式 UI 基准一致。头部保留当前四项主导航，在素材库总览工具栏进入「智能分类」管理手动分组，也可以在左侧「我的分类」筛选已入组的素材。
 
-内容顺序：24 项示例素材 → 文件夹与类型筛选 → 画面描述搜索 → 详情与分镜动态演示 → 添加到分组。另有 3 项可以模拟导入的示例。音频只展示信息；视频以现有静帧模拟播放，交替使用推进、拉远、左右平移和分镜切换，不加载真实视频或音轨。搜索通过固定描述、标签和同义词匹配。
+总览按日期展示 24 项示例素材。左侧支持查找文件夹，目录、素材类型和分类可以组合筛选。另有 3 项可以模拟导入的示例。音频只展示信息；视频以现有静帧模拟播放，交替使用推进、拉远、左右平移和分镜切换，不加载真实视频或音轨。智能搜索通过固定描述、标签和同义词匹配。搜索框、以图搜图、高级检索和结果预览均说明 AI 功能由桌面版提供。
 
 视频预览支持播放、暂停、拖动进度、切换分镜和结束后重播；添加到分组使用当前画面的分镜。图片未加载时等待，失败、切到后台或打开分组弹窗时暂停，关闭预览时清理播放循环。系统选择减少动画时默认暂停，手动播放只推进时间和切换静帧，关闭缩放、平移和淡入。其他动效用于结果、弹窗与控件反馈。宽屏详情使用侧栏，窄桌面使用弹窗。移动端展示实拍演示截图及电脑体验提示，不加载 React。无 JavaScript 时保留静态内容和下载入口。
 
@@ -65,7 +65,7 @@ python scripts/demo-visual/serve.py
 ./scripts/demo-visual/capture.ps1 -NativeHostPath <settings-visual.exe> -Scenario library -Width 1280 -Height 800 -Scale 1.25 -Run scaled
 ```
 
-更多场景：`library`、`detail`、`search-landing`、`search`、`preview`、`nested`、`advanced`、`groups`、`empty`、`image-error`、`storage-denied`、`corrupt-session`、`session`。首页使用 `-Page '' -Scenario home` 或 `home-mobile`；文档页使用 `-Page manual/ -Scenario document`。
+更多场景：`library`、`library-filters`、`search-boundary`、`search-boundary-en`、`detail`、`search-landing`、`search`、`preview`、`nested`、`advanced`、`groups`、`empty`、`image-error`、`storage-denied`、`corrupt-session`、`session`。首页使用 `-Page '' -Scenario home` 或 `home-mobile`；文档页使用 `-Page manual/ -Scenario document`。
 
 语言场景：`site-switch-cn/en -Page ''` 分别检查两站导航链接、固定语言、键盘焦点与窄屏布局；`language-workflow` 检查英文检索、下拉、嵌套弹窗、旧偏好事件不会改变站点语言与自建分组；`home-demo-language -Page ''` 检查存储被禁用时的 iframe 初始语言与播放进度。另有 `language-library`、`language-search`、`language-detail`、`language-video`、`language-groups`、`language-advanced`、`language-image-error`、`language-mobile` 与 `language-error`（故障服务）用于目视与错误恢复核对。以上英文场景通过本地构建元数据模拟国际站，不提供线上语言切换入口。
 

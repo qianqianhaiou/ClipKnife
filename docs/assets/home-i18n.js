@@ -7,6 +7,7 @@
   const english = {
     // Keep displayed screenshots and full-size links aligned in both render paths.
     'assets/screenshots/material-library.webp': 'assets/screenshots/en/material-library.webp',
+    'assets/demo/preview.webp': 'assets/demo/preview-en.webp',
     'assets/screenshots/smart-search.webp': 'assets/screenshots/en/smart-search.webp',
     'assets/screenshots/video-storyboard.webp': 'assets/screenshots/en/video-storyboard.webp',
     '隐私政策': 'Privacy Policy',
@@ -89,7 +90,7 @@
     '示例素材已准备好，点击即可操作': 'The sample library is ready. Click to explore.',
     '在电脑上打开官网，即可模拟使用素刀。': 'Open this site on a computer to try ClipKnife.',
     '界面预览 · 示例素材': 'Product preview · Sample media',
-    '在线演示支持搜索、预览和分组': 'Search, preview and group media in the demo',
+    '演示版仅供交互示例。网页版不提供 AI 功能，AI 功能由桌面版提供。': 'This is an interactive demo. The web version does not run AI. AI features are available in the desktop app.',
     '为创作者重新设计素材管理': 'Media management, built for creators',
     '记得画面，就用描述查找。把散落在硬盘里的素材用起来。': 'Remember the scene? Describe it to find and reuse media across your drives.',
     '本机处理与数据边界': 'Local processing and privacy',

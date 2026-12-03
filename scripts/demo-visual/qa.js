@@ -538,6 +538,8 @@
     if (scenario === 'home' || scenario === 'home-mobile' || scenario === 'home-video') {
       await until(() => $('[data-demo-host]'), 'homepage');
       $('#demo').scrollIntoView({ block: 'start' });
+      const caption = $('.site-demo-caption');
+      check('homepage shows the AI boundary at this width', caption?.textContent.includes('网页版不提供 AI 功能') && caption.getBoundingClientRect().height > 0);
       if (innerWidth < 1200) {
         check('narrow homepage uses compact navigation', getComputedStyle($('.site-header nav>ul')).display === 'none');
         await click('#menuBtn');
@@ -602,6 +604,58 @@
     check('initial library has 24 fixtures', $$('.media-card').length === 24);
     check('type labels stay on one line', $$('.type-grid button>span').every(node => node.getBoundingClientRect().height < 25));
     check('summary has no conditional zero', !$('.library-summary') || !/0\s*共/.test($('.library-summary').textContent));
+    check('folder lookup is the only library text field', $$('.workspace input').length === 1 && $('.folder-query input'));
+    check('overview actions share a toolbar', $('.library-toolbar .organize-trigger') && $('.library-toolbar .import-trigger') && !$('.library-tabs'));
+    check('date groups follow the sample dates', $$('.library-day time').map(time => time.dateTime).join(',') === '2026-10-23,2026-10-21');
+    if (scenario === 'library-filters') {
+      const type = index => '.type-grid button:nth-child(' + index + ')';
+      const card = $('[data-asset="coast-film"]');
+      const menu = await click('summary', card);
+      check('more actions opens for the selected item', $('details', card).open);
+      await key('Escape', menu);
+      check('Escape closes more actions and restores focus', !$('details', card).open && document.activeElement === menu);
+      await click('summary', card); await click('.card-menu-actions button:last-child', card);
+      check('more actions opens the group picker', $('.group-picker'));
+      await key('Escape'); check('group picker returns to its menu trigger', document.activeElement === menu);
+      await click(type(3)); await click('.tree-row .folder-row');
+      check('folder and media type intersect', $$('.media-card').length > 0 && $$('.media-card').length < 12 && state().library.kind === 'image');
+      await click('.classification-heading h2 button'); await click('.classification-list button:nth-child(2)');
+      check('classification intersects the other filters', $$('.media-card').length === 2);
+      await click('.sidebar-section-title button'); check('collapsed sidebar restores toggle focus', document.activeElement === $('.sidebar-expand'));
+      await click('.sidebar-expand'); check('expanded sidebar retains folder and classification', $('.classification-list button:nth-child(2)').getAttribute('aria-pressed') === 'true' && state().library.folder === 'travel');
+      await click('.clear-filter'); check('clear restores the entire timeline', $$('.media-card').length === 24);
+      await click(type(4)); await click('.toolbar-actions button:nth-last-child(2)');
+      check('roaming accepts only visual media and includes shots', $(type(4)).disabled && $('[data-ref="coast-film:coast-film-shot-1"]'));
+      await click('.roaming-toolbar .text-button'); check('leaving explore restores the audio filter', state().library.kind === 'audio' && $$('.media-card').length === 2);
+      await click('.organize-trigger'); await click('.back-overview'); check('return to overview works', $('.library-summary'));
+      await textInput('.folder-query input', 'missing-folder');
+      await click('.experience-bar button'); await click('.dialog-actions .primary');
+      check('reset clears the folder lookup and restores the whole library', $('.folder-query input').value === '' && $$('.media-card').length === 24);
+      return;
+    }
+    if (scenario.startsWith('search-boundary')) {
+      const english = document.documentElement.lang === 'en';
+      const notice = english ? 'The web version does not run AI.' : '网页版不提供 AI 功能';
+      const visibleNotice = selector => {
+        const el = $(selector);
+        return el?.getBoundingClientRect().height > 0 && el.textContent.includes(notice);
+      };
+      await click('.desktop-nav-link:nth-child(2)');
+      check('search landing explains desktop-only AI', visibleNotice('#search-demo-notice'));
+      await click('.image-search-button');
+      check('image picker explains desktop-only AI', visibleNotice('.dialog-header p'));
+      await click('.sample-picker button'); await until(() => $('.gallery-scroll[aria-busy="false"]'), 'similar samples');
+      check('image results retain the notice', $$('.media-card').length && visibleNotice('#search-demo-notice'));
+      await click('.advanced-button'); check('advanced filters explain desktop-only AI', visibleNotice('.advanced-dialog .inline-note'));
+      await key('Escape'); await search(english ? 'Coastal sunset' : '海边日落');
+      check('text results retain the notice', $$('.media-card').length && visibleNotice('#search-demo-notice'));
+      await click('.media-card .preview-button'); check('result preview explains desktop-only AI', visibleNotice('.preview-dialog .dialog-header p'));
+      await key('Escape'); await search('unmatched-86429');
+      check('empty results retain the notice', $('.empty-state') && visibleNotice('#search-demo-notice'));
+      await click('.empty-state button'); await until(() => $('.gallery-scroll[aria-busy="false"]'), 'example recovery');
+      check('empty results recover to sample results', $$('.media-card').length > 0);
+      return;
+    }
     if (scenario === 'storage-denied' || scenario === 'corrupt-session') {
       await search('海边日落');
       check('search survives unavailable or corrupt storage', $$('.media-card').length > 0);
@@ -637,7 +691,7 @@
         await click('.photo-error button'); await until(() => !$('.photo-error'), 'English image retry');
         englishPage(); return;
       }
-      if (scenario === 'language-groups') { await click('[role="tab"]:nth-child(3)'); englishPage(); return; }
+      if (scenario === 'language-groups') { await click('.organize-trigger'); englishPage(); return; }
       await search('Rainy city streets');
       check('English sample search finds city video', $('[data-asset="street-film"]'));
       if (scenario === 'language-advanced') {
@@ -653,12 +707,14 @@
       await click('.advanced-dialog .primary');
       await click('.active-filters button:last-child');
       await click('.desktop-nav-link:first-child');
-      await textInput('.library-query input', 'coast');
-      check('English filenames and tags filter the library', $$('.media-card').length > 0 && $$('.media-card').length < 24);
-      const before = sessionStorage.getItem('clipknife:website-demo:v1'), input = $('.library-query input');
+      await textInput('.folder-query input', 'coast');
+      check('English folder search narrows the tree only', $$('.tree-row').length === 1 && $$('.media-card').length === 24);
+      await click('.tree-row .folder-row');
+      check('selected English folder filters the library', $$('.media-card').length > 0 && $$('.media-card').length < 24);
+      const before = sessionStorage.getItem('clipknife:website-demo:v1'), input = $('.folder-query input');
       await language('zh-CN'); await language('en');
-      check('old language preferences preserve the site language, input and filter state', document.documentElement.lang === 'en' && $('.library-query input') === input && input.value === 'coast' && sessionStorage.getItem('clipknife:website-demo:v1') === before);
-      await click('.library-query button');
+      check('old language preferences preserve the folder input and filter', document.documentElement.lang === 'en' && $('.folder-query input') === input && input.value === 'coast' && sessionStorage.getItem('clipknife:website-demo:v1') === before);
+      await click('.folder-query button'); await click('.library-summary .clear-filter');
       await click('[data-asset="coast-film"] .preview-button');
       await until(() => $('.video-preview')?.dataset.playing === 'true', 'English preview loaded');
       await click('.playback-toggle');
@@ -673,7 +729,7 @@
       englishPage();
       await key('Escape'); check('Escape restores focus inside the English preview', document.activeElement === $('.preview-footer .primary'));
       await key('Escape');
-      await click('[role="tab"]:nth-child(3)');
+      await click('.organize-trigger');
       await click('.new-group-link'); await textInput('.group-form input', '我的旅行 Travel');
       await click('.group-form button');
       await language('zh-CN'); await language('en');
@@ -686,7 +742,7 @@
     if (scenario === 'library') return;
     if (scenario === 'session') {
       await click('.import-trigger'); await click('.dialog-actions .primary');
-      await click('[role="tab"]:nth-child(3)'); await click('.new-group-link');
+      await click('.organize-trigger'); await click('.new-group-link');
       await textInput('.group-form input', '跨刷新分组'); await click('.group-form button');
       const url = new URL(location.href); url.searchParams.set('restored', '1');
       location.replace(url.href);
@@ -695,7 +751,7 @@
     if (scenario === 'search-landing') { await click('.desktop-nav-link:nth-child(2)'); return; }
     if (scenario === 'search') { await search('海边日落'); return; }
     if (scenario === 'empty') { await search('深空飞船9837'); check('empty state visible', $('.empty-state')); return; }
-    if (scenario === 'groups') { await click('[role="tab"]:nth-child(3)'); return; }
+    if (scenario === 'groups') { await click('.organize-trigger'); return; }
     if (scenario === 'advanced') { await search('海边日落'); await click('.advanced-button'); await key('ArrowDown', $('[aria-label="素材来源"]')); return; }
     if (scenario === 'detail') { await click('[data-asset="coast-film"] .tile-hit'); return; }
     if (scenario === 'image-preview') {
@@ -833,7 +889,7 @@
     check('empty state recovery', $$('.media-card').length > 0);
 
     await click('.desktop-nav-link:first-child');
-    await click('[role="tab"]:nth-child(3)');
+    await click('.organize-trigger');
     await click('.new-group-link');
     check('blank group cannot submit', $('.group-form button').disabled);
     await textInput('.group-form input', '长名称分组'.repeat(10));

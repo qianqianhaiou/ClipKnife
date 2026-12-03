@@ -103,7 +103,11 @@ $homepage = Get-Content -Raw -Encoding UTF8 -LiteralPath 'docs/index.html'
 foreach ($retired in @('id="assistantTitle"', '10-creative-assistant.png', 'smart-search2.png', 'assets/manual/video-detail.png', 'assets/manual/12-toolbox.png')) {
   if ($homepage.Contains($retired)) { throw "Homepage still references retired content: $retired" }
 }
-foreach ($screenshot in @('material-library.webp', 'smart-search.webp', 'video-storyboard.webp')) {
+Assert-FileExists 'docs/assets/screenshots/material-library.webp'
+Assert-FileExists 'docs/assets/demo/preview.webp'
+Assert-FileExists 'docs/assets/demo/preview-en.webp'
+Assert-TextContains 'docs/index.html' 'assets/demo/preview.webp'
+foreach ($screenshot in @('smart-search.webp', 'video-storyboard.webp')) {
   Assert-FileExists "docs/assets/screenshots/$screenshot"
   Assert-TextContains 'docs/index.html' "assets/screenshots/$screenshot"
 }

@@ -8,11 +8,12 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 
 function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = true, embed = false, language = "zh-CN", storageDenied = false } = {}) {
   class HTMLScriptElement {}
-  const entry = Object.assign(new HTMLScriptElement(), { src: url });
+  const entry = Object.assign(new HTMLScriptElement(), { tagName: 'SCRIPT', src: url });
   const resources = [], mounted = [], errors = [], before = [];
   const retry = { hidden: true, addEventListener(_, callback) { this.click = callback; } };
   const status = { textContent: "", dataset: { demoCopy: "loading" }, tagName: "P" };
   const heading = { textContent: "", dataset: { demoCopy: "heading" }, tagName: "H1" };
+  const poster = { dataset: { demoCopy: "preview" }, tagName: "IMG", setAttribute(name, value) { this[name] = value; } };
   const events = new Map();
   const docEvents = new EventTarget();
   const media = { matches: wide, addEventListener(_, callback) { this.change = callback; } };
@@ -21,7 +22,7 @@ function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = t
   window.parent = embed ? {} : window;
   const document = {
     addEventListener: docEvents.addEventListener.bind(docEvents), removeEventListener: docEvents.removeEventListener.bind(docEvents), dispatchEvent: docEvents.dispatchEvent.bind(docEvents),
-    querySelectorAll: () => [status, heading],
+    querySelectorAll: () => [status, heading, poster],
     currentScript: entry, documentElement: { dataset: {}, lang: "zh-CN" },
     head: { appendChild(node) { node.connected = true; resources.push(node); } },
     createElement(tag) { return { tagName: tag.toUpperCase(), remove() { this.connected = false; } }; },
@@ -32,7 +33,7 @@ function fixture({ url = 'file:///demo%20preview/assets/demo/entry.js', wide = t
     localStorage: { getItem() { if (storageDenied) throw new Error("denied"); return null; } },
     console: { error(...args) { errors.push(args); } } });
   function expose(mountDemo = embed => mounted.push(embed)) { window.ClipKnifeDemo = { mountDemo }; }
-  return { document, window, media, heading, languageChanged: value => events.get("message")({ source: window.parent, origin: location.origin, data: { type: "clipknife-demo-language", language: value } }), resources, mounted, retry, status, before, errors, expose,
+  return { document, window, media, heading, poster, languageChanged: value => events.get("message")({ source: window.parent, origin: location.origin, data: { type: "clipknife-demo-language", language: value } }), resources, mounted, retry, status, before, errors, expose,
     script: () => resources.find(node => node.tagName === 'SCRIPT'),
     style: () => resources.find(node => node.tagName === 'LINK') };
 }
@@ -116,9 +117,11 @@ test("English mobile and failed loading states update without loading or remount
   const mobile = fixture({ wide: false, embed: true, language: "en", storageDenied: true });
   assert.equal(mobile.document.documentElement.lang, "en");
   assert.match(mobile.heading.textContent, /inspiration/);
+  assert.match(mobile.poster.src, /\/assets\/demo\/preview-en\.webp$/);
   assert.equal(mobile.resources.length, 0);
   mobile.languageChanged("zh-CN");
   assert.match(mobile.heading.textContent, /灵感/);
+  assert.match(mobile.poster.src, /\/assets\/demo\/preview\.webp$/);
   assert.equal(mobile.resources.length, 0);
   const failed = fixture({ embed: true, language: "en", storageDenied: true });
   failed.script().onerror(); await settle();

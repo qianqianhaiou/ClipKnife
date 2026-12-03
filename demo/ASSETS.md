@@ -13,8 +13,8 @@
 | `traveler` | 本任务用 ImageGen 生成：背对镜头的虚构旅行者沿夕阳海岸行走，16:9，无文字和 UI |
 | `mountain`、`coast`、`city`、`dog`、`coffee` | 复用桌面端已记录来源的 ImageGen 搜索示例；原来源说明为相邻 `clip-knife/src/assets/search/README.md`，与其 0–4 号示例顺序一致 |
 | `atlas-stage.webp` | 复用同一桌面端搜索页中已记录来源的 ImageGen 素材背景，压缩到 1440px 宽，仅作低对比背景 |
-| `preview.webp` | 本任务演示的原生窗口截图，1440×900，WebP 压缩；不是旧版软件截图 |
+| `preview.webp`、`preview-en.webp` | 中文和英文演示素材库的原生窗口截图，1440×900，供首页和独立演示页预览 |
 
-图片只做尺寸压缩和 WebP 编码。详情图最长边不超过 1280px，缩略图最长边 480px；背景约 58KB，静态预览约 143KB。构建时所有文件复制到 `docs/assets/demo/`。
+图片只做尺寸压缩和 WebP 编码。详情图最长边不超过 1280px，缩略图最长边 480px；背景约 58KB，两种语言的静态预览分别压缩为 WebP。构建时所有文件复制到 `docs/assets/demo/`。
 
 `NavigationIcon.tsx` 和 `MaterialLibraryIcon.tsx` 复用桌面应用已有 SVG 定义，保证主导航与素材类型图标一致。辅助线性图标来自锁定版本的 Lucide，弹窗与选择器来自 Radix UI。构建脚本收集运行时依赖的完整许可证，随静态输出发布到 `docs/assets/demo/third-party-notices.txt`。原生截图脚本沿用工作区既有 `clip-knife/scripts/settings-visual/capture.ps1` 的窗口归属、DPI 校验和截图方法。

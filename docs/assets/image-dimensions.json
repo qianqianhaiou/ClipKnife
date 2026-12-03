@@ -87,6 +87,10 @@
     "width": 1280,
     "height": 853
   },
+  "assets/demo/preview-en.webp": {
+    "width": 1440,
+    "height": 900
+  },
   "assets/demo/preview.webp": {
     "width": 1440,
     "height": 900
@@ -236,6 +240,10 @@
     "height": 1557
   },
   "assets/wechatgroup1201.jpg": {
+    "width": 1215,
+    "height": 1557
+  },
+  "assets/wechatgroup1208.jpg": {
     "width": 1215,
     "height": 1557
   }

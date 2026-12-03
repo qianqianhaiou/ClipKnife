@@ -1,4 +1,9 @@
-import type { DemoAsset, DemoShot, Folder } from "./types";
+import type { DemoAsset, DemoShot, Folder, MediaFilter } from "./types";
+
+export const mediaTypes: { kind: MediaFilter; label: string }[] = [
+  { kind: "all", label: "全部" }, { kind: "video", label: "视频" },
+  { kind: "image", label: "图片" }, { kind: "audio", label: "音频" },
+];
 
 export const folders: Folder[] = [
   { id: "travel", name: "旅行影像" },

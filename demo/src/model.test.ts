@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { assets, allAssets, importAssets } from "./data";
-import { demoReducer, filterLibrary, initialState, inFolder, libraryAssets, refKey, restoreState, searchAssets, validRef } from "./model";
+import { demoReducer, filterLibrary, groupLibraryByDate, initialState, inFolder, libraryAssets, refKey, restoreState, searchAssets, validRef } from "./model";
 
 describe("示例素材筛选与检索", () => {
-  it("类型、父目录和关键词共同生效", () => {
-    const results = filterLibrary(assets, { kind: "image", folder: "travel", query: "海" });
+  it("类型和父目录共同筛选素材，分类中的多个分镜只计一次原素材", () => {
+    const results = filterLibrary(assets, { kind: "image", folder: "travel" });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every(item => item.kind === "image" && item.folder.startsWith("travel/"))).toBe(true);
     expect(inFolder(assets[0]!, "trav")).toBe(false);
-    expect(filterLibrary(assets, { kind: "video", folder: "audio", query: "" })).toEqual([]);
+    expect(filterLibrary(assets, { kind: "video", folder: "audio" })).toEqual([]);
+    const group = { id: "shots", name: "分镜", members: ["coast-film-shot-1", "coast-film-shot-2"].map(shotId => ({ assetId: "coast-film", shotId })) };
+    expect(filterLibrary(assets, { kind: "all", folder: "travel" }, group)).toEqual([assets[0]]);
+    expect(filterLibrary(assets, { kind: "image", folder: "" }, group)).toEqual([]);
   });
-  it("文件名搜索处理空白与全角字符", () => {
-    expect(filterLibrary(assets, { kind: "all", folder: "", query: "  ＭＰ４ " }).every(item => item.kind === "video")).toBe(true);
+  it("时间线按素材实际日期倒序分段，导入素材只出现在自己的日期下", () => {
+    const days = groupLibraryByDate(allAssets);
+    expect(days.map(([date]) => date)).toEqual(["2026-10-24", "2026-10-23", "2026-10-21"]);
+    for (const [date, refs] of days) expect(refs.map(ref => ref.assetId)).toEqual(allAssets.filter(asset => asset.date === date).map(asset => asset.id));
+    expect(groupLibraryByDate([])).toEqual([]);
   });
   it("示例语义检索使用画面描述，返回相关静帧和命中依据", () => {
     const matches = searchAssets(assets, "夕阳下的海岸", initialState().search);
@@ -77,6 +83,16 @@ describe("演示操作与分组关系", () => {
 });
 
 describe("会话恢复与不可信输入", () => {
+  it("旧的文件名查询和后台分组选择不会暗中筛掉素材，其他会话内容保留", () => {
+    const state = { ...initialState(), imported: true, query: "海边日落" };
+    const legacy = { ...state, groupId: "travel-edit", library: { kind: "video", folder: "travel", query: "过去输入的文件名" } };
+    const restored = restoreState(JSON.stringify(legacy));
+    expect(restored).toEqual({ ...state, library: { kind: "video", folder: "travel" } });
+    expect(filterLibrary(assets, restored.library).map(asset => asset.id)).toContain("coast-film");
+    expect(restoreState(JSON.stringify({ ...legacy, libraryTab: "groups" })).groupId).toBe("travel-edit");
+    const selected = demoReducer(restored, { type: "select-group", id: "city-edit" });
+    expect(restoreState(JSON.stringify(selected))).toEqual(selected);
+  });
   it("恢复已导入素材、分镜和分组", () => {
     let state = demoReducer(initialState(), { type: "import" });
     state = demoReducer(state, { type: "create-group", id: "mine", name: "下一支旅行短片" });

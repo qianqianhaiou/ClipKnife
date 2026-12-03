@@ -8,7 +8,7 @@ import { allAssets, folders, sampleQueries } from "./data";
 import { groupLabel, translate } from "./copy";
 import { english } from "./messages";
 import { fallbackCopy } from "./fallback";
-import { initialState, filterLibrary, searchAssets } from "./model";
+import { initialState, searchAssets } from "./model";
 import type { DemoState } from "./types";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,7 +22,7 @@ describe("演示翻译与双语示例", () => {
       expect(en(source), source).not.toMatch(/\p{Script=Han}/u);
       expect(translate(source, "zh-CN")).toBe(source);
     }
-    for (const file of ["App.tsx", "components/ui.tsx", "components/VideoPreview.tsx", "main.tsx"]) {
+    for (const file of ["App.tsx", "components/LibrarySidebar.tsx", "components/ui.tsx", "components/VideoPreview.tsx", "main.tsx"]) {
       const source = ts.createSourceFile(file, readFileSync(new URL(file, import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
       function visit(node: ts.Node) {
         if (ts.isStringLiteral(node) && /\p{Script=Han}/u.test(node.text)) {
@@ -43,10 +43,7 @@ describe("演示翻译与双语示例", () => {
     expect(groupLabel({ id: "travel-edit", name: "我的旅程" }, en)).toBe("我的旅程");
     expect(translate("__proto__", "en")).toBe("__proto__");
   });
-  it("英文文件名、标签和示例查询可以检索，语言变化不影响搜索条件", () => {
-    for (const asset of allAssets) {
-      expect(filterLibrary(allAssets, { kind: "all", folder: "", query: en(asset.name) }).map(item => item.id)).toContain(asset.id);
-    }
+  it("英文标签与示例描述可以检索，语言变化不影响搜索条件", () => {
     for (const query of sampleQueries) expect(searchAssets(allAssets, en(query), initialState().search).length, en(query)).toBeGreaterThan(0);
     expect(searchAssets(allAssets, "research", initialState().search)).toEqual([]);
     const cityVideos = searchAssets(allAssets, "rainy city streets", { kind: "video", folder: "", orientation: "all" });
@@ -72,9 +69,24 @@ describe("实际 React 界面的语言渲染", () => {
   });
   it("英文模式保留访客输入的中文搜索词和分组名", () => {
     const state = initialState();
-    state.library.query = "海边";
+    state.page = "search";
+    state.query = "海边";
     expect(render("en", state)).toContain('value="海边"');
+    state.page = "library";
     state.groups.push({ id: "mine", name: "我的灵感", members: [] }); state.groupId = "mine"; state.libraryTab = "groups";
     expect(render("en", state)).toContain("我的灵感");
+  });
+  it.each(["zh-CN", "en"])("总览保留目录查找和日期分段，搜索各状态说明网页版 AI 边界（%s）", language => {
+    const state = initialState();
+    const overview = render(language, state);
+    expect(overview.match(/<input\b/g)).toHaveLength(1);
+    expect(overview).toContain(translate("查找文件夹", language === "en" ? "en" : "zh-CN"));
+    expect(overview).not.toMatch(/role="tablist"|搜索文件名|Search filenames/);
+    expect(overview).toContain('dateTime="2026-10-21"');
+    for (const search of [{}, { query: "Coastal sunset" }, { query: "unknown1243" }, { similarId: "traveler" }]) {
+      const html = render(language, { ...state, page: "search", ...search });
+      expect(html).toContain('aria-describedby="search-demo-notice"');
+      expect(html).toContain(fallbackCopy.note![language === "en" ? 1 : 0]);
+    }
   });
 });

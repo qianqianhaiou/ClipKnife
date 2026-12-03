@@ -1,6 +1,6 @@
 import { allAssets, assets, folders } from "./data";
 import { translate } from "./copy";
-import type { DemoAsset, DemoState, LibraryFilter, MediaRef, SearchFilter, SearchResult } from "./types";
+import type { DemoAsset, DemoGroup, DemoState, LibraryFilter, MediaRef, SearchFilter, SearchResult } from "./types";
 
 export const STORAGE_KEY = "clipknife:website-demo:v1";
 export const timeLabel = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
@@ -14,17 +14,28 @@ const bilingual = (text: string) => `${text} ${translate(text, "en")}`;
 
 export function initialState(): DemoState {
   return { version: 1, page: "library", libraryTab: "overview", imported: false,
-    library: { kind: "all", folder: "", query: "" }, search: { kind: "all", folder: "", orientation: "all" },
-    query: "", similarId: null, groupId: "travel-edit", sidebarOpen: true, selected: null,
+    library: { kind: "all", folder: "" }, search: { kind: "all", folder: "", orientation: "all" },
+    query: "", similarId: null, groupId: "", sidebarOpen: true, selected: null,
     groups: [
       { id: "travel-edit", name: "旅行短片", members: [{ assetId: "traveler" }, { assetId: "mountain" }, { assetId: "coast-film", shotId: "coast-film-shot-1" }] },
       { id: "city-edit", name: "城市随拍", members: [{ assetId: "street-film" }, { assetId: "architecture" }] },
     ] };
 }
-export function filterLibrary(items: DemoAsset[], filter: LibraryFilter) {
-  const query = normalized(filter.query);
+export function filterLibrary(items: DemoAsset[], filter: LibraryFilter, group?: DemoGroup) {
+  const members = group && new Set(group.members.map(ref => ref.assetId));
   return items.filter(asset => (filter.kind === "all" || asset.kind === filter.kind) && inFolder(asset, filter.folder)
-    && (!query || normalized(`${bilingual(asset.name)} ${asset.tags.map(bilingual).join(" ")}`).includes(query)));
+    && (!members || members.has(asset.id)));
+}
+
+export function groupLibraryByDate(items: DemoAsset[]) {
+  const days = new Map<string, MediaRef[]>();
+  for (const asset of items) {
+    const row = days.get(asset.date);
+    const ref = { assetId: asset.id };
+    if (row) row.push(ref);
+    else days.set(asset.date, [ref]);
+  }
+  return [...days.entries()].sort(([a], [b]) => b.localeCompare(a));
 }
 const synonyms = [
   ["海边", "海岸", "沙滩", "海湾", "海浪", "beach", "ocean", "sea", "coast", "coastal"],
@@ -99,12 +110,13 @@ export function demoReducer(state: DemoState, action: Action): DemoState {
     case "search": return { ...state, page: "search", query: action.query.trim().slice(0, 160), similarId: action.similarId ?? null, selected: null };
     case "select": return action.ref === null || validRef(action.ref, state.imported) ? { ...state, selected: action.ref } : state;
     case "toggle-sidebar": return { ...state, sidebarOpen: !state.sidebarOpen };
-    case "import": return { ...state, imported: true, page: "library", libraryTab: "overview", library: { kind: "all", query: "", folder: "imported" }, selected: null };
-    case "select-group": return state.groups.some(group => group.id === action.id) ? { ...state, page: "library", libraryTab: "groups", groupId: action.id, selected: null } : state;
+    case "import": return { ...state, imported: true, page: "library", libraryTab: "overview", library: { kind: "all", folder: "imported" }, groupId: "", selected: null };
+    case "select-group": return !action.id || state.groups.some(group => group.id === action.id)
+      ? { ...state, groupId: action.id, selected: null } : state;
     case "create-group": {
       const name = action.name.trim().slice(0, 60);
       if (!name || state.groups.length >= 20 || state.groups.some(group => group.id === action.id)) return state;
-      return { ...state, groups: [...state.groups, { id: action.id, name, members: [] }], groupId: action.id };
+      return { ...state, groups: [...state.groups, { id: action.id, name, members: [] }] };
     }
     case "add-member": {
       if (!validRef(action.ref, state.imported)) return state;
@@ -127,7 +139,7 @@ export function restoreState(text: string | null): DemoState {
     const data: unknown = JSON.parse(text);
     if (!record(data) || data.version !== 1 || !record(data.library) || !record(data.search)
       || data.page !== "library" && data.page !== "search" || data.libraryTab !== "overview" && data.libraryTab !== "groups"
-      || !validKind(data.library.kind) || !validFolder(data.library.folder) || !shortText(data.library.query, 160)
+      || !validKind(data.library.kind) || !validFolder(data.library.folder)
       || !validKind(data.search.kind) || !validFolder(data.search.folder) || !["all", "landscape", "portrait"].includes(String(data.search.orientation))
       || !shortText(data.query, 160) || typeof data.imported !== "boolean" || typeof data.sidebarOpen !== "boolean"
       || !Array.isArray(data.groups) || data.groups.length === 0 || data.groups.length > 20) return fallback;
@@ -142,11 +154,12 @@ export function restoreState(text: string | null): DemoState {
       groups.push({ id: group.id, name: group.name, members });
     }
     return { version: 1, page: data.page, libraryTab: data.libraryTab, imported, groups,
-      library: { kind: data.library.kind, folder: data.library.folder, query: data.library.query },
+      library: { kind: data.library.kind, folder: data.library.folder },
       search: { kind: data.search.kind, folder: data.search.folder, orientation: data.search.orientation === "landscape" ? "landscape" : data.search.orientation === "portrait" ? "portrait" : "all" },
       query: data.query, similarId: typeof data.similarId === "string" && libraryAssets({ imported }).some(asset => asset.id === data.similarId && asset.kind !== "audio") ? data.similarId : null,
       selected: validRef(data.selected, imported) ? { assetId: data.selected.assetId, ...(data.selected.shotId ? { shotId: data.selected.shotId } : {}) } : null,
-      groupId: typeof data.groupId === "string" && ids.has(data.groupId) ? data.groupId : groups[0]?.id ?? fallback.groupId,
+      // Older sessions remembered a group for the Organize tab even while browsing all media.
+      groupId: typeof data.groupId === "string" && ids.has(data.groupId) && !(data.libraryTab === "overview" && "query" in data.library) ? data.groupId : "",
       sidebarOpen: data.sidebarOpen };
   } catch { return fallback; }
 }

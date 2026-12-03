@@ -26,7 +26,7 @@ export interface DemoAsset {
 }
 export interface MediaRef { assetId: string; shotId?: string }
 export interface DemoGroup { id: string; name: string; members: MediaRef[] }
-export interface LibraryFilter { kind: MediaFilter; folder: string; query: string }
+export interface LibraryFilter { kind: MediaFilter; folder: string }
 export interface SearchFilter { kind: MediaFilter; folder: string; orientation: Orientation }
 export interface DemoState {
   version: 1;

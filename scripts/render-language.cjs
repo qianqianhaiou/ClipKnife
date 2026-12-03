@@ -2,6 +2,7 @@
 const home = require('../docs/assets/home-i18n.js');
 const purchase = require('../docs/assets/purchase-i18n.js');
 const demo = Object.fromEntries(Object.values(require('../demo/src/fallback-copy.json')));
+demo['../assets/demo/preview.webp'] = '../assets/demo/preview-en.webp';
 const documents = require('../locales/en/site-copy.json');
 const { isDocumentPage, prepareEnglishDocument } = require('./document-language.cjs');
 const dictionaries = { 'index.html': home, 'purchase/index.html': purchase, 'demo/index.html': demo };

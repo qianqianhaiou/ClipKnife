@@ -12,6 +12,6 @@
   "failed": ["演示暂未加载成功，请重试。", "The demo could not load. Please try again."],
   "retry": ["重新加载演示", "Reload demo"],
   "download": ["下载 Windows 版", "Download for Windows"],
-  "note": ["示例素材与动态演示 · 不读取本机文件", "Sample media and motion demos · No local file access"],
+  "note": ["演示版仅供交互示例。网页版不提供 AI 功能，AI 功能由桌面版提供。", "This is an interactive demo. The web version does not run AI. AI features are available in the desktop app."],
   "noscript": ["开启 JavaScript 即可在电脑上操作演示，或下载桌面版体验。", "Enable JavaScript to try the demo on a computer, or download the desktop app."]
 }
