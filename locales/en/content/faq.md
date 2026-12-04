@@ -1,6 +1,6 @@
 # ClipKnife FAQ
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 Applies to: Windows x64, v2.12.2. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
@@ -267,11 +267,11 @@ First inspect the failure in Task Center. Common remedies include:
 
 - Repair or restore the source file.
 - Reconnect an external disk.
-- Click "Retry" in the failed task’s row to retry that task on its own.
+- In Task Center, click "Retry" in the task’s row or click "Retry all failed" to retry tasks in bulk.
 - Rebuild the library.
 - Check local components in Diagnostics and Repair.
 
-Repair operations preview their scope first. If a retry's scope changes, preview again. A full rebuild reprocesses media and creates new indexes. Restore inaccessible sources first.
+If you need a full rebuild, restore access to unavailable sources and preview the scope. A full rebuild reprocesses media and creates new indexes.
 
 Index repair and compaction enter Task Center. Queued does not mean completed; resume a paused queue there. Compaction waits for its current step to finish before honoring a stop request.
 

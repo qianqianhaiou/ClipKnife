@@ -1,78 +1,76 @@
-# ClipKnife（素刀）
+# ClipKnife (素刀) — local media management and AI search for Windows
 
-For maintainers: deploy the China and international website artifacts separately to `.cn` and `.net`. See the [regional deployment guide](deploy/README.md) for build commands, configuration and rollback steps.
+[简体中文](./README.md) · **English**
 
-> Find images and video moments on your own drives by describing what you remember.
->
-> [中文](./README.md) | English
+**ClipKnife is a Windows desktop app for finding pictures, video shots and spoken passages in your own media.** It indexes folders where they already live. Describe a scene or supply a reference image to find a shot and its start and end timecodes. Search a transcript to return to an interview quote. You can export the selected range or send it to Jianying or Adobe Premiere Pro.
 
-ClipKnife is a Windows desktop app for local media management and natural-language search. Add folders or external drives, build the local index, then describe a scene to find relevant images or video shots. Open the original media to check each result before using it.
+This is the **official ClipKnife documentation repository on GitHub**. It hosts the website source, user guides, release notes and issue tracker. It does not contain the desktop application source code.
 
-**This repository contains the website, documentation, release notes and issue tracker. It does not contain the desktop application source code.** Download the app from the official website; cloning this repository or setting up a development toolchain is not required.
+[International download](https://clipknife.net/download/) · [Mainland China download](https://clipknife.cn/download/) · [Interactive demo](https://clipknife.net/demo/) · [Report an issue](https://github.com/qianqianhaiou/ClipKnife/issues)
 
-- [Official download](https://clipknife.cn/)
-- [User manual](https://clipknife.cn/manual/) · [FAQ](https://clipknife.cn/faq/) · [Release notes](https://clipknife.cn/changelog/) — currently in Chinese
-- [Finding local videos by their content](https://clipknife.cn/scenes/search-video-content/)
+## Find the right guide
 
-## When it helps
+| What you want to do | Where to start |
+| --- | --- |
+| Set up a library with folders on your PC, removable drives or a NAS | [User manual](https://clipknife.net/manual/) · [Managing multiple drives](https://clipknife.net/scenes/manage-multiple-drives/) |
+| Find a shot when you remember the picture but have lost the filename | [Search by visual content](https://clipknife.net/scenes/search-video-content/) · [Find similar images](https://clipknife.net/scenes/find-similar-images/) |
+| Find where someone said a line in an interview | [Transcription, matching SRT files and dialogue search](https://clipknife.net/scenes/search-video-dialogue/) |
+| Use a shot in the edit | [Send media to Jianying or a Premiere Pro sequence](https://clipknife.net/scenes/send-shots-to-editors/) |
+| Search the same NAS library from a second computer | [Pair devices and share a library over a trusted LAN](https://clipknife.net/scenes/share-media-on-lan/) |
+| Troubleshoot a task or check a version | [FAQ](https://clipknife.net/faq/) · [Version 2.12.2 release notes](./locales/en/content/changelog/v2.12.2.md) · [Release history](https://clipknife.net/changelog/) |
 
-- You remember a scene but not a filename: for example, “sunset by the sea” or “red product close-up”. These illustrate query styles, not measured success rates.
-- Media is scattered across folders, projects and drives.
-- You need to locate a shot within a long video, rather than just find the file.
-- You want to organize found media into a project or continue editing in another application.
+## Try one folder from a shoot
 
-ClipKnife is not a full video editor. It does not provide cloud synchronization or collaborative online editing. Representative frames can miss brief events, and automatic grouping or classification can be wrong; review the source media yourself.
+1. **Add a folder and let it finish indexing.** ClipKnife splits each video into shots and indexes the sampled frames. A large first scan takes time. Plan for the index and thumbnails to use space in addition to your original files.
+2. **Use the clue you have.** Try “a person walking on a beach at sunset”, or supply a still with a similar composition. To find someone saying “after the tide goes out”, enable video transcription and process missing transcripts for existing footage. Audio and video transcription have independent switches, both disabled by default.
+3. **Play the match in context.** A visual hit gives you a shot range. A dialogue hit takes you to the associated passage. A brief object can fall between sampled frames, and two different shots can look alike. Check the original, then group the result, export a clip or send it to the open timeline.
 
-## Basic workflow
+![ClipKnife demo showing a coastal video, the time range for each shot and the selected shot’s transcript](./docs/assets/screenshots/en/video-storyboard.webp)
 
-1. Install the official download, complete online activation, and initialize the required components.
-2. Start with a small folder and confirm that its files are accessible before adding more sources.
-3. Wait for scanning and indexing. Images enter the visual index; videos are divided into shots with representative frames linked to source time ranges. Initial indexing time depends on the media and hardware.
-4. Search using a description or an image. For spoken-content search, enable the relevant transcription option and let its index finish first.
-5. Play the matching shot to confirm it, then open the original file, export clips or organize results into a group. Check the documented versions and target timeline before sending media to Jianying or Premiere Pro.
+## Frequently asked questions
 
-## Features and limits
+### Where do the original files go? Can I unplug the drive?
 
-| Area | Available workflow | Important limit |
-|---|---|---|
-| Local library | Manage image, video and audio sources and inspect scanning/indexing tasks | Original files may be unavailable when their drive or source is offline |
-| Visual search | Find local images and video shots using natural language or an image | Requires a completed index; it does not examine every video frame or guarantee a match |
-| Speech search | Search transcribed speech with corresponding time ranges | Audio and video transcription are separate options, both disabled by default; first use downloads components |
-| Video shots | Preview shots, edit their tags and export selected or all clips | The shot editor supports tag editing only: no notes, manual boundary changes, merging, splitting or deleting shots |
-| Group management (formerly Project management) | Organize found media and shots into a working collection | Not a cloud collaboration project; shared-library results cannot be added directly to a local group |
-| Creative assistant | Organize media, generate text or voice-over, and create or edit Jianying drafts | Requires a configured model service; inspect and export the final video in Jianying, not directly from the assistant |
-| Toolbox | Text-to-speech, image upscaling, video enhancement and batch video shot export | Install the required tools/components; automatic batch shot export is separate from manual shot editing |
-| LAN sharing | Read-only search and use of media published by another computer on a trusted LAN | Disabled by default; the host must stay running with a valid license and accessible media; this is not cloud sync |
+The files stay in their original folders. ClipKnife can index local disks, external drives and NAS folders that Windows can read. Keep the source available for playback, export or editor handoff. Exporting a clip creates a separate output file. [Guide to multiple drives](https://clipknife.net/scenes/manage-multiple-drives/)
 
-“Add to Jianying / PR” sends one local image, whole video or shot at a time to an existing timeline. It does not create a draft, project or sequence, and does not add shared-library media directly. See the [v2.4.0 release notes](https://clipknife.cn/changelog/v2.4.0/) for supported versions and connector requirements; support has not been verified for every editor version.
+### What can I edit, and how do I send a shot to the timeline?
 
-## System requirements
+The shot detail view provides preview, export and **tag editing only**. It does not offer manual boundary changes, merging, splitting or deleting shots. Groups (formerly Project management) collect media and shots for a project. The separate batch shot tool detects and exports shots automatically. Other tools cover video analysis and highlights, text to speech, image upscaling and video enhancement. [User manual](https://clipknife.net/manual/)
 
-The current public download targets **Windows 10 22H2 or Windows 11, both x64**, with **at least 16GB RAM**. There are no macOS or Linux installers. Refer to the official download page for current requirements.
+Send one local image, whole video or shot at a time. A shot carries the full source video and its selected range so you can adjust the trim in the editor. Jianying needs the companion draft service and an open draft. The documented builds are 5.9.0.11632 and 11.6.0.14552. Premiere requires Windows Premiere Pro 26.0 or later, ClipKnife Connect 0.2.0 or later, and an active sequence. Version 26.0.0 is the verified Premiere build. The creative assistant can also create or edit Jianying drafts when you configure a model service. [Editor setup and compatibility](https://clipknife.net/scenes/send-shots-to-editors/)
 
-- **Core local search can run on a CPU**; compatible GPUs can accelerate it. This does not mean every optional feature supports CPU execution.
-- **Local visual description** requires a compatible NVIDIA GPU with at least 4GB VRAM, with 6GB recommended, and has no CPU inference. The current CUDA 13 components require compute capability 7.5 or newer and a Windows driver of at least 580.88. Older incompatible cards cannot run this local vision component. These NVIDIA requirements do not apply to CPU or AMD core-search components in already released versions.
-- **Image and video enhancement** require a Vulkan-capable GPU. CPU support for core search does not extend to these tools.
+### Which features use the network?
 
-Future versions will stop distributing AMD GPU acceleration components and offer NVIDIA CUDA 13 and CPU components. This change has not been released and excludes image upscaling and video enhancement. It does not automatically change the component manifest of an installed version.
+- Local indexing, shot detection, search and transcription keep original media on the device. The trial uses online activation. Online license checks, updates, notifications and component downloads also connect to their services.
+- LAN sharing is disabled by default and uses unencrypted HTTP on a trusted local network. Paired devices exchange search text, reference images you submit, previews and original files requested by a reader. The host must stay online with a valid license and accessible media. The client has read-only access.
+- An enabled external vision API receives the images or sampled frames you select. A remote creative model receives relevant conversation and description text. [Privacy and connectivity](https://clipknife.net/privacy/en/)
 
-Components, indexes and media processing require additional disk space. Actual compatibility depends on the release and component checks; no processing-speed or search-accuracy guarantees are made.
+### What do I need, and how much does ClipKnife cost?
 
-## Privacy and connectivity
+ClipKnife runs on **64-bit Windows 10 22H2 or Windows 11 with at least 16 GB of RAM**. Core local search can run on a CPU. Local visual description requires a compatible NVIDIA GPU with at least 4 GB of VRAM (6 GB recommended) and has no CPU inference mode. The current CUDA 13 vision component requires compute capability 7.5 or higher and Windows driver 580.88 or later. Image upscaling and video enhancement need a Vulkan-capable GPU. [Windows requirements](https://clipknife.net/#download) · [Hardware FAQ](https://clipknife.net/faq/#what-hardware-does-local-ai-require)
 
-**Local-first does not mean every feature is fully offline.**
+Each device can claim one free **7-day trial** in each region. The 168 hours run continuously from the first successful claim. Reinstalling, unlinking or switching accounts does not reset eligibility. The official stores listed these one-time prices on December 4, 2026. Orders and licenses are region-specific.
 
-- **Local processing:** core indexing, search, shot detection and transcription with installed components run on your computer. These operations do not upload original media to ClipKnife's public service.
-- **LAN sharing:** disabled by default and intended only for trusted local networks. It uses unencrypted HTTP. Search text, images explicitly selected for search, previews and requested original files travel between the two computers, not through ClipKnife's public service. Do not expose the sharing port to the public internet.
-- **External models:** when an external vision API is enabled, selected images or sampled video frames are sent to your configured provider. A remote creative model receives relevant conversation and description text. These are not offline-only features.
-- **Product services:** online activation, license verification, update checks, notifications and component downloads need access to their services. Confirm that the required license and components are available before use.
+| Edition | One-time price | Official store |
+| --- | --- | --- |
+| International | **USD 20.00**, paid through Creem | [International store](https://clipknife.net/purchase/) |
+| Mainland China | **CNY 49** promotional price, regularly CNY 99, paid through Alipay | [China store](https://clipknife.cn/purchase/) |
 
-See the [manual](https://clipknife.cn/manual/) for detailed controls and data-transfer boundaries.
+## How media tools compare
 
-## Download, pricing and feedback
+The differences below matter when you need a design reference, a line from subtitles or a shot you can send to an editor. Features and prices were checked on December 4, 2026.
 
-The international edition of ClipKnife costs USD 20.00 through Creem. The China edition uses Alipay, with a regular price of CNY 99 and a limited-time price of CNY 49. Both are one-time purchases. Each device can automatically activate one free 7-day trial (168 consecutive hours), with no code to obtain or enter. Reinstalling, unbinding or switching accounts does not restore eligibility. Initial activation and license verification require internet access. The current public version is 2.12.2. Check the [release notes](https://clipknife.cn/changelog/) for the current version and changes.
+| Tool and platform | Finding material | File handling and pricing | Source |
+| --- | --- | --- | --- |
+| ClipKnife · Windows | Find a timecoded shot by text or image, or a passage by locally transcribed dialogue | Indexes original paths. Regional one-time license. | [Visual search](https://clipknife.net/scenes/search-video-content/) |
+| Eagle · Windows / macOS | Collect design references, organize by tags, find similar images and preview videos | Copies imports into an Eagle library by default. One-time license. | [Eagle import guide](https://en.eagle.cool/support/article/how-to-import-files-into-eagle-without-copying-the-original-files) |
+| Billfish · Windows / macOS | Find design assets by image content, similarity and tags | Supports copying, moving or indexing imports. Free personal option. | [Product site, in Chinese](https://www.billfish.cn/) · [Import comparison, in Chinese](https://clipknife.cn/compare/billfish/) |
+| VideoButler (影库管家) · Windows | Search a media collection or jump to a line in attached subtitles | Scans existing media folders. CNY 99 one-time. | [Product manual, in Chinese](http://www.fire-tu.com/help.html) |
+| Feiniu Seek · fnOS / NAS | Review NAS project media. The Team plan can locate a visual match at a specific time in a video. | Free personal tier. Team was listed at CNY 299 per year on promotion. | [Features](https://fnnas.cn/seek) · [Plans](https://fnnas.cn/seek-price) |
+| ShotAI · Windows / macOS | Find shots by description after AI analysis, then review the source footage | Keeps originals locally. Indexing is billed per minute and search per query. | [Features and pricing](https://www.shotai.io/en#pricing) |
 
-Report problems through [GitHub Issues](https://github.com/qianqianhaiou/ClipKnife/issues). Include the app and Windows versions, relevant hardware, reproduction steps, expected and actual behavior, and redacted diagnostics where useful.
+## Feedback and documentation
 
-Do not post API keys, activation credentials, private media or unredacted personal paths in public issues.
+For a bug report, include the app and Windows versions, steps to reproduce, and what you expected and observed. Redact private paths, credentials and model keys from public attachments. Purchase and license questions can go directly to support. [GitHub Issues](https://github.com/qianqianhaiou/ClipKnife/issues) · [Email support](mailto:support@clipknife.vip)
+
+To work on the documentation, start with the [English source guide](./locales/en/README.md), [English release notes](./locales/en/content/changelog/) or [Chinese manual source](./docs/content/manual.md). The regional deployment guide covers building, publishing and rollback. [Deployment guide (Chinese)](./deploy/README.md)

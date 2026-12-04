@@ -5,7 +5,7 @@
     "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
     "description": "素刀 2.12.2 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
     "source": "docs/content/manual.md",
-    "reviewedAt": "2026-11-27"
+    "reviewedAt": "2026-12-04"
   },
   {
     "route": "faq",
@@ -13,7 +13,7 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-12-03"
+    "reviewedAt": "2026-12-04"
   },
   {
     "route": "guide/video-asset-management",

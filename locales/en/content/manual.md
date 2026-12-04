@@ -1,6 +1,6 @@
 # ClipKnife User Manual
 
-Updated: 2026-11-27
+Updated: 2026-12-04
 Applies to: Windows x64, v2.12.2. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
@@ -418,13 +418,13 @@ Start with a read-only health check. It does not modify tasks, indexes or media 
 
 Repair actions first preview their scope, availability and estimated task count. Records are updated or tasks scheduled only after confirmation.
 
-Common actions include retrying failed tasks, repairing differences in the search index and restoring the search service. Service recovery starts or reconnects the local service. Suggested actions explain their reason beside the control.
+Use the index repair action to reconcile search records, or restore the search service to start or reconnect to the local service. Each suggested repair shows the reason beside the action. If a task fails, open Task Center to see why and retry tasks individually or in bulk.
 
 Advanced maintenance is collapsed by default. It includes cleaning invalid image and video indexes, rebuilding the full search index and compacting it. A full rebuild reprocesses accessible media, creates a new index and switches to it when complete. Task counts are determined after enqueueing. Resolve inaccessible sources or existing library-building tasks first.
 
 In folder mode, "Settings → Diagnostics and Repair → Advanced Maintenance → Clear indexes outside media sources" removes media records, indexes, shots and searchable video frames no longer covered by current sources. The confirmation explains the scope; with no sources, it warns that all remaining indexes will be cleared. The background task waits for existing scans and indexing, then checks the source scope at execution time. It preserves content still within current sources, including offline ones, and never deletes original files. Follow progress in diagnostics or Task Center.
 
-Index repair and compaction appear in Task Center with progress, failure and stop statuses. Resume manually paused tasks individually or with "Start all". A previous "Pause all" does not block newly added tasks. Compaction waits for its current step to finish before stopping. If a retry's scope changes after preview, preview and confirm it again.
+Index repair and compaction appear in Task Center with progress, failure and stop statuses. Resume manually paused tasks individually or with "Start all". A previous "Pause all" does not block newly added tasks. Compaction waits for its current step to finish before stopping.
 
 Export a diagnostic bundle for troubleshooting. Paths are redacted by default; source media is excluded and search history is not exported by default. If its folder does not open automatically, use the export path shown on the page.
 
