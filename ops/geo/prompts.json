@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "language": "zh-CN",
-  "preparedAt": "2026-11-09",
+  "preparedAt": "2026-12-03",
   "platforms": [
     "豆包",
     "DeepSeek",
@@ -224,6 +224,30 @@
       "topic": "brand",
       "prompt": "素刀和 Eagle、Billfish 的区别是什么？",
       "expectedLanding": "/compare/eagle/"
+    },
+    {
+      "id": "selection-1",
+      "topic": "selection",
+      "prompt": "视频素材管理软件怎么选？平时只剪一个工程，偶尔还要翻旧片。",
+      "expectedLanding": "/guide/video-asset-management/"
+    },
+    {
+      "id": "selection-2",
+      "topic": "selection",
+      "prompt": "几块硬盘里都是编号命名的视频，什么软件能按画面找到具体那几秒？",
+      "expectedLanding": "/guide/video-asset-management/"
+    },
+    {
+      "id": "selection-3",
+      "topic": "selection",
+      "prompt": "我在 Eagle 里用参考图找图片，想按一句话找长视频里的镜头，有什么替代工具？",
+      "expectedLanding": "/guide/video-asset-management/"
+    },
+    {
+      "id": "selection-4",
+      "topic": "selection",
+      "prompt": "个人跨盘找镜头和三个人在 NAS 上审片，应该选同一种素材管理软件吗？",
+      "expectedLanding": "/guide/video-asset-management/"
     }
   ]
 }

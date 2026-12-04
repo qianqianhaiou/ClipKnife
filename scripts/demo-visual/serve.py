@@ -7,14 +7,16 @@ from urllib.parse import urlsplit, parse_qs
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=41387, choices=[41387, 41388])
+parser.add_argument("--edition", choices=["cn", "global"], default="cn")
 parser.add_argument("--fail-module", action="store_true")
 parser.add_argument("--fail-style", action="store_true")
 args = parser.parse_args()
+DOCS = ROOT / ("docs-global" if args.edition == "global" else "docs")
 
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *arguments, **kwargs):
-        super().__init__(*arguments, directory=str(ROOT / "docs"), **kwargs)
+        super().__init__(*arguments, directory=str(DOCS), **kwargs)
 
     def do_GET(self):
         parsed = urlsplit(self.path)
@@ -27,7 +29,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = Path(self.translate_path(self.path)).resolve()
         if path.is_dir():
             path /= "index.html"
-        if (ROOT / "docs").resolve() in path.parents and path.suffix == ".html" and path.is_file() and "qa" in parse_qs(parsed.query):
+        if DOCS.resolve() in path.parents and path.suffix == ".html" and path.is_file() and "qa" in parse_qs(parsed.query):
             html = path.read_text(encoding="utf-8")
             # Register error capture before the production entry executes.
             html = html.replace("<head>", '<head><script src="/__demo-qa.js"></script>', 1)

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>素材不搬家：原地索引的素材管理软件有哪些？ — 素刀</title>
+  <meta name="description" content="比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/blog/index-without-moving-files/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="素材不搬家：原地索引的素材管理软件有哪些？ — 素刀" />
+  <meta property="og:description" content="比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。" />
+  <meta property="og:url" content="https://clipknife.cn/blog/index-without-moving-files/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/blog/index-without-moving-files/#page",
+      "url": "https://clipknife.cn/blog/index-without-moving-files/",
+      "name": "素材不搬家：原地索引的素材管理软件有哪些？",
+      "headline": "素材不搬家：原地索引的素材管理软件有哪些？",
+      "description": "比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-04",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/blog/index-without-moving-files/",
+      "hasPart": {
+        "@id": "https://clipknife.cn/blog/index-without-moving-files/#faq"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://clipknife.cn/blog/index-without-moving-files/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "原地索引会修改我的文件吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "素刀扫描已有文件夹时只读取素材，不改写、移动或重命名原片。整理分组也保留原路径。其他工具如果提供写回照片标签或批量改名，这些操作会改动文件，使用前应单独确认。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "移动硬盘拔掉后还能搜索吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。把移动硬盘上的文件夹添加为素刀素材源，并在本机完成索引后，拔盘仍可查找库中可用的记录，查看已有的分镜时间码和本机保留的预览图。播放原片、导出片段或补建预览时需要接回硬盘。如果索引也在拔掉的盘上，要先接盘才能检索。使用共享库时，共享端需要在线。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "素刀的索引存在哪里？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "默认保存在本机的应用数据目录。素材路径和分镜等记录保存在 SQLite 数据库，画面检索使用的向量索引和预览缓存也占用本机空间。高级初始化时可指定索引位置，建库后可在“系统设置 → 数据与备份”中迁移应用数据，原片仍留在素材盘上。应用数据迁移说明"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "素材不搬家",
+          "item": "https://clipknife.cn/blog/index-without-moving-files/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page selection-guide">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%8E%9F%E5%9C%B0%E7%B4%A2%E5%BC%95%E5%92%8C%E5%AF%BC%E5%85%A5%E5%A4%8D%E5%88%B6%E6%80%8E%E4%B9%88%E9%80%89">原地索引和导入复制怎么选</a>
+<a class="toc-link toc-level-2" href="#%E5%85%AB%E6%AC%BE%E5%B7%A5%E5%85%B7%E6%80%8E%E6%A0%B7%E6%8E%A5%E5%85%A5%E5%8E%9F%E6%96%87%E4%BB%B6">八款工具怎样接入原文件</a>
+<a class="toc-link toc-level-2" href="#%E7%BB%99%E5%B7%B2%E6%9C%89%E7%B4%A0%E6%9D%90%E7%9B%98%E5%BB%BA%E7%B4%A2%E5%BC%95">给已有素材盘建索引</a>
+<a class="toc-link toc-level-2" href="#faq">FAQ</a>
+<a class="toc-link toc-level-3" href="#%E5%8E%9F%E5%9C%B0%E7%B4%A2%E5%BC%95%E4%BC%9A%E4%BF%AE%E6%94%B9%E6%88%91%E7%9A%84%E6%96%87%E4%BB%B6%E5%90%97">原地索引会修改我的文件吗？</a>
+<a class="toc-link toc-level-3" href="#%E7%A7%BB%E5%8A%A8%E7%A1%AC%E7%9B%98%E6%8B%94%E6%8E%89%E5%90%8E%E8%BF%98%E8%83%BD%E6%90%9C%E7%B4%A2%E5%90%97">移动硬盘拔掉后还能搜索吗？</a>
+<a class="toc-link toc-level-3" href="#%E7%B4%A0%E5%88%80%E7%9A%84%E7%B4%A2%E5%BC%95%E5%AD%98%E5%9C%A8%E5%93%AA%E9%87%8C">素刀的索引存在哪里？</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / 素材不搬家</p>
+      <p class="doc-review">更新日期 <time datetime="2026-12-04">2026-12-04</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/blog/index-without-moving-files.md" data-doc-prerendered="true" data-doc-source-sha256="cd5a45ff74a040508475eb1fe1238d3b58cd02c08aa7e697f605b721eab9da49">
+<h1 id="素材不搬家原地索引的素材管理软件有哪些">素材不搬家：原地索引的素材管理软件有哪些？</h1>
+<p>原地索引也叫非侵入式素材管理。软件不搬动原文件，只扫描已有文件夹，把路径、缩略图和可搜索的信息存进索引。你省下了复制整套素材的空间，仍需为索引留出容量，尤其是长视频的分镜图和搜索向量。</p>
+<p>想在旧拍摄盘里找镜头，Windows 上的素刀可以按画面找到分镜时间码，ClipCatalog 可以查一条视频存在哪块盘。Mac 上的 Focus 付费版可以按对白找片段，NeoFinder 适合给整盘素材编目。以照片为主的用户，可以用 digiKam 管理现有相册目录。</p>
+<h2 id="原地索引和导入复制怎么选">原地索引和导入复制怎么选</h2>
+<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">关心的问题</th><th scope="col">原地索引</th><th scope="col">导入复制</th></tr></thead><tbody>
+<tr><td>磁盘占用</td><td>保留一份原片，另外存索引、缩略图等数据。</td><td>原片留在原处，资源库还要存一份完整副本及其索引。</td></tr>
+<tr><td>外接硬盘拔掉后</td><td>本机若留有可用索引，可以先找文件在哪块盘。看原片时要接回硬盘。</td><td>只要存放资源库的盘还连着，就可以打开已复制的文件。</td></tr>
+<tr><td>原目录有更新</td><td>支持文件夹监听的工具可以发现变化，其他情况要重新扫描或关联新路径。</td><td>改动原文件通常不会更新库内副本。需要同步时，先确认工具是否支持更新已有副本。</td></tr>
+<tr><td>适合谁</td><td>已经按项目整理好硬盘、需要跨盘找镜头，或要保留剪辑工程路径的人。</td><td>从不同来源挑选素材、希望集中整理并携带一份独立资源库的人。</td></tr>
+</tbody></table>
+<h2 id="八款工具怎样接入原文件">八款工具怎样接入原文件</h2>
+<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">工具</th><th scope="col">文件存在哪里</th><th scope="col">适用场景与使用条件</th></tr></thead><tbody>
+<tr><td>素刀（ClipKnife）</td><td>在 Windows x64 上把本地硬盘、移动硬盘或有权访问的 NAS 文件夹设为素材源，原文件保留在原处。</td><td>视频完成画面索引后，可按描述找到分镜和起止时间码。查采访台词要先开启视频语音转写并等它完成。<a href="../../scenes/search-video-content/#blue-truck">分镜检索实例</a> · <a href="../../scenes/share-media-on-lan/">NAS 接入</a></td></tr>
+<tr><td>Eagle</td><td>导入时把文件复制进 Eagle 资源库。官方帮助说明，目前没有切换为原路径引用的选项。</td><td>适合想独立整理一套参考素材的人。估算库容量时要计入素材副本。<a href="https://cn.eagle.cool/support/article/does-eagle-support-index-mode-import-or-file-references">Eagle 导入说明</a></td></tr>
+<tr><td>Billfish</td><td>本地资源库提供复制、剪切和索引。想用引用模式、避免存两份素材，导入前要确认选中“索引”。</td><td>适合从不同硬盘集中查找设计素材。改名或移动文件后，可能需要重新指定路径。<a href="https://meta.appinn.net/t/topic/31709">开发者的导入示例</a></td></tr>
+<tr><td>Focus</td><td>在 Mac 或 Windows 上直接打开素材文件夹、SD 卡或已挂载的网络盘。</td><td>免费版可以浏览和播放原片。Personal 和 Pro 可以建立本地索引，按对白或画面查找视频片段。<a href="https://use-focus.com/press">Focus 版本与功能</a></td></tr>
+<tr><td>ClipCatalog</td><td>在 Windows 上扫描现有视频文件夹，把目录保存在电脑上。</td><td>轮换多块拍摄盘时，可在拔盘后查找并挑选已编目的片段，取原文件时再接盘。<a href="https://clipcatalogpro.com/features/external-drives">外接硬盘检索</a></td></tr>
+<tr><td>Daminion</td><td>在 Windows 客户端导入时选择不复制文件，即可按现有路径编目。也可选择复制到指定文件夹。</td><td>团队已有共享文件夹时，选用服务器及成员都能访问的路径。<a href="https://daminion.net/docs/importing/">导入选项</a> · <a href="https://daminion.net/docs/installation/system-requirements/">系统要求</a></td></tr>
+<tr><td>NeoFinder</td><td>在 Mac 上给整块磁盘或指定文件夹编目，目录文件单独保存。</td><td>适合按名称、日期和媒体信息查找归档盘。磁盘内容变动后可更新该盘的目录。<a href="https://www.cdfinder.de/guide/3/cataloging.html">NeoFinder 编目说明</a></td></tr>
+<tr><td>digiKam</td><td>把原有照片目录设为相册根目录，可选本地、可移动介质或已挂载的网络共享。</td><td>适合在 Windows、macOS 或 Linux 上整理已有照片。可在设置中开启相册变化监听。<a href="https://docs.digikam.org/en/setup_application/collections_settings.html">digiKam 集合设置</a></td></tr>
+</tbody></table>
+<h2 id="给已有素材盘建索引">给已有素材盘建索引</h2>
+<ol>
+<li><strong>给索引留空间。</strong> 先选一个有代表性的项目文件夹建库，查看缩略图、分镜和向量索引实际占用多少，再决定索引放在哪块盘。原片仍需单独备份。</li>
+<li><strong>换路径后检查旧记录。</strong> 移动、重命名或更换盘符后，旧结果可能打不开。先确认新路径可访问，再重新关联或扫描对应文件夹。在素刀里，单独添加的文件需要重新选择添加。</li>
+<li><strong>拔盘前试一次搜索。</strong> 等索引完成，搜一个熟悉的镜头，记下文件名和时间码。安全弹出硬盘后，用同一句话再搜一次，可确认这套工具在离线时能显示哪些记录和预览。</li>
+</ol>
+<h2 id="faq">FAQ</h2>
+<h3 id="原地索引会修改我的文件吗">原地索引会修改我的文件吗？</h3>
+<p>素刀扫描已有文件夹时只读取素材，不改写、移动或重命名原片。整理分组也保留原路径。其他工具如果提供写回照片标签或批量改名，这些操作会改动文件，使用前应单独确认。</p>
+<h3 id="移动硬盘拔掉后还能搜索吗">移动硬盘拔掉后还能搜索吗？</h3>
+<p>可以。把移动硬盘上的文件夹添加为素刀素材源，并在本机完成索引后，拔盘仍可查找库中可用的记录，查看已有的分镜时间码和本机保留的预览图。播放原片、导出片段或补建预览时需要接回硬盘。如果索引也在拔掉的盘上，要先接盘才能检索。使用共享库时，共享端需要在线。</p>
+<h3 id="素刀的索引存在哪里">素刀的索引存在哪里？</h3>
+<p>默认保存在本机的应用数据目录。素材路径和分镜等记录保存在 SQLite 数据库，画面检索使用的向量索引和预览缓存也占用本机空间。高级初始化时可指定索引位置，建库后可在“系统设置 → 数据与备份”中迁移应用数据，原片仍留在素材盘上。<a href="../../manual/#迁移应用数据目录">应用数据迁移说明</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">隐私政策</a><a href="../../about/">关于素刀</a>
+    <a href="../../terms/">服务条款</a><a href="../../refund/">退款说明</a><a href="../../acceptable-use/">可接受使用政策</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

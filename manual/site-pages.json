@@ -13,7 +13,23 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-11-27"
+    "reviewedAt": "2026-12-03"
+  },
+  {
+    "route": "guide/video-asset-management",
+    "label": "视频素材管理软件选型",
+    "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀",
+    "description": "按剪辑工程内查找、跨硬盘找旧镜头、团队 NAS 审片三种任务比较视频素材管理软件。逐项查看能搜什么、结果定位到文件还是片段，以及索引、插件、套餐和授权条件。",
+    "source": "docs/content/guide/video-asset-management.md",
+    "reviewedAt": "2026-12-04"
+  },
+  {
+    "route": "blog/index-without-moving-files",
+    "label": "素材不搬家",
+    "title": "素材不搬家：原地索引的素材管理软件有哪些？ — 素刀",
+    "description": "比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。",
+    "source": "docs/content/blog/index-without-moving-files.md",
+    "reviewedAt": "2026-12-04"
   },
   {
     "route": "download",
@@ -109,7 +125,7 @@
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
     "description": "按实际任务了解素刀：搜索视频画面和说话内容、查找相似图片、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-11-27"
+    "reviewedAt": "2026-12-03"
   },
   {
     "route": "scenes/search-video-dialogue",
@@ -133,7 +149,7 @@
     "title": "如何管理分散在多块硬盘的素材 — 素刀素材源",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
-    "reviewedAt": "2026-11-16"
+    "reviewedAt": "2026-12-04"
   },
   {
     "route": "scenes/share-media-on-lan",

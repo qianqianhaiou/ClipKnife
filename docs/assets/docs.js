@@ -17,6 +17,8 @@
   // Preserve shared links when user-facing section titles change.
   const legacyAnchors = {
     '素刀-需要联网吗': 'clipknife-需要联网吗',
+    '素刀免费吗是买断还是订阅': '素刀如何收费需要手动获取激活码吗',
+    'is-clipknife-free-is-it-a-one-time-purchase-or-a-subscription': 'how-much-does-clipknife-cost-do-i-need-to-obtain-an-activation-code-manually',
     '一次性导入与单个素材移除': '一次性导入与单个素材移除（v2.6.0）',
     '从素材库移除会删除原文件吗还能在软件中删除原始素材吗': '从素材库移除与永久删除原文件有什么区别',
     '素刀使用手册': 'clipknife-使用手册',
@@ -137,7 +139,7 @@
         const text = heading[2].trim();
         const id = slugify(text);
         const sourceId = headingIds[toc.length] || id;
-        const aliases = new Set([sourceId, legacyAnchors[sourceId]].filter(alias => alias && alias !== id));
+        const aliases = new Set([sourceId, legacyAnchors[sourceId], legacyAnchors[id]].filter(alias => alias && alias !== id));
         for (const alias of aliases) html.push(`<span class="anchor-alias" aria-hidden="true" id="${escapeHtml(alias)}"></span>`);
         html.push(`<h${level} id="${escapeHtml(id)}">${renderInline(text)}</h${level}>`);
         toc.push({ level, text, id });

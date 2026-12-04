@@ -56,6 +56,15 @@ test('English renderer localizes table accessibility and missing image captions'
   assert.match(renderMarkdown(markdown).html, /内容表格，可横向滚动/);
 });
 
+test('the English pricing answer retains previously linked Chinese and English questions', () => {
+  const html = prepareEnglishDocument(fs.readFileSync(path.join(root, 'docs/faq/index.html'), 'utf8'), 'faq/index.html');
+  const maybeHeading = html.match(/((?:<span class="anchor-alias"[^>]*><\/span>\s*)+)<h2 id="is-clipknife-free-is-it-a-one-time-purchase-or-a-subscription"/);
+  assert.ok(maybeHeading);
+  for (const id of ['素刀如何收费需要手动获取激活码吗', 'how-much-does-clipknife-cost-do-i-need-to-obtain-an-activation-code-manually']) {
+    assert.ok(maybeHeading[1].includes('id="' + id + '"'), id);
+  }
+});
+
 test('a failed image in an English prerendered document shows an English recovery message', () => {
   let fail;
   let placeholder;

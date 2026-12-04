@@ -30,4 +30,4 @@
 
 [系统与硬件要求](../requirements/) · [联网与隐私](../privacy/) · [下载素刀](../download/)
 
-选型时也可阅读[素刀与 Eagle 的对比](../compare/eagle/)和[素刀与 Billfish 的对比](../compare/billfish/)。
+[视频素材管理软件怎么选？](../guide/video-asset-management/) 按工程内剪辑、跨硬盘找镜头和 NAS 团队审片比较工具。也可单独查看[素刀与 Eagle](../compare/eagle/)或[素刀与 Billfish](../compare/billfish/)。

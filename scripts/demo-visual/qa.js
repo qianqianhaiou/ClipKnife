@@ -135,7 +135,44 @@
       check('all runtime rendering resources are local', performance.getEntriesByType('resource').filter(entry => /\.(?:js|css)(?:\?|$)/.test(entry.name)).every(entry => new URL(entry.name).origin === location.origin));
       const focus = $('.skip-link') || $('main a');
       if (focus) { focus.focus(); check('keyboard target accepts focus', document.activeElement === focus); focus.blur(); }
-      const captureTop = scenario === 'geo-bottom' ? document.documentElement.scrollHeight - innerHeight : 0;
+      const lastScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      let captureTop = scenario === 'geo-bottom' ? lastScroll : 0;
+      if (scenario === 'geo-index-entry') {
+        const links = $('.comparison-footnotes .comparison-links');
+        check('homepage links to the in-place indexing article', Boolean($('a[href="blog/index-without-moving-files/"]', links)));
+        links.scrollIntoView({ block: 'center', behavior: 'instant' });
+        captureTop = scrollY;
+        check('all comparison links fit the viewport', $$('a', links).every(link => {
+          const bounds = link.getBoundingClientRect();
+          return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth + 1;
+        }));
+      }
+      const tableSelector = { 'geo-selection': '.doc-content table', 'geo-indexing': '.doc-content table:nth-of-type(2)' }[scenario];
+      if (tableSelector || scenario === 'geo-shot') {
+        const target = $(tableSelector || '#blue-truck');
+        check('requested guide section exists', Boolean(target));
+        check('page fits the viewport', document.documentElement.scrollWidth <= innerWidth + 1);
+        if (tableSelector) {
+          target.focus();
+          check('comparison table can be focused and scrolled independently', document.activeElement === target &&
+            (target.scrollWidth <= target.clientWidth || getComputedStyle(target).overflowX === 'auto'));
+          if (innerWidth <= 640 && target.scrollWidth > target.clientWidth) {
+            const name = target.querySelector('tbody td');
+            const start = name.getBoundingClientRect().left;
+            target.scrollLeft = target.scrollWidth;
+            check('tool names stay visible beside the last column', target.scrollLeft > 0 &&
+              Math.abs(name.getBoundingClientRect().left - start) <= 2);
+            target.scrollLeft = 0;
+          }
+          target.blur();
+          captureTop = Math.max(0, Math.min(lastScroll, Math.round(scrollY + target.getBoundingClientRect().top - 80)));
+        } else {
+          target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          check('linked shot heading clears the document header',
+            target.getBoundingClientRect().top >= $('.doc-header').getBoundingClientRect().bottom);
+          captureTop = scrollY;
+        }
+      }
       window.scrollTo({ top: captureTop, behavior: 'instant' });
       await until(() => Math.abs(scrollY - captureTop) <= 1, 'capture scroll position settles');
       await pause(350);

@@ -798,6 +798,7 @@ body {
 .guide-page .doc-nav a { white-space:nowrap; padding:8px 0; }
 .guide-page .doc-content { color:#d6d6d6; font-size:16px; line-height:1.9; }
 .guide-page .doc-content h1 { font-size:clamp(30px,3.5vw,48px); line-height:1.3; letter-spacing:-.025em; }
+.selection-guide .doc-content h1 { text-wrap:balance; }
 .guide-page .doc-content h2 { margin-top:42px; font-size:clamp(23px,2.4vw,29px); line-height:1.4; }
 .guide-page .doc-content h3 { font-size:20px; }
 .guide-page .toc-link, .guide-page .doc-kicker, .guide-page .doc-sidebar-title { color:#aaa; }
@@ -808,6 +809,9 @@ body {
 .doc-content th, .doc-content td { padding:14px; border:1px solid #303030; min-width:150px; text-align:left; vertical-align:top; }
 .doc-content th { color:#fff; background:#17181B; font-weight:650; }
 .doc-content td { background:#101113; }
+.doc-content :is(#blue-truck, #search-to-edit) { scroll-margin-top:84px; }
+#blue-truck .doc-image > a { display:block; cursor:zoom-in; }
+#blue-truck .doc-image > a:focus-visible { outline:2px solid #F95106; outline-offset:-2px; }
 .doc-content ul { list-style:disc; }
 .doc-content ol { list-style:decimal; }
 .anchor-alias { display:block; scroll-margin-top:150px; }
@@ -816,11 +820,23 @@ body {
 .skip-link { position:fixed; top:8px; left:16px; z-index:100; transform:translateY(-150%); background:#17181B; color:#fff; padding:12px; border:1px solid #F95106; }
 .skip-link:focus { transform:none; }
 @media(max-width:860px) {
+  .doc-content :is(#blue-truck, #search-to-edit) { scroll-margin-top:128px; }
   .guide-page .doc-header { position:relative; gap:8px; }
   .guide-page .doc-nav { gap:0 18px; overflow:visible; font-size:13px; }
   .guide-page .doc-shell { padding-top:24px; }
   .guide-page .doc-sidebar { margin-bottom:24px; }
   .guide-page .doc-content h1, .guide-page .doc-content h2, .guide-page .doc-content h3 { scroll-margin-top:16px; }
+}
+
+@media(max-width:640px) {
+  .selection-guide .doc-content :is(th, td):first-child {
+    position:sticky;
+    left:0;
+    min-width:104px;
+    width:104px;
+    background:#17181B;
+    box-shadow:1px 0 #303030;
+  }
 }
 
 .guide-page .doc-content a[href$="_x64-setup.exe"] { display:inline-flex; padding:12px 20px; border-radius:8px; background:#F95106; color:#fff; font-weight:650; text-decoration:none; }

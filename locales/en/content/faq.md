@@ -1,6 +1,6 @@
 # ClipKnife FAQ
 
-Updated: 2026-11-27
+Updated: 2026-12-03
 Applies to: Windows x64, v2.12.2. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
@@ -9,9 +9,11 @@ No. It has no expiry date and needs no online revalidation or periodic renewal a
 
 Licenses are bound to the device and its local key. Contact support to apply again if credentials are lost or the device changes. Remote models, external media and component downloads still need network access when used. See [offline licensing steps](../manual/#离线许可).
 
-## How much does ClipKnife cost? Do I need to obtain an activation code manually?
+## Is ClipKnife free? Is it a one-time purchase or a subscription?
 
-The international edition costs USD 20.00 as a one-time purchase through Creem. The China edition is sold separately on clipknife.cn through Alipay for a limited-time price of CNY 49. Its regular price is CNY 99. Each edition offers one free seven-day trial per device. Trial activation is automatic; you do not need to obtain or enter a code manually. Online activation and online license verification require internet access. Purchase each edition from its corresponding website: orders and licenses do not transfer between regions. Check the [purchase page](../purchase/) for current availability and the [download page](../download/) for the current version and installer.
+Each device can try ClipKnife online free for seven days in each region. To continue after the trial, pay once for a perpetual license with no recurring charge. The international edition costs USD 20.00 through Creem. The China edition is sold separately through Alipay for a limited-time price of CNY 49. Its regular price is CNY 99. Orders and licenses are specific to each region. Check your region’s [purchase page](../purchase/) for the current price and availability.
+
+Install ClipKnife from the [download page](../download/). The online trial activates automatically without an activation code. Online activation and online license checks need an internet connection.
 
 ## How is the seven-day trial measured? Can reinstalling grant another trial?
 
@@ -31,13 +33,11 @@ Online activation, online license verification, update checks, notifications and
 
 ## Will my media be uploaded?
 
-Local library building, search, shot detection and transcription do not upload original media to ClipKnife's public service. Files remain on your computer, and diagnostic bundles do not copy source media by default.
-
-Diagnostic bundles are for troubleshooting. They redact paths by default, exclude source media and do not export search history by default.
+Local library building, search, shot detection and transcription do not upload original media to ClipKnife’s public service. If you enable an external vision API, ClipKnife sends selected images or sampled video frames to the provider you configure when you use that feature.
 
 After you enable LAN sharing and pair devices, search terms go to the host you select. Shared-library image search also sends the query image you explicitly choose; temporary query files are removed after processing. The host provides authorized devices with results, shots, subtitles, thumbnails, previews and on-demand originals from selected sources. Transfers stay between LAN devices without passing through ClipKnife's public service. Sharing is off by default; you can turn it off or revoke connections at any time.
 
-If you enable an external vision API, selected images or sampled video frames are sent to your configured provider. See the [connectivity and privacy notice](../privacy/en/) for the separate local, LAN and external-model boundaries.
+Diagnostic bundles are for troubleshooting. They redact paths by default, exclude source media and leave out search history by default. See the [connectivity and privacy notice](../privacy/en/) for details.
 
 ## Must every computer index the same NAS media?
 

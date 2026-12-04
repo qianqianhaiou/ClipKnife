@@ -85,4 +85,10 @@ test('search scene provides reproducible steps and labels query examples without
   assert.ok(html.includes('只读素材共享'));
   assert.ok(!html.includes('单人工具，不做多人协作'));
   assert.ok(!html.includes('找出本地所有相似画面'));
+  const example = html.match(/<section id="blue-truck">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(example, 'The selection guide links directly to the documented query');
+  for (const evidence of ['蓝色卡车', '镜头 945 · 00:32:27–00:32:29', '镜头 946 · 00:32:29–00:32:31',
+    '../../assets/manual/04-smart-search.png', '../../assets/manual/05-video-scenes.png', 'href="#search-to-edit"']) {
+    assert.ok(example.includes(evidence), evidence);
+  }
 });

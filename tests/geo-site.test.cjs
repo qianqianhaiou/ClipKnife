@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 61 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
+test('all 63 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 61);
-  assert.equal(result.reachable, 61);
+  assert.equal(result.pages, 63);
+  assert.equal(result.reachable, 63);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 61, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 63, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 
@@ -63,11 +63,12 @@ test('legacy migration preserves nested paths, queries and fragments without red
   assert.throws(() => destination('www.clipknife.cn', '//evil.test'), /Invalid legacy path/);
 });
 
-test('measurement kit contains 36 distinct prompts and no invented observations', () => {
+test('measurement kit includes category questions and preserves the original prompt groups', () => {
   const data = JSON.parse(read('ops/geo/prompts.json'));
-  assert.equal(data.prompts.length, 36);
-  assert.equal(new Set(data.prompts.map(item => item.prompt)).size, 36);
-  assert.equal(new Set(data.prompts.map(item => item.id)).size, 36);
+  assert.equal(data.prompts.length, 40);
+  assert.equal(new Set(data.prompts.map(item => item.prompt)).size, 40);
+  assert.equal(new Set(data.prompts.map(item => item.id)).size, 40);
+  assert.equal(data.prompts.filter(item => item.topic === 'selection' && item.expectedLanding === '/guide/video-asset-management/').length, 4);
   assert.equal(data.prompts.filter(item => item.topic === 'brand').length, 8);
   for (const item of data.prompts) assert.ok(fs.existsSync(path.join(root, 'docs', item.expectedLanding, 'index.html')));
   assert.equal(read('ops/geo/observations.csv').trim().split('\n').length, 1);

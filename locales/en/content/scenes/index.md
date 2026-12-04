@@ -30,4 +30,4 @@ The current version, 2.12.2, runs on Windows x64 and requires at least 16 GB of 
 
 [System and hardware requirements](../requirements/) · [Connectivity and privacy](../privacy/en/) · [Download ClipKnife](../download/)
 
-You can also read the [ClipKnife and Eagle comparison](../compare/eagle/) and the [ClipKnife and Billfish comparison](../compare/billfish/).
+The [video asset management software guide](../guide/video-asset-management/) compares searching one project, finding shots across drives and reviewing footage on a team NAS. Detailed comparisons are also available in Chinese for [ClipKnife and Eagle](../compare/eagle/) and [ClipKnife and Billfish](../compare/billfish/).

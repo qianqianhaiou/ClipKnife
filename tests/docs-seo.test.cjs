@@ -79,6 +79,58 @@ test('robots permits public documents and rendering resources', () => {
   assert.ok(rules.includes('Sitemap: https://clipknife.cn/sitemap.xml'));
 });
 
+test('the category guide is a static article with sources for each comparison and a link to the documented search', () => {
+  const route = 'guide/video-asset-management/';
+  const html = read(route + 'index.html');
+  const article = jsonLd(html).find(item => item['@type'] === 'Article');
+  assert.equal(article?.mainEntityOfPage, 'https://clipknife.cn/' + route);
+  assert.ok(html.includes('<h1 id=') && html.includes(article.headline));
+  assert.match(read('index.html'), /href="guide\/video-asset-management\/"/);
+  assert.match(read('scenes/index.html'), /href="\.\.\/guide\/video-asset-management\/"/);
+  const table = html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+  assert.ok(table);
+  const rows = [...table.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(match => match[1]);
+  for (const [name, source] of [['剪映', 'www.jianying.com'], ['Premiere', 'helpx.adobe.com'],
+    ['ClipKnife', '../../scenes/search-video-content/#blue-truck'], ['Eagle', 'cn.eagle.cool'],
+    ['Serpent', 'github.com/dolag233/Serpent'], ['Seek', 'www.fnnas.net']]) {
+    assert.ok(rows.some(row => row.includes(name) && row.includes(source)), name + ' needs its source in the table');
+  }
+});
+
+test('the in-place indexing article has sourced comparisons and three visible FAQ answers in each edition', () => {
+  const { transformText } = require('../scripts/build-regions.cjs');
+  const { readFacts } = require('../scripts/site-facts.cjs');
+  const facts = readFacts();
+  const route = 'blog/index-without-moving-files/';
+  const file = route + 'index.html';
+  const chinese = read(file);
+  const english = transformText(chinese, file, 'global', facts, facts.globalDownloadUrl);
+  assert.ok(read('index.html').includes('href="' + route + '"'));
+  for (const referrer of ['scenes/manage-multiple-drives/', 'guide/video-asset-management/']) {
+    assert.ok(read(referrer + 'index.html').includes('href="../../' + route));
+  }
+  for (const [html, origin, lang] of [[chinese, 'https://clipknife.cn/', 'zh-CN'], [english, 'https://clipknife.net/', 'en']]) {
+    const entities = jsonLd(html);
+    const article = entities.find(entity => entity['@type'] === 'Article');
+    const faq = entities.find(entity => entity['@type'] === 'FAQPage');
+    assert.equal(article.mainEntityOfPage, origin + route);
+    assert.equal(article.inLanguage, lang);
+    assert.ok(html.includes('<time datetime="' + article.dateModified + '">'));
+    assert.equal(faq['@id'], article.hasPart['@id']);
+    assert.equal(faq.inLanguage, lang);
+    const body = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)[1];
+    assert.equal([...body.matchAll(/<table\b/g)].length, 2);
+    const toolsTable = [...body.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)][1][1];
+    const rows = [...toolsTable.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(match => match[1]);
+    for (const name of ['ClipKnife', 'Eagle', 'Billfish', 'Focus', 'ClipCatalog', 'Daminion', 'NeoFinder', 'digiKam']) {
+      assert.ok(rows.some(row => row.includes(name) && row.includes('<a href=')), name);
+    }
+    const answers = [...body.split('<h2 id="faq">FAQ</h2>')[1].matchAll(/<h3\b[^>]*>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)];
+    assert.equal(answers.length, 3);
+    assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), answers.map(([, question, answer]) => [question, answer.replace(/<[^>]*>/g, '')]));
+  }
+});
+
 test('SEO-edited pages retain the optimization date in sitemap and scene metadata', () => {
   const entries = new Map([...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)]
     .map((match) => [match[1].match(/<loc>([^<]+)<\/loc>/)[1], match[1].match(/<lastmod>([^<]+)<\/lastmod>/)[1]]));

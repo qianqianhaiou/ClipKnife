@@ -1,9 +1,9 @@
 {
   "content/manual.md": "daf399099ce58dd043a47f64da25cedffb4a16dd21695bd846d1c70ed7a277b0",
-  "content/faq.md": "ba98748c66260b563ce630073d14edc61f8c0ad3133a0c524f767437a9ba20f3",
+  "content/faq.md": "8204eee1722382c8417bfcd04d3ec256dbabb231c2a486812e4e5ee38208f5a4",
   "content/scenes/find-similar-images.md": "e5aa08ec5ace868538c27bd558436a30ef115d7a6f4c974ae95cf1365321ce5a",
-  "content/scenes/index.md": "df6789cdffeea4057534ed4898b77a16c5b423f6ab4c64f19ee9854bea79483c",
-  "content/scenes/manage-multiple-drives.md": "bbaa39a1b01d2bfd721a906e266be4790e0fa5fd0606c7a15567f108f524c261",
+  "content/scenes/index.md": "f0e7a37dd75e9ee72445a09a7e7f0ac662dcbb0a32074da4bcf1015a9f305e1c",
+  "content/scenes/manage-multiple-drives.md": "802b35be524f1e7a153c2518170323d3157b1c4f2455cc309abba0e136a9ea50",
   "content/scenes/organize-media-by-person.md": "3062a03cfc089e55d3e3cff46c3c5fbcea91b3f68f4f5afbf324003605905bb9",
   "content/scenes/search-video-dialogue.md": "bf8893b13314e2317053af4e709bbe5626040821d35e37d3f661552542e10803",
   "content/scenes/send-shots-to-editors.md": "5d4662c67278ec7f8f1dc72d66be17264a7f2fefb0bfdefabf4e8b5fcf1f04fb",
@@ -41,5 +41,7 @@
   "content/changelog/v2.10.2.md": "693451759f591593111b1d5096ef57bd583c6e764387ed5c745dd6254776892a",
   "content/changelog/v2.11.0.md": "3cfae92ce87f80fb9a18838fb339ed4e1343cb7b6ed630c3287202075211c703",
   "content/changelog/v2.12.0.md": "b770c676dedc2598e26505312afb750f073dace8ec5c73a59b3ea3ed2eea25e3",
-  "content/changelog/v2.12.2.md": "ea0a9251c9d55f4f70402d0d4d060f3a904107b96d4fb4d0abb258819365e66d"
+  "content/changelog/v2.12.2.md": "ea0a9251c9d55f4f70402d0d4d060f3a904107b96d4fb4d0abb258819365e66d",
+  "content/guide/video-asset-management.md": "d115f272e9487839169ba8ea51f72adb2498f2a83ba510c5371e9555eb5a7092",
+  "content/blog/index-without-moving-files.md": "cd5a45ff74a040508475eb1fe1238d3b58cd02c08aa7e697f605b721eab9da49"
 }

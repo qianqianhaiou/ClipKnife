@@ -16,9 +16,13 @@ function files(root, directory) {
     return entry.isDirectory() ? files(root, file) : [file];
   });
 }
-function faqEntities(markdown) {
+function faqEntities(markdown, { sectionOnly = false } = {}) {
   const html = renderMarkdown(markdown).html;
-  return [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2\b|$)/g)]
+  const content = sectionOnly ? html.match(/<h2 id="faq">FAQ<\/h2>([\s\S]*?)(?=<h2\b|$)/)?.[1] ?? '' : html;
+  const headings = sectionOnly
+    ? /<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/g
+    : /<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2\b|$)/g;
+  return [...content.matchAll(headings)]
     .filter((match) => /[？?]/.test(plain(match[1])))
     .map((match) => ({ '@type': 'Question', name: plain(match[1]), acceptedAnswer: {
       '@type': 'Answer', text: plain(match[2]).replace(/\s+/g, ' ').trim(),
@@ -35,8 +39,11 @@ function template(page, facts, markdown) {
   const title = renderMarkdown(markdown).toc.find((entry) => entry.level === 1)?.text;
   if (!title) throw new Error(`Missing title: ${page.source}`);
   const isScene = page.route.startsWith('scenes/');
+  const isBlog = page.route.startsWith('blog/');
+  const isGuide = isBlog || page.route.startsWith('guide/');
+  const articleQuestions = isBlog ? faqEntities(markdown, { sectionOnly: true }) : [];
   const applicableVersion = page.route.match(/^changelog\/v(\d+\.\d+\.\d+)$/)?.[1] ?? facts.version;
-  const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
+  const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || isGuide || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
   const schema = {
     '@context': 'https://schema.org', '@graph': [
       { '@type': type, '@id': `${url}#page`, url, name: title, ...(type === 'Article' ? { headline: title } : {}),
@@ -44,8 +51,10 @@ function template(page, facts, markdown) {
         author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
         isPartOf: { '@id': `${facts.siteUrl}/#website` }, mainEntityOfPage: url,
         ...(page.route === 'faq' ? { mainEntity: faqEntities(markdown) } : {}),
+        ...(articleQuestions.length ? { hasPart: { '@id': `${url}#faq` } } : {}),
         ...(page.route === 'download' ? { mainEntity: { '@id': `${facts.siteUrl}/#software` } } : {}),
       },
+      ...(articleQuestions.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: language, mainEntity: articleQuestions }] : []),
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: label('首页'), item: `${facts.siteUrl}/` },
         ...(isScene ? [{ '@type': 'ListItem', position: 2, name: '使用场景', item: `${facts.siteUrl}/scenes/` }] : []),
@@ -76,7 +85,7 @@ ${policy ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${po
   <meta property="og:image" content="${facts.siteUrl}/assets/icon.png" />
   <script type="application/ld+json">${json(schema)}</script>
 </head>
-<body class="guide-page">
+<body class="guide-page${isGuide ? ' selection-guide' : ''}">
 <a class="skip-link" href="#main-content">${en ? 'Skip to content' : '跳转到正文'}</a>
   <header class="doc-header">
     <a href="${prefix}" class="doc-brand" aria-label="${en ? 'ClipKnife home' : '返回素刀首页'}"><img src="${prefix}assets/icon.png" alt="" /><span>${en ? 'ClipKnife' : '素刀 · ClipKnife'}</span></a>
@@ -86,7 +95,7 @@ ${policy ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${po
     <aside class="doc-sidebar" aria-label="${en ? 'Page contents' : '页面目录'}"><p class="doc-sidebar-title">${en ? 'Contents' : '目录'}</p><nav id="docToc"></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="${prefix}">${label('首页')}</a> / ${isScene ? `<a href="${prefix}scenes/">使用场景</a> / ` : ''}${escape(page.label)}</p>
-      <p class="doc-review">${policy ? (en ? 'Updated' : '更新日期') : `适用版本 ${applicableVersion} · 核对日期`} <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
+      <p class="doc-review">${policy || isBlog ? (en ? 'Updated' : '更新日期') : isGuide ? '资料核对' : `适用版本 ${applicableVersion} · 核对日期`} <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
 ${policy ? `      <nav class="doc-nav" aria-label="${en ? 'Switch site' : '站点跳转'}"><a data-site-switch href="https://clipknife.${en ? 'cn/?edition=cn' : 'net/?edition=global'}" hreflang="${en ? 'zh-CN' : 'en'}" aria-label="${en ? 'Go to the 国内站' : '前往国际站'}">${en ? '国内站' : '国际站'}</a></nav>\n` : ''}\
       <div id="docStatus" class="doc-status" hidden>${en ? 'Loading document' : '正在加载文档'}</div>
       <div class="doc-content" data-doc-src="${prefix}${page.source.slice('docs/'.length)}"></div>

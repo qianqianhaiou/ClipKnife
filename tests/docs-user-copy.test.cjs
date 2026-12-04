@@ -91,6 +91,7 @@ test('renamed sections retain old fragments in static and runtime Markdown outpu
     ['faq', '可以用-vbs-加载-pr-插件吗', '素刀连接pr-插件如何安装双击-ccx-没有反应怎么办'],
     ['faq', 'v2.6.0-把项目改为分组后旧数据怎么办', '怎样创建和使用分组'],
     ['faq', '离线永久许可需要定期联网或续期吗（待发布）', '离线永久许可需要定期联网或续期吗'],
+    ['faq', '素刀如何收费需要手动获取激活码吗', '素刀免费吗是买断还是订阅'],
     ['about', '资料如何维护', '官方渠道与作者'],
     ['scenes/send-shots-to-editors', '资料与下一步', '继续了解'],
     ['changelog/v2.8.2', '价格说明', '本版本发布时的价格说明'],
