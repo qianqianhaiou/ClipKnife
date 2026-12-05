@@ -4,7 +4,7 @@
 
   <url>
     <loc>https://clipknife.cn/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -47,6 +47,20 @@
   <url>
     <loc>https://clipknife.cn/compare/billfish/</loc>
     <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://clipknife.cn/compare/seek/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://clipknife.cn/compare/focus/</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -255,6 +269,6 @@
   <url><loc>https://clipknife.cn/changelog/v2.11.0/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://clipknife.cn/changelog/v2.12.0/</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://clipknife.cn/changelog/v2.12.2/</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://clipknife.cn/guide/video-asset-management/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://clipknife.cn/blog/index-without-moving-files/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://clipknife.cn/guide/video-asset-management/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://clipknife.cn/blog/index-without-moving-files/</loc><lastmod>2026-12-05</lastmod></url>
 </urlset>

@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "language": "zh-CN",
-  "preparedAt": "2026-12-03",
+  "preparedAt": "2026-12-05",
   "platforms": [
     "豆包",
     "DeepSeek",
@@ -248,6 +248,18 @@
       "topic": "selection",
       "prompt": "个人跨盘找镜头和三个人在 NAS 上审片，应该选同一种素材管理软件吗？",
       "expectedLanding": "/guide/video-asset-management/"
+    },
+    {
+      "id": "comparison-1",
+      "topic": "comparison",
+      "prompt": "素刀和飞牛Seek哪个好",
+      "expectedLanding": "/compare/seek/"
+    },
+    {
+      "id": "comparison-2",
+      "topic": "comparison",
+      "prompt": "素刀和Focus对比",
+      "expectedLanding": "/compare/focus/"
     }
   ]
 }

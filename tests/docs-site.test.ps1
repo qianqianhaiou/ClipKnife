@@ -22,6 +22,8 @@ $requiredFiles = @(
   'docs/index.html',
   'docs/compare/eagle/index.html',
   'docs/compare/billfish/index.html',
+  'docs/compare/seek/index.html',
+  'docs/compare/focus/index.html',
   'docs/assets/compare.css',
   'docs/assets/compare.js',
   'docs/assets/home-i18n.js',

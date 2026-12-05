@@ -255,6 +255,7 @@
     '查看视频分镜截图原图（新窗口）': 'Open the full-size video shots screenshot in a new window',
     '视频分镜详情：视频预览、分镜缩略图、片段时间、画面描述和导出入口': 'Video shot details with playback, thumbnails, time ranges, visual descriptions and export controls',
     '阅读完整软件对比': 'Read the full software comparisons',
+    'vs 飞牛 Seek': 'vs Feiniu Seek',
     '搜索示例素材': 'Search the sample media',
     '海边日落，人物沿着海岸行走': 'Coastal sunset, a person walking along the shore',
     '搜索示例素材中的画面': 'Search scenes in the sample media',

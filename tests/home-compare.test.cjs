@@ -37,7 +37,7 @@ function setup({ missing, invalidCard = false, playImpl, i18n } = {}) {
     { compareResult: 'traveler', keywords: '海边 海岸 日落 人物 行走 人 旅行 旅人', title: '人物沿着海岸行走', range: '00:10 — 00:18' },
     { compareResult: 'sunset', keywords: '海边 海岸 日落 海浪 夕阳 礁石 落日 海面 海水', title: '日落时海浪拍打礁石', range: '00:18 — 00:26' },
   ].map((data, index) => {
-    data.keywords = html.match(new RegExp('data-compare-result="' + data.compareResult + '" data-keywords="([^"]+)"'))[1];
+    data.keywords = html.match(new RegExp('data-compare-result="' + data.compareResult + '"\\s+data-keywords="([^"]+)"'))[1];
     return Object.assign(element({ 'aria-pressed': String(index === 1) }), { dataset: data });
   });
   if (invalidCard) delete cards[0].dataset.range;

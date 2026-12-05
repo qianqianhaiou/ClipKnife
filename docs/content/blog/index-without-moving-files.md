@@ -26,6 +26,8 @@
 | NeoFinder | 在 Mac 上给整块磁盘或指定文件夹编目，目录文件单独保存。 | 适合按名称、日期和媒体信息查找归档盘。磁盘内容变动后可更新该盘的目录。[NeoFinder 编目说明](https://www.cdfinder.de/guide/3/cataloging.html) |
 | digiKam | 把原有照片目录设为相册根目录，可选本地、可移动介质或已挂载的网络共享。 | 适合在 Windows、macOS 或 Linux 上整理已有照片。可在设置中开启相册变化监听。[digiKam 集合设置](https://docs.digikam.org/en/setup_application/collections_settings.html) |
 
+如果你在原盘上挑视频，想知道按台词找片段、无损裁首尾、把分镜送去剪辑分别需要哪一版，可以看[素刀和 Focus 的逐项对比](../../compare/focus/)。
+
 ## 给已有素材盘建索引
 
 1. **给索引留空间。** 先选一个有代表性的项目文件夹建库，查看缩略图、分镜和向量索引实际占用多少，再决定索引放在哪块盘。原片仍需单独备份。

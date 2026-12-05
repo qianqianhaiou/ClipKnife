@@ -21,6 +21,8 @@ Video asset management software helps you organize footage and find it again for
 
 The table reflects the linked product documentation as checked on 2026-12-03. For a closer look at original files, plugins and exports, see the comparisons in Chinese for [ClipKnife and Eagle](../../compare/eagle/) or [ClipKnife and Billfish](../../compare/billfish/).
 
+If your team needs to leave timecoded feedback on the same cut, compare the hardware and licenses for each workflow. [ClipKnife or Feiniu Seek?](../../compare/seek/)
+
 If your editing projects still point to footage on older drives, check which tools preserve those paths. [How eight tools index or import existing files](../../blog/index-without-moving-files/)
 
 ## Try a clip you already know

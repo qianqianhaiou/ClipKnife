@@ -26,6 +26,8 @@ On Windows, ClipKnife can find a shot by what it shows and give you its timecode
 | NeoFinder | Catalog a disk or a folder on a Mac. NeoFinder stores the catalog file separately. | Find archived material by name, date or media details. Update the catalog when the contents of a disk change. [NeoFinder cataloging guide](https://www.cdfinder.de/guide/3/cataloging.html) |
 | digiKam | Add an existing photo folder as a collection root on a local disk, removable medium or mounted network share. | Organize photos on Windows, macOS or Linux. You can enable monitoring for changes to albums. [digiKam collection settings](https://docs.digikam.org/en/setup_application/collections_settings.html) |
 
+If you review footage directly on a drive, check which edition covers spoken-line search, lossless trimming and sending a shot to your editor. [Compare ClipKnife and Focus](../../compare/focus/)
+
 ## Indexing a drive you already use
 
 1. **Allow space for the index.** Start with one typical project folder. Check how much space its thumbnails, shot previews and vector index use before choosing a drive for the full catalog. Keep a separate backup of the originals.

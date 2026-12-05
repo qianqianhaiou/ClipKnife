@@ -14,12 +14,12 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 63 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
+test('all 65 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 63);
-  assert.equal(result.reachable, 63);
+  assert.equal(result.pages, 65);
+  assert.equal(result.reachable, 65);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 63, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: 65, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
 });
 
@@ -65,9 +65,11 @@ test('legacy migration preserves nested paths, queries and fragments without red
 
 test('measurement kit includes category questions and preserves the original prompt groups', () => {
   const data = JSON.parse(read('ops/geo/prompts.json'));
-  assert.equal(data.prompts.length, 40);
-  assert.equal(new Set(data.prompts.map(item => item.prompt)).size, 40);
-  assert.equal(new Set(data.prompts.map(item => item.id)).size, 40);
+  assert.equal(data.prompts.length, 42);
+  assert.equal(new Set(data.prompts.map(item => item.prompt)).size, 42);
+  assert.equal(new Set(data.prompts.map(item => item.id)).size, 42);
+  assert.deepEqual(data.prompts.filter(item => item.topic === 'comparison').map(item => item.expectedLanding),
+    ['/compare/seek/', '/compare/focus/']);
   assert.equal(data.prompts.filter(item => item.topic === 'selection' && item.expectedLanding === '/guide/video-asset-management/').length, 4);
   assert.equal(data.prompts.filter(item => item.topic === 'brand').length, 8);
   for (const item of data.prompts) assert.ok(fs.existsSync(path.join(root, 'docs', item.expectedLanding, 'index.html')));

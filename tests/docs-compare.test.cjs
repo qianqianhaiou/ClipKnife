@@ -9,6 +9,10 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const home = read('index.html');
 const comparison = home.match(/<section id="compare"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 const pages = ['eagle', 'billfish'];
+const buyerGuides = {
+  seek: { referrer: 'guide/video-asset-management', pricing: 'https://fnnas.com/seek-price' },
+  focus: { referrer: 'blog/index-without-moving-files', pricing: 'https://use-focus.com/pricing' },
+};
 const ids = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const jsonLd = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -37,7 +41,7 @@ test('homepage comparison is discoverable in both menus, footer and the intended
   const header = home.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
   assert.equal([...header.matchAll(/href="#compare"/g)].length, 2);
   const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
-  for (const name of pages) {
+  for (const name of [...pages, ...Object.keys(buyerGuides)]) {
     assert.ok(comparison.includes(`href="compare/${name}/"`));
     assert.ok(footer.includes(`href="compare/${name}/"`));
   }
@@ -88,6 +92,7 @@ test('comparison illustration uses local sample assets, labelled examples and re
 });
 
 test('comparison icons contain drawable geometry without requesting a separate SVG document', () => {
+  const geometry = svg => svg.trim().replace(/>\s+</g, '><').replace(/\s+\/>/g, '/>');
   const symbols = new Map([...read('assets/compare/icons.svg').matchAll(/<symbol id="([^"]+)" viewBox="0 0 24 24">([\s\S]*?)<\/symbol>/g)].map(match => [match[1], match[2]]));
   const icons = [...comparison.matchAll(/<svg\b([^>]*\bclass="[^"]*\bcomparison-icon\b[^"]*"[^>]*)>([\s\S]*?)<\/svg>/g)];
   assert.ok(icons.length >= 20, 'Capability, action and comparison icons are present');
@@ -97,7 +102,7 @@ test('comparison icons contain drawable geometry without requesting a separate S
     assert.doesNotMatch(body, /<(?:use|image)\b/, 'Icons render even when external SVG requests are blocked');
     const name = attributes.match(/data-comparison-icon="([^"]+)"/)?.[1];
     assert.ok(symbols.has(name), 'Glyph has a licensed source');
-    assert.equal(body, symbols.get(name), 'Inlining preserves the approved icon');
+    assert.equal(geometry(body), geometry(symbols.get(name)), 'Inlining preserves every element, attribute and path of the approved icon');
   }
 });
 
@@ -183,4 +188,58 @@ for (const name of pages) {
 test('comparison-only content keeps fees out of the homepage summary too', () => {
   assert.doesNotMatch(text(comparison), /价格|收费|免费|订阅|性价比/);
 });
+
+for (const [slug, guide] of Object.entries(buyerGuides)) {
+  const route = `compare/${slug}/`;
+  const file = route + 'index.html';
+  test(`${slug}: readers can reach the guide, follow its sources and use it without JavaScript`, () => {
+    const html = read(file);
+    assertLocalLinks(html, file);
+    assert.ok(read(guide.referrer + '/index.html').includes(`href="../../${route}"`));
+    for (const name of [...pages, ...Object.keys(buyerGuides)]) {
+      assert.ok(read(`compare/${name}/index.html`).includes(`href="../${slug}/"`));
+    }
+    assert.ok(html.includes(`href="${guide.pricing}"`));
+    assert.ok(html.includes('id="conditions"'));
+    assert.ok(html.includes('class="compare-table-scroll" role="region" tabindex="0"'));
+    assert.doesNotMatch(html, /data-doc-src=|<script\b[^>]*\bsrc=/);
+    const rows = [...html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
+    assert.ok(rows.length >= 7);
+    for (const [, row] of rows) {
+      assert.equal([...row.matchAll(/<th scope="row">/g)].length, 1);
+      assert.equal([...row.matchAll(/<td\b[^>]*>[^<]+<a class="compare-ref" href="#source-/g)].length, 2);
+    }
+  });
+
+  test(`${slug}: each edition exposes its own offer and the same FAQ to readers and crawlers`, () => {
+    const { transformText, profiles } = require('../scripts/build-regions.cjs');
+    const facts = require('../scripts/site-facts.cjs').readFacts();
+    const entries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)]
+      .filter(([, entry]) => entry.includes(`<loc>${profiles.cn.origin}/${route}</loc>`));
+    assert.equal(entries.length, 1);
+    for (const [edition, profile] of Object.entries(profiles)) {
+      const html = transformText(read(file), file, edition, facts, facts.globalDownloadUrl);
+      const url = `${profile.origin}/${route}`;
+      const entities = jsonLd(html);
+      const article = entities.find(entity => entity['@type'] === 'Article');
+      const faq = entities.find(entity => entity['@type'] === 'FAQPage');
+      assert.ok(html.includes(`rel="canonical" href="${url}"`));
+      assert.ok(html.includes(`property="og:url" content="${url}"`));
+      assert.equal(article.mainEntityOfPage, url);
+      assert.equal(article.headline, text(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]));
+      assert.equal(article.dateModified, html.match(/<time datetime="([^"]+)">/)[1]);
+      assert.ok(entries[0][1].includes(`<lastmod>${article.dateModified}</lastmod>`));
+      assert.equal(faq['@id'], article.hasPart['@id']);
+      assert.equal(faq.inLanguage, profile.language);
+      const questions = [...html.matchAll(/<details>\s*<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>\s*<\/details>/g)];
+      assert.ok(questions.length >= 3 && questions.length <= 4);
+      assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), questions.map(([, q, a]) => [q, a]));
+      const pricing = edition === 'cn' ? facts.pricing : facts.globalPricing;
+      const body = text(html.split('<body')[1]);
+      assert.ok(body.includes(edition === 'cn' ? `${pricing.currentPrice} 元` : `USD ${pricing.currentPrice.toFixed(2)}`));
+      if (slug === 'focus') assert.match(body, edition === 'cn' ? /Personal 为 39 美元一次付费，已含 Focus Index/ : /Personal is USD 39 once, including Focus Index/);
+      if (slug === 'seek') assert.match(body, edition === 'cn' ? /个人版免费.*团队版含本地 AI 画面检索/ : /Personal is free.*Team includes local AI visual search/);
+    }
+  });
+}
 

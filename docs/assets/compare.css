@@ -273,9 +273,11 @@
 @media (max-width:767px) {
   .home-page .comparison-section { padding-block:32px; }
   .comparison-heading { flex-direction:column; gap:20px; }
-  .comparison-heading-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:0; }
+  .comparison-heading-actions { display:flex; flex-wrap:wrap; align-items:center; max-width:100%; gap:8px 20px; padding:0; }
   .comparison-heading-actions .comparison-try { font-size:14px; min-height:44px; padding:10px 18px; }
-  .comparison-heading-actions .comparison-links { margin:0; }
+  .comparison-heading-actions .comparison-links { flex-wrap:wrap; justify-content:flex-start; gap:0 18px; margin:0; }
+  .comparison-heading-actions .comparison-links a + a { padding-left:0; }
+  .comparison-heading-actions .comparison-links a + a::before { display:none; }
   .comparison-description { font-size:14px; line-height:1.85; margin:18px 0; }
   .comparison-scene { padding:14px; }
   .comparison-scene-caption { font-size:11px; }

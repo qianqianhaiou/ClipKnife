@@ -21,7 +21,7 @@
     "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀",
     "description": "按剪辑工程内查找、跨硬盘找旧镜头、团队 NAS 审片三种任务比较视频素材管理软件。逐项查看能搜什么、结果定位到文件还是片段，以及索引、插件、套餐和授权条件。",
     "source": "docs/content/guide/video-asset-management.md",
-    "reviewedAt": "2026-12-04"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "blog/index-without-moving-files",
@@ -29,7 +29,7 @@
     "title": "素材不搬家：原地索引的素材管理软件有哪些？ — 素刀",
     "description": "比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。",
     "source": "docs/content/blog/index-without-moving-files.md",
-    "reviewedAt": "2026-12-04"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "download",

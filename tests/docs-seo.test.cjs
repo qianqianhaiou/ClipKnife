@@ -29,8 +29,8 @@ test('homepage has exactly one self-referencing canonical link', () => {
 for (const file of ['index.html', 'manual/index.html', 'faq/index.html', 'changelog/index.html']) {
   test(`${file} has a descriptive summary synchronized with Open Graph`, () => {
     const html = read(file);
-    const description = html.match(/<meta name="description" content="([^"]+)"/);
-    const social = html.match(/<meta property="og:description" content="([^"]+)"/);
+    const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/);
+    const social = html.match(/<meta\s+property="og:description"\s+content="([^"]+)"/);
     assert.ok(description);
     assert.ok(social);
     const length = Array.from(description[1]).length;
