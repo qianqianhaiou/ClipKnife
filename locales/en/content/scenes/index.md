@@ -6,7 +6,7 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 [Find local video clips by description](search-video-content/): remember a beach, an action or a product close-up, but not the filename? Learn how shot detection and representative frames shape the search results.
 
-[Find similar media with a reference image](find-similar-images/): use a screenshot or photo to look for similar compositions, scenes or objects.
+[Search videos and images by reference](find-similar-images/) to find matching shots and their timecodes from a screenshot, or use a photo to find still images with a similar composition.
 
 ## I remember a person or something they said
 

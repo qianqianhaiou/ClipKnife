@@ -123,9 +123,9 @@
     "route": "scenes",
     "label": "使用场景",
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
-    "description": "按实际任务了解素刀：搜索视频画面和说话内容、查找相似图片、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
+    "description": "按实际任务了解素刀：用参考图找视频镜头和相似图片、按画面或台词搜索片段、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-12-03"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "scenes/search-video-dialogue",
@@ -137,19 +137,19 @@
   },
   {
     "route": "scenes/find-similar-images",
-    "label": "查找相似图片",
-    "title": "如何在本地素材库查找相似图片 — 素刀以图搜图",
-    "description": "用参考图片查找已建立视觉索引的本地图片与视频画面。介绍选取查询图、核对候选、定位来源的步骤，以及相似度、重复文件和共享查询的区别。",
+    "label": "以图搜视频与相似图片",
+    "title": "以图搜视频怎么用：用一张参考图找出视频里的相似镜头 — 素刀以图搜图",
+    "description": "用一张参考图或截图，在本地视频库里找出画面相似的镜头，返回分镜和起止时间码。介绍以图搜视频的操作步骤、为什么有时找不到预期画面，以及与查重、图片搜索的区别。",
     "source": "docs/content/scenes/find-similar-images.md",
-    "reviewedAt": "2026-11-16"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "scenes/manage-multiple-drives",
     "label": "管理多块硬盘",
-    "title": "如何管理分散在多块硬盘的素材 — 素刀素材源",
+    "title": "如何管理分散在多块硬盘和移动硬盘的素材 — 素刀素材源",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
-    "reviewedAt": "2026-12-04"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "scenes/share-media-on-lan",
@@ -170,10 +170,10 @@
   {
     "route": "scenes/organize-media-by-person",
     "label": "按人物整理素材",
-    "title": "如何按人物整理本地图片与视频 — 素刀人物索引",
+    "title": "如何按人物和人脸识别整理本地图片与视频 — 素刀人物索引",
     "description": "在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。",
     "source": "docs/content/scenes/organize-media-by-person.md",
-    "reviewedAt": "2026-11-16"
+    "reviewedAt": "2026-12-05"
   },
   {
     "route": "changelog/v2.8.6",

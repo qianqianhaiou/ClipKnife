@@ -75,6 +75,18 @@ test('scene privacy distinguishes local processing, optional LAN sharing and ext
   assert.doesNotMatch(html, /素材不出电脑|不搬家、不上传|任何数据都不离开电脑|CPU 也能跑/);
 });
 
+test('reference image scene makes video shot matching visible before JavaScript runs', () => {
+  const html = read('docs/scenes/find-similar-images/index.html');
+  assert.match(html, /<title>[^<]*以图搜视频[^<]*以图搜图[^<]*<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]*起止时间码/);
+  assert.match(html, /<h1\b[^>]*>[^<]*参考图[^<]*相似镜头[^<]*<\/h1>/);
+  const headings = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
+  const steps = headings.indexOf('操作步骤');
+  for (const heading of ['以图搜视频和以图搜图的区别', '以图搜视频的常见用法']) {
+    assert.ok(headings.includes(heading) && headings.indexOf(heading) < steps, heading);
+  }
+});
+
 test('scene hardware text uses the FAQ distinction between basic CPU search and local vision', () => {
   const html = read('docs/scenes/search-video-content/index.html');
   const faq = read('docs/content/faq.md');
