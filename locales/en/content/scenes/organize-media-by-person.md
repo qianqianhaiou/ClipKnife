@@ -1,6 +1,6 @@
 # How can I group local photos and videos featuring the same person?
 
-With person indexing enabled, ClipKnife analyzes faces in images and video shots locally and suggests person groups. You can name, merge and organize these groups manually. Automatic grouping can miss or misclassify faces, so check the original images and footage.
+With person indexing enabled, ClipKnife runs face recognition on your computer to group people in local photos and video shots. This step does not require uploading photos. You can find media by person and manually name, merge or organize the suggested groups. Automatic grouping can miss or misclassify faces, so check the original images and footage.
 
 ## What is person grouping useful for?
 

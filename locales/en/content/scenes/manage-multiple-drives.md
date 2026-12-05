@@ -10,6 +10,8 @@ For multiple computers using a NAS or shared directory, see [LAN sharing](../sha
 
 ## A suggested indexing workflow
 
+You can add folders on internal drives, portable hard drives and mounted NAS shares that Windows can access. The original files stay in place.
+
 1. Start with a small, accessible folder and confirm that scanning, indexing and previews work.
 2. Add other folders or external drives gradually, checking paths, overlapping sources and available space.
 3. Before adding an entire drive, review exclusions to keep system folders, development caches and the application's own data out of the scan.
