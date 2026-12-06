@@ -6,6 +6,8 @@
 
 先用[画面描述](../search-video-content/)或[台词搜索](../search-video-dialogue/)找到候选，播放原片确认内容与时间范围。分镜检索依赖采样与索引，最终剪辑前仍需人工核对。
 
+给旁白配画面时，可以先按地点、动作或参考截图挑几段 B-roll，再逐项送到目标时间线。[混剪 B-roll 检索](../search-broll-footage/)
+
 ![素刀视频分镜与原片时间范围示意](../../assets/screenshots/video-storyboard.webp)
 
 截图展示示例素材与界面，不代表任意素材都能自动命中。

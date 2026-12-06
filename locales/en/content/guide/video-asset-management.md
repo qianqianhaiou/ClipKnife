@@ -23,6 +23,8 @@ The table reflects the linked product documentation as checked on 2026-12-03. Fo
 
 If your team needs to leave timecoded feedback on the same cut, compare the hardware and licenses for each workflow. [ClipKnife or Feiniu Seek?](../../compare/seek/)
 
+If you edit on Windows or manage footage on a Mac, compare dialogue search, clip export and direct timeline handoff. [ClipKnife or ClipSeek?](../../compare/clipseek/)
+
 If your editing projects still point to footage on older drives, check which tools preserve those paths. [How eight tools index or import existing files](../../blog/index-without-moving-files/)
 
 ## Try a clip you already know

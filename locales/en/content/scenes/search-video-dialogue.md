@@ -1,12 +1,24 @@
-# How can I find a moment in a local video by remembering a line of dialogue?
+# How do I find a video clip when I remember one line of dialogue?
 
-After transcription finishes, ClipKnife can search spoken content in local audio and video and take you to the matching time range. Visual and speech search use different indexes: completing visual indexing does not make dialogue searchable.
+ClipKnife can find dialogue in footage that has no subtitles. It transcribes speech on your computer, so you can start with the original recording without uploading it or providing a subtitle file. Once transcription and indexing finish, enter the words you remember. Open a matching clip at its start and end timecodes to hear the line in context.
+
+## When to search by dialogue
+
+- You have hundreds of hours of interviews across several drives and remember someone mentioning their “first order.” Search for “order” and listen to the matching answers.
+- Someone proposed delaying construction during a recorded meeting. Search for “construction” and play the discussion to distinguish the proposal from the final decision.
+- You remember the second half of a line for a documentary or montage. Search for those words, then play from just before the match to hear the whole delivery.
 
 ## Identify your clue first
 
 If you remember a person, scene or object, use [visual search](../search-video-content/). If you remember what was said, prepare the speech index first. A query such as "confirm the filming schedule next week" illustrates how to enter a query; it is not a tested search result.
 
-Noise, accents, overlapping speakers and background music can affect recognition. Speech search does not search every word visible on screen and cannot guarantee a word-perfect transcript.
+Transcribing a long recording for the first time takes time. The wait depends on its length and your hardware. Noise, accents, overlapping voices and music can affect recognition. Listen to the original when checking names, numbers or cut points.
+
+## How ClipKnife compares with other ways to find a quote
+
+- In ClipKnife, transcription, indexing and search share one local library. Visual and speech indexes are separate, so footage indexed only for pictures still needs a transcript.
+- For a written interview transcript, a tool such as iFLYREC lets you search one transcript against its recording. If you only have the exported document, use its filename and any timecodes to find the passage in your editing library. [iFLYREC transcription and export guide (Chinese)](https://www.iflyrec.com/zhuanxie/67eb9d45.html)
+- A subtitle-only search requires an existing subtitle file. ClipKnife can transcribe an uncaptioned interview directly. ClipCatalog also offers local transcription on Windows. [Compare dialogue search and editing workflows](../../compare/clipcatalog/)
 
 ## Prepare the speech index
 
@@ -14,7 +26,7 @@ Noise, accents, overlapping speakers and background music can affect recognition
 2. Enable transcription for the relevant media type. Audio and video have separate switches, both off by default.
 3. On first use, review the download size, disk space and device requirements, then confirm model installation. Resolve download, verification or self-test failures before continuing.
 4. For existing media, use "Fill in missing transcripts" and wait for the tasks in Task Center. This does not unconditionally redo valid existing transcripts.
-5. Enter keywords or the line you remember in Smart Search, open a result and check its surrounding context.
+5. Enter a few distinctive words in Smart Search. Open a result and listen at the displayed start and end times. Approximate timestamps can drift, so set the final in and out points against the original.
 
 ## What if I already have SRT subtitles?
 

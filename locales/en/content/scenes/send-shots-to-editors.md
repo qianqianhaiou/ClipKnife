@@ -6,6 +6,8 @@ With the required components, ClipKnife can add one local image, full video or s
 
 Find candidates by [visual description](../search-video-content/) or [dialogue](../search-video-dialogue/), then play the original to check the content and time range. Shot search relies on sampling and indexing; review the result before editing.
 
+For a voiceover, shortlist B-roll by location, action or a reference still, then send the shots to your timeline one at a time. [B-roll search](../search-broll-footage/)
+
 ![Example video shots and source time ranges in ClipKnife](../../assets/screenshots/en/video-storyboard.webp)
 
 The screenshot uses example media and does not promise automatic matches for every file.

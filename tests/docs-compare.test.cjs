@@ -12,6 +12,8 @@ const pages = ['eagle', 'billfish'];
 const buyerGuides = {
   seek: { referrer: 'guide/video-asset-management', pricing: 'https://fnnas.com/seek-price' },
   focus: { referrer: 'blog/index-without-moving-files', pricing: 'https://use-focus.com/pricing' },
+  clipseek: { referrer: 'guide/video-asset-management', pricing: 'https://clipseek.ai/zh/pricing' },
+  clipcatalog: { referrer: 'scenes/search-video-dialogue', pricing: 'https://clipcatalogpro.com/zh/pricing' },
 };
 const ids = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -239,6 +241,37 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
       assert.ok(body.includes(edition === 'cn' ? `${pricing.currentPrice} 元` : `USD ${pricing.currentPrice.toFixed(2)}`));
       if (slug === 'focus') assert.match(body, edition === 'cn' ? /Personal 为 39 美元一次付费，已含 Focus Index/ : /Personal is USD 39 once, including Focus Index/);
       if (slug === 'seek') assert.match(body, edition === 'cn' ? /个人版免费.*团队版含本地 AI 画面检索/ : /Personal is free.*Team includes local AI visual search/);
+      if (slug === 'clipseek') {
+        assert.equal(questions.length, 3);
+        const rows = [...html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
+        assert.equal(rows.length, 8);
+        const pricingRow = rows.find(([, row]) => row.includes('href="#source-cs-price"'));
+        assert.ok(pricingRow, 'ClipSeek pricing links to its official plans');
+        const competitorOffer = text(pricingRow[1].match(/<td>([\s\S]*?)<\/td>/)[1]);
+        assert.match(competitorOffer, edition === 'cn' ? /5 GiB.*99 元.*15 美元/ : /5 GiB.*USD 15.*CNY 99/);
+        const vendorSite = edition === 'cn' ? 'https://clipseek.ai/zh' : 'https://clipseek.ai';
+        for (const page of ['pricing', 'guide/subtitle-search', 'guide/organize-export']) {
+          assert.ok(html.includes(`href="${vendorSite}/${page}"`));
+        }
+      }
+      if (slug === 'clipcatalog') {
+        assert.equal(questions.length, 3);
+        const rows = [...html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
+        assert.equal(rows.length, 7);
+        const competitorCell = id => {
+          const row = rows.find(([, cells]) => cells.includes('href="#source-' + id + '"'));
+          assert.ok(row, 'Missing cited comparison row for ' + id);
+          return text(row[1].match(/<td>([\s\S]*?)<\/td>/)[1]);
+        };
+        assert.match(competitorCell('cc-price'), edition === 'cn'
+          ? /500 个视频或 10 小时.*先达到.*99 美元/ : /500 videos or 10 hours.*whichever comes first.*USD 99/);
+        assert.match(competitorCell('ck-edit'), edition === 'cn'
+          ? /视频文件拖入.*Premiere Pro.*CapCut/ : /Drag matching video files.*Premiere Pro and CapCut/);
+        const vendor = 'https://clipcatalogpro.com' + (edition === 'cn' ? '/zh' : '');
+        for (const resource of ['pricing', 'features/transcript-search', 'features/face-recognition', 'compare/adobe-premiere']) {
+          assert.ok(html.includes('href="' + vendor + '/' + resource + '"'));
+        }
+      }
     }
   });
 }

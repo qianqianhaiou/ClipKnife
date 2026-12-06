@@ -104,14 +104,18 @@
 .compare-footer nav { display:flex; gap:12px 24px; flex-wrap:wrap; }
 .compare-footer a { display:inline-flex; align-items:center; min-height:36px; font-size:13px; text-underline-offset:4px; }
 
-/* Nine homepage navigation links need the compact menu before they collide. */
+/* Use the compact menu until the full navigation and its actions fit. */
 .home-page .site-header nav { gap:24px; }
 .home-page .site-header nav > a,
 .home-page .site-header nav > ul,
 .home-page .site-header nav > div { flex-shrink:0; }
 .home-page .site-header nav > ul { white-space:nowrap; }
+.home-page .site-header nav a[href="#download"] { white-space:nowrap; }
 .home-page .site-header a[href="#compare"][aria-current="location"] { color:#f95106; }
 .home-page .site-header nav > ul a[href="#compare"][aria-current="location"]::after { transform:scaleX(1); }
+@media (min-width:1200px) and (max-width:1359px) {
+  .home-page .site-header nav > ul { gap:12px; }
+}
 @media (min-width:768px) and (max-width:1199px) {
   .home-page .site-header nav > ul,
   .home-page .site-header nav > div:not(:last-child) { display:none; }

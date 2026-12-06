@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>如何搜索视频里说过的一句话 — 素刀语音检索</title>
-  <meta name="description" content="在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。" />
+  <title>台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索</title>
+  <meta name="description" content="用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="https://clipknife.cn/scenes/search-video-dialogue/" />
   <link rel="icon" type="image/png" href="../../assets/icon.png" />
   <link rel="stylesheet" href="../../assets/utilities.css" />
   <link rel="stylesheet" href="../../assets/styles.css" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="如何搜索视频里说过的一句话 — 素刀语音检索" />
-  <meta property="og:description" content="在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。" />
+  <meta property="og:title" content="台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索" />
+  <meta property="og:description" content="用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。" />
   <meta property="og:url" content="https://clipknife.cn/scenes/search-video-dialogue/" />
   <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
   <script type="application/ld+json">{
@@ -22,11 +22,11 @@
       "@type": "Article",
       "@id": "https://clipknife.cn/scenes/search-video-dialogue/#page",
       "url": "https://clipknife.cn/scenes/search-video-dialogue/",
-      "name": "记得一句台词，怎么找到本地视频里的那一段？",
-      "headline": "记得一句台词，怎么找到本地视频里的那一段？",
-      "description": "在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。",
+      "name": "如何用一句台词，找到视频里的对应片段？",
+      "headline": "如何用一句台词，找到视频里的对应片段？",
+      "description": "用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。",
       "inLanguage": "zh-CN",
-      "dateModified": "2026-11-16",
+      "dateModified": "2026-12-06",
       "author": {
         "@type": "Person",
         "@id": "https://clipknife.cn/#author",
@@ -75,7 +75,9 @@
 <a href="../../download/">下载</a></nav>
   </header>
   <main id="main-content" class="doc-shell">
-    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%85%88%E7%A1%AE%E8%AE%A4%E6%89%8B%E9%87%8C%E7%9A%84%E7%BA%BF%E7%B4%A2">先确认手里的线索</a>
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%8F%B0%E8%AF%8D%E6%A3%80%E7%B4%A2%E7%9A%84%E5%85%B8%E5%9E%8B%E5%9C%BA%E6%99%AF">台词检索的典型场景</a>
+<a class="toc-link toc-level-2" href="#%E5%85%88%E7%A1%AE%E8%AE%A4%E6%89%8B%E9%87%8C%E7%9A%84%E7%BA%BF%E7%B4%A2">先确认手里的线索</a>
+<a class="toc-link toc-level-2" href="#%E7%B4%A0%E5%88%80%E5%92%8C%E5%85%B6%E4%BB%96%E5%8F%B0%E8%AF%8D%E6%90%9C%E7%B4%A2%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB">素刀和其他台词搜索方式的区别</a>
 <a class="toc-link toc-level-2" href="#%E5%A6%82%E4%BD%95%E5%87%86%E5%A4%87%E8%AF%AD%E9%9F%B3%E7%B4%A2%E5%BC%95">如何准备语音索引</a>
 <a class="toc-link toc-level-2" href="#%E5%B7%B2%E6%9C%89-srt-%E5%AD%97%E5%B9%95%E6%97%B6%E6%80%8E%E4%B9%88%E5%A4%84%E7%90%86">已有 SRT 字幕时怎么处理</a>
 <a class="toc-link toc-level-2" href="#%E6%B2%A1%E6%9C%89%E7%BB%93%E6%9E%9C%E6%97%B6%E6%A3%80%E6%9F%A5%E4%BB%80%E4%B9%88">没有结果时检查什么</a>
@@ -83,21 +85,33 @@
 <a class="toc-link toc-level-2" href="#%E7%BB%A7%E7%BB%AD%E4%BA%86%E8%A7%A3">继续了解</a></nav></aside>
     <article class="doc-article">
       <p class="doc-kicker"><a href="../../">首页</a> / <a href="../../scenes/">使用场景</a> / 搜索说话内容</p>
-      <p class="doc-review">适用版本 2.12.2 · 核对日期 <time datetime="2026-11-16">2026-11-16</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <p class="doc-review">适用版本 2.12.2 · 核对日期 <time datetime="2026-12-06">2026-12-06</time> · <a href="../../about/">qianqianhaiou</a></p>
       <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
-      <div class="doc-content" data-doc-src="../../content/scenes/search-video-dialogue.md" data-doc-prerendered="true" data-doc-source-sha256="bf8893b13314e2317053af4e709bbe5626040821d35e37d3f661552542e10803">
-<h1 id="记得一句台词怎么找到本地视频里的那一段">记得一句台词，怎么找到本地视频里的那一段？</h1>
-<p>素刀可以在完成语音转写后，按说话内容搜索本地音频和视频，并回到对应时间范围核对原片。画面搜索与语音搜索使用不同的索引：只完成画面建库，不代表已经能搜索台词。</p>
+      <div class="doc-content" data-doc-src="../../content/scenes/search-video-dialogue.md" data-doc-prerendered="true" data-doc-source-sha256="7cf11bc65dac944f9b82c10a51a38cb379964d7f6ae00c49bd40deb382bec43d">
+<h1 id="如何用一句台词找到视频里的对应片段">如何用一句台词，找到视频里的对应片段？</h1>
+<p>素刀支持台词检索。即使原片没有字幕，也可以先让素刀在本机转写视频中的声音，无需上传原片或准备字幕文件。转写和索引完成后，输入记得的一句台词，就能找到匹配的视频片段和起止时间码，回到原片听上下文。</p>
+<h2 id="台词检索的典型场景">台词检索的典型场景</h2>
+<ul>
+<li>几百小时的采访分散在几块硬盘上，只记得受访者说过“第一笔订单”。搜台词里的“订单”，就能逐段回听候选原话。</li>
+<li>会议录像归档后，想知道谁提议推迟开工。用“开工”搜台词，打开命中片段，听清提议和最后决定。</li>
+<li>剪纪录片或混剪时，记得一句金句的后半句。搜这几个词，从找到的台词起点往前听，保留完整语气。</li>
+</ul>
 <h2 id="先确认手里的线索">先确认手里的线索</h2>
 <p>如果记得人物、场景或物体，使用<a href="../search-video-content/">按画面搜索</a>；如果记得说过的话，先准备语音索引。示例查询“下周再确认拍摄时间”仅说明输入方式，不代表检索效果测试。</p>
-<p>语音识别可能受噪声、口音、多人重叠说话和背景音乐影响。它不等于搜索画面中的所有文字，也不保证逐字识别正确。</p>
+<p>长录音首次转写需要时间，耗时取决于素材时长和本机硬件。噪声、口音、多人重叠说话和背景音乐都可能让台词转写出错。涉及人名、数字或剪点时，请回听原声。</p>
+<h2 id="素刀和其他台词搜索方式的区别">素刀和其他台词搜索方式的区别</h2>
+<ul>
+<li>在素刀里搜台词，转写、索引和搜索都在同一个本地素材库完成。画面和台词各有索引，只建好画面索引的素材还需补建转写。</li>
+<li>讯飞听见等转写工具适合先出采访稿。讯飞听见支持搜索单份转写并对照录音。若手里只剩独立导出的文稿，要按文件名和时间码回到剪辑素材中找那一段。<a href="https://www.iflyrec.com/zhuanxie/67eb9d45.html">讯飞听见转写与导出说明</a></li>
+<li>只索引现成字幕的方案要先取得字幕文件。手里只有无字幕的采访原片时，素刀可以直接转写。另一款支持本地转写的 Windows 工具是 ClipCatalog。<a href="../../compare/clipcatalog/">查看两款工具的台词检索和剪辑流程</a></li>
+</ul>
 <h2 id="如何准备语音索引">如何准备语音索引</h2>
 <ol>
 <li>把视频或音频加入素材库，确认原文件可访问。</li>
 <li>在语音转写设置中开启对应类型的开关。音频和视频分别控制，默认关闭。</li>
 <li>首次启用时检查下载量、磁盘与设备要求，确认安装所需模型；下载、校验或自检失败时先处理错误。</li>
 <li>对历史素材使用“补建缺失转写”，然后在任务中心等待相关任务完成。该操作不会无条件重做已有有效转写。</li>
-<li>在智能搜索中输入关键词或记得的说话内容，打开结果并核对前后语境。</li>
+<li>在智能搜索中输入台词里有辨识度的几个词，打开结果，按显示的开始和结束时间回听原片。近似时间戳可能有偏差，剪辑前再定入点和出点。</li>
 </ol>
 <h2 id="已有-srt-字幕时怎么处理">已有 SRT 字幕时怎么处理</h2>
 <p>同目录、文件名主干相同的有效 SRT 可以为视频分镜提供文字。例如 clip.mp4 对应 clip.srt。有效字幕成功归入分镜并完成索引后可以直接使用，避免重复转写；字幕无效或尚未成功索引时，不应将它当成已经可搜索。</p>

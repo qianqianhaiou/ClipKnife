@@ -25,6 +25,8 @@
     '下载体验，自动激活': 'Download and activate automatically',
     '首次激活需联网。': 'Initial activation requires internet access.',
     "使用场景": "Use cases",
+    "混剪 B-roll 检索": "B-roll search",
+    "航拍素材检索": "Search aerial footage",
     "素刀是 Windows 本地素材管理与自然语言检索工具。统一管理图片、视频与音频，用画面描述找到素材和分镜。": "ClipKnife is a local media manager with natural language search for Windows. Organize images, videos and audio, and find media and shots by describing them.",
     "本机核心检索可用 CPU · Windows x64 · 16GB 内存起": "Core local search supports CPU · Windows x64 · 16GB RAM minimum",
     "查看系统要求": "View system requirements",

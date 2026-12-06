@@ -230,11 +230,13 @@
 .home-social-description { overflow-wrap:anywhere; }
 .home-page .home-contact-global a.home-social-link:hover { border-color:#50545c; background:#17181b; }
 .home-page footer { padding-block:28px; background:#0b0c0e; }
-.home-page footer > div { display:grid; grid-template-columns:auto 1fr; gap:16px 32px; }
+.home-page footer > div { display:flex; flex-flow:row wrap; gap:16px 32px; }
+.home-page footer > div > a { flex:none; white-space:nowrap; }
 .home-page footer > div > a > span { color:#edf0f4; }
+.home-page footer nav { flex:1 1 0%; min-width:0; }
 .home-page footer nav ul { justify-content:end; gap:12px 20px; font-size:12px; }
-.home-page footer nav a { display:inline-flex; min-height:32px; align-items:center; }
-.home-page footer p { grid-column:1 / -1; margin:0; color:#7c818c; font-size:11px; }
+.home-page footer nav a { display:inline-flex; min-height:32px; align-items:center; white-space:nowrap; }
+.home-page footer p { flex-basis:100%; margin:0; color:#7c818c; font-size:11px; }
 
 /* Motion accompanies entrances and panel changes; nothing loops unattended. */
 @media (prefers-reduced-motion:no-preference) {
@@ -328,7 +330,8 @@
   .home-contact { display:block; padding-top:20px; }
   .home-page .home-contact h2 { max-width:none; font-size:13px; }
   .home-page .home-contact > div { width:240px; max-width:100%; }
-  .home-page footer > div { grid-template-columns:1fr; gap:14px; }
+  .home-page footer > div { gap:14px; }
+  .home-page footer nav { flex-basis:100%; }
   .home-page footer nav ul { justify-content:start; gap:8px 18px; }
 }
 @media (max-width:1199px) {

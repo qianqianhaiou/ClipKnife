@@ -41,7 +41,7 @@ function template(page, facts, markdown) {
   const isScene = page.route.startsWith('scenes/');
   const isBlog = page.route.startsWith('blog/');
   const isGuide = isBlog || page.route.startsWith('guide/');
-  const articleQuestions = isBlog ? faqEntities(markdown, { sectionOnly: true }) : [];
+  const articleQuestions = isBlog || isScene ? faqEntities(markdown, { sectionOnly: true }) : [];
   const applicableVersion = page.route.match(/^changelog\/v(\d+\.\d+\.\d+)$/)?.[1] ?? facts.version;
   const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || isGuide || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
   const schema = {
@@ -148,14 +148,15 @@ function run(mode, root = path.resolve(__dirname, '..')) {
   };
   const output = new Map();
   const contentChanges = new Set(['docs/index.html', 'docs/changelog/index.html', 'docs/scenes/search-video-content/index.html']);
-  const routes = new Set();
+  const pageDates = new Map();
   for (const page of pages) {
-    if (!/^[a-z0-9.-]+(?:\/[a-z0-9.-]+)*$/.test(page.route) || page.route.includes('..') || routes.has(page.route)) throw new Error('Invalid or duplicate page route');
-    routes.add(page.route);
+    const file = `docs/${page.route}/index.html`;
+    if (!/^[a-z0-9.-]+(?:\/[a-z0-9.-]+)*$/.test(page.route) || page.route.includes('..') || pageDates.has(file)) throw new Error('Invalid or duplicate page route');
     if (!validDate(page.reviewedAt) || page.reviewedAt < facts.reviewedAt || page.reviewedAt > reviewedAt) throw new Error('Page review date must be within the reviewed content period');
+    pageDates.set(file, page.reviewedAt);
     const markdown = source(page.source);
-    output.set(`docs/${page.route}/index.html`, renderDocument(template(page, facts, markdown), markdown, `${facts.siteUrl}/${page.route}/`));
-    contentChanges.add(`docs/${page.route}/index.html`);
+    output.set(file, renderDocument(template(page, facts, markdown), markdown, `${facts.siteUrl}/${page.route}/`));
+    contentChanges.add(file);
   }
   for (const file of files(root, 'docs').filter((file) => file.endsWith('.html'))) {
     const original = read(file);
@@ -179,11 +180,11 @@ function run(mode, root = path.resolve(__dirname, '..')) {
     const file = 'docs' + new URL(url).pathname + 'index.html';
     if (!output.has(file)) throw new Error(`Sitemap page missing: ${url}`);
     const original = inputs.get(file)?.toString('utf8');
-    return contentChanges.has(file) && output.get(file) !== original ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${reviewedAt}</lastmod>`) : entry;
+    return contentChanges.has(file) && output.get(file) !== original ? entry.replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${pageDates.get(file) ?? reviewedAt}</lastmod>`) : entry;
   });
   for (const [file] of output) {
     const url = facts.siteUrl + '/' + file.slice('docs/'.length).replace(/index\.html$/, '');
-    if (!locations.has(url)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc><lastmod>${reviewedAt}</lastmod></url>\n</urlset>`);
+    if (!locations.has(url)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc><lastmod>${pageDates.get(file) ?? reviewedAt}</lastmod></url>\n</urlset>`);
   }
   output.set('docs/sitemap.xml', sitemap);
   const changed = [...output].filter(([file, content]) => inputs.get(file)?.toString('utf8') !== content);

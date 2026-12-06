@@ -1,12 +1,14 @@
 {
   "content/manual.md": "1ea30e25d245c7c4389a98f52a1a2dcf1c8dbafacbe2f13696a834fb5eaf2f64",
-  "content/faq.md": "2393e9a5b6adec657496042293f6d9317dc4c51d0b8fb8f56683d6157cd6df48",
+  "content/faq.md": "8b4dd74b53ba5ac51409106d37c33c451d761ef7794de9e009ace681fcac414f",
+  "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "fcf464b966a8b0395e95fbc83381296196d23cfbace96b7c031e01ae27006885",
-  "content/scenes/index.md": "4402dd4c3722b860b1b080e146a00223a753713d265ab629df475ca950c3c23e",
-  "content/scenes/manage-multiple-drives.md": "9b81a9fd39f74b6e7663690cc218e2e09d2fd74f2e50130e388a7f61ab0a8d80",
-  "content/scenes/organize-media-by-person.md": "0492a706478e1a36c43da7772453bad0ddef4536547e185c17843e1f4e788788",
-  "content/scenes/search-video-dialogue.md": "bf8893b13314e2317053af4e709bbe5626040821d35e37d3f661552542e10803",
-  "content/scenes/send-shots-to-editors.md": "5d4662c67278ec7f8f1dc72d66be17264a7f2fefb0bfdefabf4e8b5fcf1f04fb",
+  "content/scenes/index.md": "57c3d89c976d9ece1368fb472991aa57c03ab88fbe4c26d7ef3148b8e2058670",
+  "content/scenes/manage-multiple-drives.md": "7ca4a759bc5fd35c20c81a2101dcfdb815d45637e7e86a952e35983349f77793",
+  "content/scenes/organize-media-by-person.md": "f66cb932acaadd6ddf61303ffc5e75a8682c94b703eb57aaef9e59d4e5bda2c8",
+  "content/scenes/search-broll-footage.md": "30ca8c8c9a04efa6b97f9a1b02c66df4010b31950f69389b5e7a7edf5b2547ff",
+  "content/scenes/search-video-dialogue.md": "7cf11bc65dac944f9b82c10a51a38cb379964d7f6ae00c49bd40deb382bec43d",
+  "content/scenes/send-shots-to-editors.md": "f1c68f4aac84cea6c3efe30f8c88a091841ca79f114b0e8881fcdce7175ec47f",
   "content/scenes/share-media-on-lan.md": "05f3b4abd468896b6fcf3e7f2817cf6b6ad133a99fc7c59a7a3a28ce128d7443",
   "content/changelog/v1.0.1.md": "f42ebcf0174be595d6d444e999952d93af5f41bff31a01ae5786a79f83a0b37f",
   "content/changelog/v1.0.3.md": "1b72e0c776d14612bd1502ac948b86ddae9f5b2d1f88289da91f6d9773e5f8da",
@@ -42,6 +44,6 @@
   "content/changelog/v2.11.0.md": "3cfae92ce87f80fb9a18838fb339ed4e1343cb7b6ed630c3287202075211c703",
   "content/changelog/v2.12.0.md": "b770c676dedc2598e26505312afb750f073dace8ec5c73a59b3ea3ed2eea25e3",
   "content/changelog/v2.12.2.md": "ea0a9251c9d55f4f70402d0d4d060f3a904107b96d4fb4d0abb258819365e66d",
-  "content/guide/video-asset-management.md": "0a89e5e1a12943de30c05ddfe5456810bc07e2a42ed35ba6c021145d40df808c",
+  "content/guide/video-asset-management.md": "ed5f8291635fbd430783afc3d71c3a871ed0d59d9ee479273dd2c109063d63c3",
   "content/blog/index-without-moving-files.md": "5b556c289c5b91cfd9d9ede4d01ad9a799b51c3853f0d8a33f315741f0cb5949"
 }

@@ -2,6 +2,12 @@
 
 With person indexing enabled, ClipKnife runs face recognition on your computer to group people in local photos and video shots. This step does not require uploading photos. You can find media by person and manually name, merge or organize the suggested groups. Automatic grouping can miss or misclassify faces, so check the original images and footage.
 
+## When to look for footage by person
+
+- **Multi-camera interviews.** Review the faces and name the interviewee. Open their group to see matching shots from each camera and use the start and end timecodes to check when they are on screen.
+- **Events on different dates.** Open a named guest’s group, pick out their talks, audience reactions or group photos from each event, and add the selections to one working group.
+- **From a face to a quote.** Find the interview in the person’s group. Select that video in Smart Search and enter a few words you remember. Play the match to confirm who is speaking and what they meant. [How to search by dialogue](../search-video-dialogue/)
+
 ## What is person grouping useful for?
 
 Use it to organize earlier footage of an interviewee or find a person across different shooting dates. It is not identity verification and cannot promise to recognize every profile, obscured face or distant person.
@@ -32,6 +38,6 @@ Person analysis runs locally. Optional sharing, external models and product conn
 
 ## Learn more
 
-Related help: [current product overview](../../) and [group management manual](../../manual/#10.-分组管理).
+Related help: [product overview](../../), [group management manual](../../manual/#10.-分组管理) and [person and dialogue search in ClipKnife and ClipCatalog](../../compare/clipcatalog/).
 
 [Check system requirements](../../requirements/) · [Download ClipKnife](../../download/) · [All use cases](../)

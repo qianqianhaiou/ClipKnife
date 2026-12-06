@@ -14,13 +14,100 @@ const { collect } = require('../scripts/image-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all 65 canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
+test('all canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 65);
-  assert.equal(result.reachable, 65);
+  assert.equal(result.pages, 69);
+  assert.equal(result.reachable, result.pages);
   assert.ok(result.references > 1000);
-  assert.deepEqual(run('--check'), { pages: 65, changed: 0 });
+  assert.deepEqual(run('--check'), { pages: result.pages, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
+});
+
+test('dialogue and person guides expose the interview workflows in the reviewed page content', () => {
+  const dialogue = read('docs/content/scenes/search-video-dialogue.md');
+  assert.ok((dialogue.match(/台词/g) || []).length >= 8);
+  assert.ok((dialogue.match(/搜台词/g) || []).length >= 3);
+  for (const heading of ['台词检索的典型场景', '素刀和其他台词搜索方式的区别']) {
+    assert.ok(dialogue.includes('## ' + heading));
+    assert.ok(dialogue.indexOf('## ' + heading) < dialogue.indexOf('## 如何准备语音索引'));
+  }
+  const people = read('docs/content/scenes/organize-media-by-person.md');
+  assert.match(people, /按人找素材的典型用法/);
+  assert.match(people, /分镜.*起止时间码/);
+  for (const prefix of ['docs', 'locales/en']) {
+    for (const slug of ['search-video-dialogue', 'organize-media-by-person']) {
+      assert.ok(read(prefix + '/content/scenes/' + slug + '.md').includes('(../../compare/clipcatalog/)'));
+    }
+  }
+});
+
+for (const [slug, relatedScenes] of [
+  ['search-broll-footage', ['search-video-content', 'send-shots-to-editors']],
+  ['aerial-footage', ['search-video-content', 'manage-multiple-drives']],
+]) test(slug + ' links lead both ways and both editions publish the three visible FAQ answers', () => {
+  const route = 'scenes/' + slug + '/';
+  const file = route + 'index.html';
+  const source = read('docs/' + file);
+  for (const [referrer, href] of [
+    ['index.html', route],
+    ['scenes/index.html', slug + '/'],
+    ...relatedScenes.map(scene => ['scenes/' + scene + '/index.html', '../' + slug + '/']),
+  ]) {
+    assert.ok(read('docs/' + referrer).includes('href="' + href + '"'), referrer);
+  }
+  const { transformText, profiles } = require('../scripts/build-regions.cjs');
+  const facts = require('../scripts/site-facts.cjs').readFacts();
+  for (const [edition, profile] of Object.entries(profiles)) {
+    const html = transformText(source, file, edition, facts, facts.globalDownloadUrl);
+    const entities = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const article = entities.find(entity => entity['@type'] === 'Article');
+    const faq = entities.find(entity => entity['@type'] === 'FAQPage');
+    assert.equal(article.mainEntityOfPage, profile.origin + '/' + route);
+    assert.equal(article.hasPart['@id'], article.mainEntityOfPage + '#faq');
+    assert.equal(faq['@id'], article.hasPart['@id']);
+    assert.equal(faq.inLanguage, profile.language);
+    const section = html.match(/<h2 id="faq">FAQ<\/h2>([\s\S]*?)(?:<h2\b|<\/div>)/)[1];
+    const visible = [...section.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)]
+      .map(([, question, answer]) => [question, answer]);
+    assert.equal(visible.length, 3);
+    assert.deepEqual(faq.mainEntity.map(item => [item.name, item.acceptedAnswer.text]), visible);
+    for (const target of relatedScenes.map(scene => '../' + scene + '/')) {
+      assert.ok(html.includes('href="' + target + '"'), target);
+    }
+  }
+});
+
+test('each new workflow question has its own visible answer, guide links and matching FAQ entry in both languages', () => {
+  const { transformText, profiles } = require('../scripts/build-regions.cjs');
+  const facts = require('../scripts/site-facts.cjs').readFacts();
+  const routes = [
+    ['scenes/search-broll-footage'],
+    ['scenes/search-video-dialogue'],
+    ['scenes/organize-media-by-person'],
+    ['compare/clipseek', 'compare/clipcatalog'],
+    ['scenes/manage-multiple-drives'],
+  ];
+  const file = 'faq/index.html';
+  for (const [edition, profile] of Object.entries(profiles)) {
+    const html = transformText(read('docs/' + file), file, edition, facts, facts.globalDownloadUrl);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const faq = graph.find(entry => entry['@type'] === 'FAQPage');
+    assert.equal(faq.inLanguage, profile.language);
+    const body = html.match(/<div class="doc-content"[^>]*>([\s\S]*?)<\/div>/)[1];
+    const headings = [...body.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)];
+    const names = new Set();
+    for (const links of routes) {
+      const matches = headings.filter(([, , answer]) => links.every(route => answer.includes('href="../' + route + '/"')));
+      assert.equal(matches.length, 1, links.join(', '));
+      const [, name, answer] = matches[0];
+      const items = faq.mainEntity.filter(item => item.name === name);
+      assert.equal(items.length, 1, name);
+      assert.equal(items[0]['@type'], 'Question');
+      assert.deepEqual(items[0].acceptedAnswer, { '@type': 'Answer', text: answer.replace(/<[^>]+>/g, '') });
+      names.add(name);
+    }
+    assert.equal(names.size, routes.length);
+  }
 });
 
 test('visible download links, guide versions and public pricing agree with the reviewed facts', () => {
@@ -133,6 +220,24 @@ test('reviewed sources generate readable answers and output is idempotent', (t) 
   assert.match(html, /Activation does; local processing uses installed components\./);
   assert.match(html, /"@type": "FAQPage"/);
   assert.match(html, /data-doc-prerendered="true"/);
+});
+
+test('new and existing sitemap entries use the document review date in a batch with a later date', (t) => {
+  const f = fixture(t);
+  const audit = path.join(f.root, 'manual/content-review.json');
+  const pages = path.join(f.root, 'manual/site-pages.json');
+  const review = JSON.parse(fs.readFileSync(audit, 'utf8'));
+  const entries = JSON.parse(fs.readFileSync(pages, 'utf8'));
+  review.reviewed_at = '2026-12-07';
+  fs.writeFileSync(audit, JSON.stringify(review));
+  for (const date of ['2026-12-05', '2026-12-06']) {
+    entries[0].reviewedAt = date;
+    fs.writeFileSync(pages, JSON.stringify(entries));
+    run('--write', f.root);
+    const xml = fs.readFileSync(path.join(f.root, 'docs/sitemap.xml'), 'utf8');
+    assert.ok(xml.includes('<loc>https://clipknife.cn/faq/</loc><lastmod>' + date + '</lastmod>'));
+    assert.equal(run('--check', f.root).changed, 0);
+  }
 });
 
 test('review rejects CRLF source bytes before Git can normalize their approved hash on checkout', (t) => {

@@ -8,6 +8,10 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 [Search videos and images by reference](find-similar-images/) to find matching shots and their timecodes from a screenshot, or use a photo to find still images with a similar composition.
 
+[B-roll search](search-broll-footage/) helps you find establishing shots, transitions and atmospheric cutaways across drives. Use the timecodes to pick a few seconds for your voiceover.
+
+[Search aerial footage](aerial-footage/) by terrain, light or a reference still, then use the timecodes to compare different passes over the same flight path.
+
 ## I remember a person or something they said
 
 [Find video and audio by dialogue](search-video-dialogue/): enable the relevant transcription first, then search for spoken content and locate its time range.

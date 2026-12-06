@@ -13,7 +13,7 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-12-04"
+    "reviewedAt": "2026-12-06"
   },
   {
     "route": "guide/video-asset-management",
@@ -125,15 +125,31 @@
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
     "description": "按实际任务了解素刀：用参考图找视频镜头和相似图片、按画面或台词搜索片段、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-12-05"
+    "reviewedAt": "2026-12-06"
+  },
+  {
+    "route": "scenes/search-broll-footage",
+    "label": "混剪 B-roll 检索",
+    "title": "混剪 B-roll 素材怎么找？按画面搜镜头直接进时间线 — 素刀",
+    "description": "混剪、二创、Vlog 的 B-roll 素材检索：素刀对本地视频分镜建索引，按画面描述或参考图找镜头，带起止时间码，可直接送进剪映或 Premiere Pro 时间线。",
+    "source": "docs/content/scenes/search-broll-footage.md",
+    "reviewedAt": "2026-12-06"
+  },
+  {
+    "route": "scenes/aerial-footage",
+    "label": "航拍素材检索",
+    "title": "无人机航拍素材怎么管理和检索？按画面找航拍镜头 — 素刀",
+    "description": "航拍素材的整理与检索：素刀对无人机视频自动分镜建索引，按画面描述或参考图找航拍镜头，带起止时间码，支持多硬盘/NAS 素材源，可直接送进剪映或 PR。",
+    "source": "docs/content/scenes/aerial-footage.md",
+    "reviewedAt": "2026-12-07"
   },
   {
     "route": "scenes/search-video-dialogue",
     "label": "搜索说话内容",
-    "title": "如何搜索视频里说过的一句话 — 素刀语音检索",
-    "description": "在素刀中开启对应的音频或视频转写，等待任务与索引完成，再用说话内容查找原始素材。说明字幕、近似时间戳、定位步骤与无结果排查。",
+    "title": "台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索",
+    "description": "用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。",
     "source": "docs/content/scenes/search-video-dialogue.md",
-    "reviewedAt": "2026-11-16"
+    "reviewedAt": "2026-12-06"
   },
   {
     "route": "scenes/find-similar-images",
@@ -149,7 +165,7 @@
     "title": "如何管理分散在多块硬盘和移动硬盘的素材 — 素刀素材源",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
-    "reviewedAt": "2026-12-05"
+    "reviewedAt": "2026-12-06"
   },
   {
     "route": "scenes/share-media-on-lan",
@@ -165,15 +181,15 @@
     "title": "如何将找到的素材发送到剪映或 Premiere — 素刀",
     "description": "从素刀找到候选分镜或素材后，送到剪映或 Premiere 的目标时间线。核对草稿服务、素刀连接插件、已验证版本、片段范围和失败处理。",
     "source": "docs/content/scenes/send-shots-to-editors.md",
-    "reviewedAt": "2026-11-16"
+    "reviewedAt": "2026-12-06"
   },
   {
     "route": "scenes/organize-media-by-person",
     "label": "按人物整理素材",
     "title": "如何按人物和人脸识别整理本地图片与视频 — 素刀人物索引",
-    "description": "在素刀启用人物索引并等待处理，核对候选人物与关联素材，再整理分组。说明默认关闭、误分与漏检、原文件保留以及索引不等于身份确认。",
+    "description": "素刀对本地图片与视频做人脸聚类归组，全程在本机处理，无需上传原片。按人搜索出镜片段，用分镜时间码回看原视频，适合采访、活动和纪实素材的按人整理。",
     "source": "docs/content/scenes/organize-media-by-person.md",
-    "reviewedAt": "2026-12-05"
+    "reviewedAt": "2026-12-06"
   },
   {
     "route": "changelog/v2.8.6",

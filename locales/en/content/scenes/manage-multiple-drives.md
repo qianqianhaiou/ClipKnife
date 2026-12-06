@@ -28,6 +28,8 @@ A search record does not mean the original file is always online. Disconnected d
 
 To find out which drive holds a shot before reconnecting it, check the index kept on your computer. [What can I search with the drive unplugged?](../../blog/index-without-moving-files/#can-i-still-search-after-unplugging-an-external-drive)
 
+If drone footage from different seasons is spread across drives, search for a landmark and note the drive and timecode for each candidate. Reconnect the relevant drive to check which pass it was. [Search aerial footage](../aerial-footage/)
+
 Folder sources can track changes within their scope. Individually added files are one-time imports listed under "Individually added files"; their folders are not continuously scanned. Select and add the files again when they need updating.
 
 ## Organizing and removing media
