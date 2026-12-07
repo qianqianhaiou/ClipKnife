@@ -16,7 +16,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('all canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  assert.equal(result.pages, 69);
+  assert.equal(result.pages, 70);
   assert.equal(result.reachable, result.pages);
   assert.ok(result.references > 1000);
   assert.deepEqual(run('--check'), { pages: result.pages, changed: 0 });

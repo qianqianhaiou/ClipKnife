@@ -1,9 +1,9 @@
 {
-  "content/manual.md": "1ea30e25d245c7c4389a98f52a1a2dcf1c8dbafacbe2f13696a834fb5eaf2f64",
-  "content/faq.md": "8b4dd74b53ba5ac51409106d37c33c451d761ef7794de9e009ace681fcac414f",
+  "content/manual.md": "16b9be0f3a93704c99a3f6d00f94d8faa1d14826a9e136086a74f6999ec3e7c4",
+  "content/faq.md": "a2ae48ea916c59849203e0194605e5ac7ad606dc6e9c0debf10b9a95ac8ca09d",
   "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "fcf464b966a8b0395e95fbc83381296196d23cfbace96b7c031e01ae27006885",
-  "content/scenes/index.md": "57c3d89c976d9ece1368fb472991aa57c03ab88fbe4c26d7ef3148b8e2058670",
+  "content/scenes/index.md": "c5a7c337c8b92c20d5f4c3c447da8fdac0cffb02343e75be47dac8fdd26d3457",
   "content/scenes/manage-multiple-drives.md": "7ca4a759bc5fd35c20c81a2101dcfdb815d45637e7e86a952e35983349f77793",
   "content/scenes/organize-media-by-person.md": "f66cb932acaadd6ddf61303ffc5e75a8682c94b703eb57aaef9e59d4e5bda2c8",
   "content/scenes/search-broll-footage.md": "30ca8c8c9a04efa6b97f9a1b02c66df4010b31950f69389b5e7a7edf5b2547ff",
@@ -45,5 +45,6 @@
   "content/changelog/v2.12.0.md": "b770c676dedc2598e26505312afb750f073dace8ec5c73a59b3ea3ed2eea25e3",
   "content/changelog/v2.12.2.md": "ea0a9251c9d55f4f70402d0d4d060f3a904107b96d4fb4d0abb258819365e66d",
   "content/guide/video-asset-management.md": "ed5f8291635fbd430783afc3d71c3a871ed0d59d9ee479273dd2c109063d63c3",
-  "content/blog/index-without-moving-files.md": "5b556c289c5b91cfd9d9ede4d01ad9a799b51c3853f0d8a33f315741f0cb5949"
+  "content/blog/index-without-moving-files.md": "5b556c289c5b91cfd9d9ede4d01ad9a799b51c3853f0d8a33f315741f0cb5949",
+  "content/changelog/v2.12.4.md": "5f090f74390c761b677996bb7650d0e2619122776238aa8802e2c1f04e422a6b"
 }

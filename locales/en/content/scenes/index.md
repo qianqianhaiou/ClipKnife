@@ -30,7 +30,7 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 ## Before you download
 
-The current version, 2.12.2, runs on Windows x64 and requires at least 16 GB of RAM. Basic image search can use the CPU; optional models have separate requirements. Online activation, online license verification and component downloads require an internet connection.
+The current version, 2.12.4, runs on Windows x64 and requires at least 16 GB of RAM. Basic image search can use the CPU; optional models have separate requirements. Online activation, online license verification and component downloads require an internet connection.
 
 [System and hardware requirements](../requirements/) · [Connectivity and privacy](../privacy/en/) · [Download ClipKnife](../download/)
 

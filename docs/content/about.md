@@ -13,7 +13,7 @@
 - 官网：[当前站点首页](../)
 - 作者与运营者：[qianqianhaiou](https://github.com/qianqianhaiou)，所在地：中国上海
 - 官网文档与反馈仓库：[ClipKnife](https://github.com/qianqianhaiou/ClipKnife)
-- 当前版本：[2.12.2 下载与安装说明](../download/)
+- 当前版本：[2.12.4 下载与安装说明](../download/)
 
 请从官网下载安装包，并通过本页渠道获取帮助。
 

@@ -17,7 +17,7 @@
 | 记得采访里的一句话，想搜索视频里的台词 | [开启转写、使用同名 SRT 字幕、回听命中时间段](./docs/content/scenes/search-video-dialogue.md) |
 | 已经找到分镜，想交给剪辑软件 | [添加到剪映草稿或 PR 活动序列](./docs/content/scenes/send-shots-to-editors.md) |
 | 让另一台电脑查找同一份 NAS 素材 | [在可信局域网内配对并共享检索](./docs/content/scenes/share-media-on-lan.md) |
-| 任务失败，或想核对某一版的行为 | [常见问题](https://clipknife.cn/faq/) · [2.12.2 版本说明](./docs/content/changelog/v2.12.2.md) · [历次更新](https://clipknife.cn/changelog/) |
+| 任务失败，或想核对某一版的行为 | [常见问题](https://clipknife.cn/faq/) · [2.12.4 版本说明](./docs/content/changelog/v2.12.4.md) · [历次更新](https://clipknife.cn/changelog/) |
 
 ## 用一个拍摄目录试搜画面和台词
 

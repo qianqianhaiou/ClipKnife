@@ -257,17 +257,28 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
       if (slug === 'clipcatalog') {
         assert.equal(questions.length, 3);
         const rows = [...html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
-        assert.equal(rows.length, 7);
-        const competitorCell = id => {
-          const row = rows.find(([, cells]) => cells.includes('href="#source-' + id + '"'));
-          assert.ok(row, 'Missing cited comparison row for ' + id);
-          return text(row[1].match(/<td>([\s\S]*?)<\/td>/)[1]);
+        assert.equal(rows.length, 8);
+        const cn = edition === 'cn';
+        const cellsFor = heading => {
+          const row = rows.find(([, cells]) => cells.includes('<th scope="row">' + heading + '</th>'));
+          assert.ok(row, 'Missing comparison row for ' + heading);
+          return [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => text(cell));
         };
-        assert.match(competitorCell('cc-price'), edition === 'cn'
-          ? /500 个视频或 10 小时.*先达到.*99 美元/ : /500 videos or 10 hours.*whichever comes first.*USD 99/);
-        assert.match(competitorCell('ck-edit'), edition === 'cn'
-          ? /视频文件拖入.*Premiere Pro.*CapCut/ : /Drag matching video files.*Premiere Pro and CapCut/);
-        const vendor = 'https://clipcatalogpro.com' + (edition === 'cn' ? '/zh' : '');
+        const [ownPrice, otherPrice] = cellsFor(cn ? '价格' : 'Price');
+        assert.match(ownPrice, cn ? /¥49.*7 天全功能试用/ : /USD 20\.00.*seven-day, full-feature/);
+        assert.match(otherPrice, cn ? /\$99.*664 元.*不限天数.*500 个视频或 10 小时.*先达到/
+          : /USD 99.*CNY 664.*no expiry.*500 videos or 10 hours.*whichever comes first/);
+        const [ownMedia, otherMedia] = cellsFor(cn ? '素材类型' : 'Media types');
+        assert.match(ownMedia, cn ? /图片、视频和音频/ : /photos, video and audio/);
+        assert.match(otherMedia, cn ? /仅支持视频.*不支持导入照片或用照片搜人脸/ : /Video only.*cannot catalog photos or use a photo to search/);
+        const [ownEdit, otherEdit] = cellsFor(cn ? '剪辑联动' : 'Editor integration');
+        assert.match(ownEdit, cn ? /起止范围.*直接送进剪映或 Premiere Pro 时间线/ : /directly to a Jianying or Premiere Pro timeline.*in and out points/);
+        assert.match(otherEdit, cn ? /视频文件拖进 Premiere Pro 或 DaVinci Resolve.*不提供插件面板、XML 导出.*剪映草稿/
+          : /video files into Premiere Pro or DaVinci Resolve.*no plugin panel, XML export or direct transfer.*Jianying draft/);
+        assert.match(questions[2][2], cn ? /99 美元.*664 元.*615 元.*无订阅费/ : /USD 99 once.*USD 79.*subscription/);
+        const reviewDates = [...html.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date);
+        assert.deepEqual(reviewDates, [article.dateModified, article.dateModified]);
+        const vendor = 'https://clipcatalogpro.com' + (cn ? '/zh' : '');
         for (const resource of ['pricing', 'features/transcript-search', 'features/face-recognition', 'compare/adobe-premiere']) {
           assert.ok(html.includes('href="' + vendor + '/' + resource + '"'));
         }
