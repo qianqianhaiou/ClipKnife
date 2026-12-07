@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>素刀使用限制与数据流向 — 索引、离线硬盘、联网与剪辑兼容</title>
+  <meta name="description" content="了解画面采样和转写可能遗漏什么、硬盘离线时还能查什么，以及哪些操作会联网。核对本机处理、局域网共享、外部视觉模型和剪辑衔接的适用条件。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/limitations/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://clipknife.cn/limitations/" />
+  <link rel="alternate" hreflang="en" href="https://clipknife.net/limitations/" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="stylesheet" href="../assets/utilities.css" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="素刀使用限制与数据流向 — 索引、离线硬盘、联网与剪辑兼容" />
+  <meta property="og:description" content="了解画面采样和转写可能遗漏什么、硬盘离线时还能查什么，以及哪些操作会联网。核对本机处理、局域网共享、外部视觉模型和剪辑衔接的适用条件。" />
+  <meta property="og:url" content="https://clipknife.cn/limitations/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://clipknife.cn/limitations/#page",
+      "url": "https://clipknife.cn/limitations/",
+      "name": "素刀的使用限制与数据流向",
+      "description": "了解画面采样和转写可能遗漏什么、硬盘离线时还能查什么，以及哪些操作会联网。核对本机处理、局域网共享、外部视觉模型和剪辑衔接的适用条件。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-07",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/limitations/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "使用限制与数据流向",
+          "item": "https://clipknife.cn/limitations/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../" class="doc-brand" aria-label="返回素刀首页"><img src="../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../scenes/">使用场景</a>
+<a href="../manual/">使用手册</a>
+<a href="../faq/">常见问题</a>
+<a href="../changelog/">更新日志</a>
+<a href="../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E6%90%9C%E7%B4%A2%E8%83%BD%E6%89%BE%E5%88%B0%E5%93%AA%E4%BA%9B%E7%89%87%E6%AE%B5">搜索能找到哪些片段</a>
+<a class="toc-link toc-level-2" href="#%E7%A1%AC%E7%9B%98%E6%8B%94%E6%8E%89%E5%90%8E%E8%BF%98%E5%89%A9%E4%B8%8B%E4%BB%80%E4%B9%88">硬盘拔掉后还剩下什么</a>
+<a class="toc-link toc-level-2" href="#%E6%9C%AC%E6%9C%BA%E5%A4%84%E7%90%86%E8%81%94%E7%BD%91%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%8F%AF%E9%80%89%E4%BC%A0%E8%BE%93">本机处理、联网服务与可选传输</a>
+<a class="toc-link toc-level-2" href="#%E7%A1%AC%E4%BB%B6%E4%B8%8E%E5%89%AA%E8%BE%91%E5%85%BC%E5%AE%B9%E8%8C%83%E5%9B%B4">硬件与剪辑兼容范围</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../">首页</a> / 使用限制与数据流向</p>
+      <p class="doc-review">适用版本 2.12.6 · 核对日期 <time datetime="2026-12-07">2026-12-07</time> · <a href="../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../content/limitations.md" data-doc-prerendered="true" data-doc-source-sha256="db55e95cb086aeb88259f25ed754829c90cc927fb2b5a04740ead8dfa143477d">
+<h1 id="素刀的使用限制与数据流向">素刀的使用限制与数据流向</h1>
+<p>在库里找到镜头，需要相应索引已经完成。要播放原片，还需要能读到素材所在的硬盘。搜索本地素材库、连接共享库和启用外部模型时，数据处理的位置也不同。</p>
+<h2 id="搜索能找到哪些片段">搜索能找到哪些片段</h2>
+<p>视频画面检索使用分镜代表帧。两次采样之间一闪而过的商标可能遗漏；画面相似也不能证明是同一个人或物。首次建库和新增素材都需要处理时间，可以在任务中心查看进度或失败原因。<a href="../scenes/search-broll-footage/">画面检索</a></p>
+<p>台词检索需要已索引的字幕或转写文本。音频和视频转写默认分别关闭。噪声、口音、多人同时讲话可能造成错词，近似时间戳也可能偏移。人物索引默认关闭，遮挡、侧脸或相似面孔都可能造成漏检或错分，相似度不能用于确认身份。核对人名、引语或剪点时，请播放原片。<a href="../scenes/search-video-dialogue/">台词检索</a> · <a href="../scenes/organize-media-by-person/">人物归组</a></p>
+<h2 id="硬盘拔掉后还剩下什么">硬盘拔掉后还剩下什么</h2>
+<p>已保存在本机的索引可以帮助你查到素材所在的盘、路径或已记录的分镜时间。完整播放、导出片段和送入剪辑软件都需要能读到原文件。索引、缩略图和模型占用额外空间，恢复丢失的素材需要独立备份。分组只记录成员关系。<a href="../scenes/manage-multiple-drives/">多硬盘素材管理</a></p>
+<h2 id="本机处理联网服务与可选传输">本机处理、联网服务与可选传输</h2>
+<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">操作</th><th scope="col">数据流向</th></tr></thead><tbody>
+<tr><td>本地建库、画面搜索、分镜与转写</td><td>在自己的电脑上处理，原始素材不会上传到素刀公网服务。</td></tr>
+<tr><td>在线激活、在线许可校验、更新、通知、状态上报和组件下载</td><td>联系相应的在线服务。已导入的离线永久许可可在绑定设备上使用，无需定期联网复验。</td></tr>
+<tr><td>局域网只读共享</td><td>默认关闭。配对后，搜索词或选作查询的图片会发给共享主机，已授权设备可取得预览并按需下载原文件。通过明文 HTTP 在可信局域网内传输，跨网云同步与多人协同编辑超出共享范围。</td></tr>
+<tr><td>外部视觉模型</td><td>启用后，每次分析可向配置的供应商发送一张所选图片、一个指定时刻的画面或一个分镜中最多三张采样帧，无需逐次确认。发送的画面限于这些静态图片。本地模型失败时不会自动转用外部服务。</td></tr>
+</tbody></table>
+<p><a href="../privacy/">隐私政策</a> · <a href="../scenes/share-media-on-lan/">局域网共享范围</a></p>
+<h2 id="硬件与剪辑兼容范围">硬件与剪辑兼容范围</h2>
+<p>素刀适用于 Windows 10 22H2 或 Windows 11 x64，至少需要 16 GB 内存。基础图像检索可用 CPU；可选的本地视觉描述需要兼容的 NVIDIA 显卡，至少 4 GB 显存，推荐 6 GB。转写有自己的模型与设备自检要求。<a href="../requirements/">系统与硬件要求</a></p>
+<p>剪映衔接已适配 5.9.0.11632 和 11.6.0.14552。Premiere Pro 衔接需要 Windows 版 Premiere Pro 26.0 及以上、素刀连接 0.2.0 及以上，已验证的版本为 Premiere Pro 26.0.0。每次可以向已有时间线添加一张本地图片、一条视频或一个分镜。单独音频或共享库中的素材可取得本地文件后在剪辑软件里导入，成片剪辑和导出也在那里完成。<a href="../scenes/send-shots-to-editors/">剪辑软件衔接</a></p>
+<p><a href="../features/">功能定义</a> · <a href="../compare/eagle/">素刀与 Eagle</a> · <a href="../compare/clipcatalog/">素刀与 ClipCatalog</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../download/">下载与价格</a><a href="../requirements/">系统要求</a><a href="../privacy/">隐私政策</a><a href="../about/">关于素刀</a>
+    <a href="../terms/">服务条款</a><a href="../refund/">退款说明</a><a href="../acceptable-use/">可接受使用政策</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

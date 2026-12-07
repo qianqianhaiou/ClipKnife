@@ -50,5 +50,9 @@
   "content/compare/index.md": "7109cec66d8d5321aee67b8822591598523e4d3606627f1b267f75701dc467fc",
   "content/blog/multi-drive-video-library.md": "6279aeea1d1dd0b1ba3b9260614eb7dee6719dc227df24c0a8a89c3441b05c3e",
   "content/blog/find-person-in-videos.md": "3d290aefe84c6bb5c5f0a573d32a7a788f532319d364f1277d2408a3d023acf4",
-  "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60"
+  "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60",
+  "content/features.md": "7e0e44de8a413dbb43a68ee0d1acda6532befb5b17973093555ce78118c11c5c",
+  "content/limitations.md": "db55e95cb086aeb88259f25ed754829c90cc927fb2b5a04740ead8dfa143477d",
+  "content/about.md": "e4c40223110bbcb1954dae6140b5e64ac6e4468d70e00fea44c75b1fbb4d0e47",
+  "content/requirements.md": "16e412391fcc7165a7a0937e0613e6a7bb7c7565811037067cd3dae95e1a1cb3"
 }

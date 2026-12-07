@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>素刀功能定义 — 原地索引、画面与台词检索、人物归组与剪辑衔接</title>
+  <meta name="description" content="用一句画面描述、一张参考图或一句台词，在本地素材库里找回图片和带时间码的镜头。了解多硬盘原地索引、自动分镜、人物归组及剪辑衔接的输入和结果。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/features/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://clipknife.cn/features/" />
+  <link rel="alternate" hreflang="en" href="https://clipknife.net/features/" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="stylesheet" href="../assets/utilities.css" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="素刀功能定义 — 原地索引、画面与台词检索、人物归组与剪辑衔接" />
+  <meta property="og:description" content="用一句画面描述、一张参考图或一句台词，在本地素材库里找回图片和带时间码的镜头。了解多硬盘原地索引、自动分镜、人物归组及剪辑衔接的输入和结果。" />
+  <meta property="og:url" content="https://clipknife.cn/features/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://clipknife.cn/features/#page",
+      "url": "https://clipknife.cn/features/",
+      "name": "素刀的素材管理与检索功能",
+      "description": "用一句画面描述、一张参考图或一句台词，在本地素材库里找回图片和带时间码的镜头。了解多硬盘原地索引、自动分镜、人物归组及剪辑衔接的输入和结果。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-07",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/features/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "功能定义",
+          "item": "https://clipknife.cn/features/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../" class="doc-brand" aria-label="返回素刀首页"><img src="../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../scenes/">使用场景</a>
+<a href="../manual/">使用手册</a>
+<a href="../faq/">常见问题</a>
+<a href="../changelog/">更新日志</a>
+<a href="../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%8E%9F%E5%9C%B0%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%A4%9A%E7%A1%AC%E7%9B%98%E7%B4%A0%E6%9D%90%E5%BA%93">原地索引与多硬盘素材库</a>
+<a class="toc-link toc-level-2" href="#%E7%94%BB%E9%9D%A2%E6%8F%8F%E8%BF%B0%E4%B8%8E%E4%BB%A5%E5%9B%BE%E6%90%9C%E5%9B%BE">画面描述与以图搜图</a>
+<a class="toc-link toc-level-2" href="#%E8%87%AA%E5%8A%A8%E5%88%86%E9%95%9C%E4%B8%8E%E6%97%B6%E9%97%B4%E7%A0%81">自动分镜与时间码</a>
+<a class="toc-link toc-level-2" href="#%E8%BD%AC%E5%86%99%E4%B8%8E%E5%8F%B0%E8%AF%8D%E6%A3%80%E7%B4%A2">转写与台词检索</a>
+<a class="toc-link toc-level-2" href="#%E4%BA%BA%E7%89%A9%E5%BD%92%E7%BB%84%E4%B8%8E%E7%B4%A0%E6%9D%90%E5%88%86%E7%BB%84">人物归组与素材分组</a>
+<a class="toc-link toc-level-2" href="#%E7%89%87%E6%AE%B5%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%89%AA%E8%BE%91%E8%A1%94%E6%8E%A5">片段导出与剪辑衔接</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../">首页</a> / 功能定义</p>
+      <p class="doc-review">适用版本 2.12.6 · 核对日期 <time datetime="2026-12-07">2026-12-07</time> · <a href="../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../content/features.md" data-doc-prerendered="true" data-doc-source-sha256="7e0e44de8a413dbb43a68ee0d1acda6532befb5b17973093555ce78118c11c5c">
+<h1 id="素刀的素材管理与检索功能">素刀的素材管理与检索功能</h1>
+<p>素刀是 Windows 上的本地素材管理软件。把拍摄目录加入素材库后，可以用一句画面描述、一张参考图或一段记得的台词找素材。图片结果指向原图，视频分镜和语音命中会标出原片中的时间范围。</p>
+<h2 id="原地索引与多硬盘素材库">原地索引与多硬盘素材库</h2>
+<p>把本机文件夹、外接硬盘目录或 Windows 可读取的 NAS 共享目录添加为素材源。素刀读取原文件，在应用数据目录保存索引和缩略图。文件夹可持续监听变化，单独添加的文件按次入库。例如，两块采访盘可以各自保留原目录，在同一个库里查找同一场拍摄。<a href="../scenes/manage-multiple-drives/">多硬盘素材源</a></p>
+<h2 id="画面描述与以图搜图">画面描述与以图搜图</h2>
+<p>想找「修表师拧紧螺丝的特写」，在智能搜索里描述画面中的主体和动作。手里有参考图时，可以用它查找构图、颜色或主体相近的图片与视频分镜。两种方式都需要先完成视觉索引。按文件名、路径或标签查找已有文件，可用素材库搜索。<a href="../scenes/find-similar-images/">以图找镜头</a></p>
+<h2 id="自动分镜与时间码">自动分镜与时间码</h2>
+<p>素刀把视频划分为镜头，对代表帧建立索引。打开一个命中就能看到原视频和该镜头的起止时间。比如在一段十分钟的维修录像里找到螺丝特写后，可以直接播放那几秒，再决定是否选用。<a href="../scenes/search-broll-footage/">按画面找 B-roll</a></p>
+<h2 id="转写与台词检索">转写与台词检索</h2>
+<p>记得师傅说过「换一根发条」时，可以在完成语音索引后搜索这几个字，跳回原录音或视频听上下文。没有字幕的素材也能在本机转写。音频、视频转写分别开启，默认均关闭，首次使用需要准备语音模型。<a href="../scenes/search-video-dialogue/">按台词定位片段</a></p>
+<h2 id="人物归组与素材分组">人物归组与素材分组</h2>
+<p>启用可选的人物索引后，素刀会从图片和视频分镜中找出相似面孔，生成候选人物分组。核对后可以命名或合并，找回同一位受访者出镜的素材。项目用的素材分组则由你挑选，一张照片或一个镜头可以加入多个分组，原文件保留在原处。<a href="../scenes/organize-media-by-person/">人物归组</a></p>
+<h2 id="片段导出与剪辑衔接">片段导出与剪辑衔接</h2>
+<p>可以导出选定片段，也可以把一张本地图片、一条完整视频或一个分镜添加到已打开的兼容剪映草稿或 Premiere Pro 序列。发送分镜时，编辑器收到完整原视频和选定的入点、出点，之后仍可向前或向后调整剪点。剪映需要配套草稿服务，Premiere Pro 需要打开素刀连接面板。<a href="../scenes/send-shots-to-editors/">剪辑衔接与兼容版本</a></p>
+<p><a href="../limitations/">使用限制与数据流向</a> · <a href="../compare/eagle/">素刀与 Eagle</a> · <a href="../compare/clipcatalog/">素刀与 ClipCatalog</a></p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../download/">下载与价格</a><a href="../requirements/">系统要求</a><a href="../privacy/">隐私政策</a><a href="../about/">关于素刀</a>
+    <a href="../terms/">服务条款</a><a href="../refund/">退款说明</a><a href="../acceptable-use/">可接受使用政策</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

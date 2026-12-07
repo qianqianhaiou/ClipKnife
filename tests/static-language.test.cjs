@@ -16,6 +16,34 @@ const documentRoutes = fs.readdirSync(path.join(root, 'docs'), { recursive: true
 const documentSources = fs.readdirSync(path.join(root, 'docs/content'), { recursive: true }).map(name => 'content/' + name.replace(/\\/g, '/')).filter(isDocumentSource);
 const routes = ['index.html', 'purchase/index.html', 'demo/index.html', ...documentRoutes];
 
+for (const [edition, profile] of Object.entries(profiles)) {
+  test(`${edition}: feature definitions, limitations and both comparisons have crawlable language pairs`, () => {
+    const regional = file => transformText(read('docs/' + file), file, edition, facts, facts.globalDownloadUrl);
+    const home = fixture({ htmlSource: regional('index.html'), runScripts: false }).document;
+    const sitemap = regional('sitemap.xml');
+    const repository = edition === 'global' ? 'ClipKnifeGlobal' : 'ClipKnife';
+    assert.ok(home.querySelector(`a[href="https://github.com/qianqianhaiou/${repository}"]`));
+    for (const route of ['features/', 'limitations/', 'compare/eagle/', 'compare/clipcatalog/']) {
+      assert.ok(home.querySelector(`a[href="${route}"]`), 'Missing homepage link: ' + route);
+      const doc = fixture({ htmlSource: regional(route + 'index.html'), runScripts: false }).document;
+      const url = profile.origin + '/' + route;
+      assert.equal(doc.documentElement.getAttribute('lang'), profile.language);
+      assert.equal(doc.querySelector('link[rel="canonical"]').getAttribute('href'), url);
+      assert.equal(doc.querySelector('meta[property="og:url"]').getAttribute('content'), url);
+      assert.ok(sitemap.includes('<loc>' + url + '</loc>'));
+      for (const paired of Object.values(profiles)) {
+        assert.equal(doc.querySelector(`link[hreflang="${paired.language}"]`).getAttribute('href'), paired.origin + '/' + route);
+      }
+      const article = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0];
+      assert.equal(article.mainEntityOfPage, url);
+      assert.equal(article.inLanguage, profile.language);
+      if (edition === 'global') {
+        assert.doesNotMatch(doc.querySelector('article').textContent, /[\u3400-\u9fff]/u, route);
+      }
+    }
+  });
+}
+
 for (const route of routes) {
   test(`${route} is English before any JavaScript loads, including the no-script fallback`, () => {
     const html = transformText(read('docs/' + route), route, 'global', facts, null);

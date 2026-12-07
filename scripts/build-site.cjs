@@ -32,6 +32,7 @@ function template(page, facts, markdown) {
   const prefix = '../'.repeat(page.route.split('/').length);
   const url = `${facts.siteUrl}/${page.route}/`;
   const policy = page.route.match(/^(terms|refund|privacy|acceptable-use)(?:\/en)?$/)?.[1];
+  const englishAlternate = policy ? `${facts.siteUrl}/${policy}/en/` : page.englishUrl;
   const en = Boolean(policy && page.route.endsWith('/en'));
   const language = en ? 'en' : 'zh-CN';
   const labels = { '首页': 'Home', '使用场景': 'Use cases', '使用手册': 'User manual', '常见问题': 'FAQ', '更新日志': 'Changelog', '下载': 'Download' };
@@ -75,7 +76,7 @@ function template(page, facts, markdown) {
   <meta name="description" content="${escape(page.description)}" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="${url}" />
-${policy ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${policy}/" />\n  <link rel="alternate" hreflang="en" href="${facts.siteUrl}/${policy}/en/" />\n` : ''}\
+${englishAlternate ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${policy || page.route}/" />\n  <link rel="alternate" hreflang="en" href="${escape(englishAlternate)}" />\n` : ''}\
   <link rel="icon" type="image/png" href="${prefix}assets/icon.png" />
   <link rel="stylesheet" href="${prefix}assets/utilities.css" />
   <link rel="stylesheet" href="${prefix}assets/styles.css" />

@@ -16,6 +16,24 @@
     "reviewedAt": "2026-12-07"
   },
   {
+    "route": "features",
+    "englishUrl": "https://clipknife.net/features/",
+    "label": "功能定义",
+    "title": "素刀功能定义 — 原地索引、画面与台词检索、人物归组与剪辑衔接",
+    "description": "用一句画面描述、一张参考图或一句台词，在本地素材库里找回图片和带时间码的镜头。了解多硬盘原地索引、自动分镜、人物归组及剪辑衔接的输入和结果。",
+    "source": "docs/content/features.md",
+    "reviewedAt": "2026-12-07"
+  },
+  {
+    "route": "limitations",
+    "englishUrl": "https://clipknife.net/limitations/",
+    "label": "使用限制与数据流向",
+    "title": "素刀使用限制与数据流向 — 索引、离线硬盘、联网与剪辑兼容",
+    "description": "了解画面采样和转写可能遗漏什么、硬盘离线时还能查什么，以及哪些操作会联网。核对本机处理、局域网共享、外部视觉模型和剪辑衔接的适用条件。",
+    "source": "docs/content/limitations.md",
+    "reviewedAt": "2026-12-07"
+  },
+  {
     "route": "guide/video-asset-management",
     "label": "视频素材管理软件选型",
     "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀",

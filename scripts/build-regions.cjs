@@ -79,8 +79,8 @@ function transformText(text, relative, edition, facts, download, projectRoot) {
   // Restore the fixed external destination after origin rewriting, including no-JS navigation.
   text = text.replace(/<a\b([^>]*?)\bdata-site-switch\b[^>]*>[\s\S]*?<\/a>/g,
     (_, attributes) => siteSwitch(edition, attributes.trim() ? ` ${attributes.trim()}` : ''));
-  text = text.replace(/<link rel="alternate" hreflang="(zh-CN|en)" href="[^"]*\/(terms|refund|privacy|acceptable-use)(?:\/en)?\/" \/>/g,
-    (_, language, policy) => `<link rel="alternate" hreflang="${language}" href="${language === 'en' ? profiles.global.origin : profiles.cn.origin}/${policy}/${language === 'en' ? 'en/' : ''}" />`);
+  text = text.replace(/(<link rel="alternate" hreflang="(zh-CN|en)" href=")https:\/\/clipknife\.(?:cn|net)\//g,
+    (_, start, language) => start + (language === 'en' ? profiles.global.origin : profiles.cn.origin) + '/');
   // Every page links directly to this edition's legal pages.
   text = text.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*\/?)(terms|refund|privacy|acceptable-use)\/(?:en\/)?("[^>]*>)/g,
     (_, start, prefix, policy, end) => `${start}${prefix}${policy}/${edition === 'global' ? 'en/' : ''}${end}`);
