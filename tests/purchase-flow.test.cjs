@@ -1362,7 +1362,7 @@ test('domestic Alipay shows the CNY 88 direct price and keeps historical order a
     assert.equal(f.nodes.get('currency').textContent, '¥');
     assert.equal(f.nodes.has('offer-label'), false);
     assert.equal(f.nodes.has('original-price'), false);
-    assert.match(f.document.querySelector('[data-cn-offer]').textContent, /66 元买永久/);
+    assert.match(f.document.querySelector('[data-cn-offer]').textContent, /66 元开通永久授权/);
     assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
     assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
     assert.equal(f.nodes.get('pay-order').disabled, false);

@@ -73,10 +73,25 @@ test('domestic checkout offers the same existing WeChat QR as the homepage, incl
     const link = cn.match(/<a data-open-wechat href="([^"]+)">([\s\S]*?)<\/a>/);
     assert.ok(link);
     assert.equal(new URL(link[1], 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
-    assert.equal(link[2].replace(/<[^>]+>/g, ''), '联系右下角官网客服，交个朋友，66 元买永久');
+    assert.equal(link[2].replace(/<[^>]+>/g, ''), '加客服微信，66 元开通永久授权');
     assert.equal((cn.match(/<script\b[^>]*data-wechat-widget/g) || []).length, 1);
     const global = transformText(source, relative, 'global', facts, null);
-    assert.doesNotMatch(global, /data-open-wechat|data-wechat-widget|66 元买永久/);
+    assert.doesNotMatch(global, /data-open-wechat|data-wechat-widget|66 元开通永久授权/);
+  }
+});
+
+test('static changelog and comparison pages offer the same labelled QR link without a script', () => {
+  for (const route of ['changelog', 'compare/clipcatalog', 'compare/clipseek', 'compare/eagle', 'compare/focus', 'compare/seek']) {
+    const relative = route + '/index.html';
+    const source = fs.readFileSync(path.join(root, 'docs', relative), 'utf8');
+    const cn = transformText(source, relative, 'cn', facts, null);
+    const link = fixture({ htmlSource: cn, runScripts: false }).document.querySelector('[data-wechat-direct]');
+    assert.ok(link, route);
+    assert.equal(link.textContent, '微信客服');
+    assert.equal(link.getAttribute('aria-label'), '打开微信客服二维码');
+    assert.equal(new URL(link.getAttribute('href'), 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
+    assert.doesNotMatch(cn, /data-wechat-widget/);
+    assert.doesNotMatch(transformText(source, relative, 'global', facts, null), /data-wechat-direct|微信客服/);
   }
 });
 
@@ -94,7 +109,9 @@ test('the support launcher falls back to its QR image when modal dialogs are una
   const window = { location: new URL('https://clipknife.cn/purchase/') };
   vm.runInNewContext(original, { document, window, URL });
   assert.equal(links.length, 1);
-  assert.equal(links[0].textContent, '官网客服');
+  assert.equal(links[0].textContent, '微信客服');
+  assert.equal(links[0]['aria-label'], '打开微信客服二维码');
+  assert.equal(links[0]['aria-haspopup'], undefined);
   assert.equal(links[0].href, 'https://clipknife.cn/assets/wechat.jpg');
   document.documentElement.dataset.edition = 'global';
   vm.runInNewContext(original, { document, window, URL });

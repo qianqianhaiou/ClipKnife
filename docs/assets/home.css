@@ -372,6 +372,14 @@
   .home-page .site-demo-heading { padding-top:20px; }
   .home-page .site-demo-heading h2 { font-size:15px; line-height:24px; }
 }
+/* Leave clear space for the fixed support button beside the domestic QR codes. */
+@media (min-width:1024px) {
+  .home-download-panel:has([data-home-contact="cn"]:not([hidden])) { padding-inline-end:calc(4rem + env(safe-area-inset-right,0px)); }
+}
+@media (max-width:1023px) {
+  .home-page [data-home-contact="cn"] { min-width:0; padding-inline-end:calc(2.25rem + env(safe-area-inset-right,0px)); }
+}
+
 @media (prefers-reduced-motion:reduce) {
   .home-page *,.home-page *::before,.home-page *::after { animation:none!important; transition:none!important; }
 }

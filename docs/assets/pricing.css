@@ -1,15 +1,85 @@
-.contact-price { margin: .65rem 0; line-height: 1.55; }
+.contact-price { margin: .65rem 0; }
 .contact-price[hidden] { display: none; }
-.contact-price a { display: inline-block; padding: .35rem 0 .35rem .7rem; border-left: 3px solid #f95106; color: #f3f1ef; font-size: 1rem; font-weight: 550; text-decoration: none; }
-.contact-price strong { color: #ffad84; font-weight: 750; white-space: nowrap; }
-.contact-price a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.wechat-launcher { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; border: 1px solid #a24b23; border-radius: 999px; background: #2b1b14; color: #ffbc9a; font: 650 14px/1.3 system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 7px #0006; }
-.wechat-launcher:hover { background: #41251b; color: white; }
+
+.contact-price a {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .55rem .625rem;
+  border: 1px solid #604535;
+  border-radius: 8px;
+  background: #211a16;
+  color: #f3f1ef;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.contact-price strong { color: #ffad84; font-weight: 700; white-space: nowrap; }
+.contact-price strong::after {
+  content: "";
+  display: inline-block;
+  width: .4em;
+  height: .4em;
+  margin-inline-start: .375em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  vertical-align: .16em;
+  transform: rotate(45deg);
+}
+
+.wechat-launcher {
+  position: fixed;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 1px solid #626366;
+  border-radius: 50%;
+  background: #202123;
+  color: #f5f5f5;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  font: 600 12px/1.2 system-ui, "Microsoft YaHei", sans-serif;
+  text-decoration: none;
+}
+.wechat-launcher::before {
+  content: "";
+  width: 23px;
+  height: 23px;
+  background-color: #ff9966;
+  -webkit-mask: url("message-circle-more.svg") center / contain no-repeat;
+  mask: url("message-circle-more.svg") center / contain no-repeat;
+}
+@media (hover: hover) {
+  .wechat-launcher:hover { border-color: #ff9966; background: #2c2927; color: #fff; }
+  .contact-price a:hover { border-color: #ba805f; background: #30221b; }
+}
+.wechat-launcher:active, .contact-price a:active { border-color: #ff9966; background: #392922; }
+@media (max-width: 600px) {
+  .wechat-launcher {
+    right: calc(.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+  }
+  .wechat-launcher::before { width: 20px; height: 20px; }
+}
+@media (forced-colors: active) {
+  .wechat-launcher::before { forced-color-adjust: none; background-color: LinkText; }
+}
+
 .wechat-dialog { box-sizing: border-box; position: fixed; inset: 0; margin: auto; width: min(320px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1rem; border: 1px solid #383a3e; border-radius: 12px; background: #101113; color: #f5f5f5; }
 .wechat-dialog::backdrop { background: rgb(0 0 0 / 72%); }
 .wechat-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .wechat-heading h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
-.wechat-heading button { min-height: 40px; padding: 0 .65rem; border: 1px solid #4c4e52; border-radius: 6px; background: #17181b; color: inherit; cursor: pointer; }
+.wechat-heading button { min-height: 44px; padding: 0 .65rem; border: 1px solid #4c4e52; border-radius: 6px; background: #17181b; color: inherit; cursor: pointer; }
 .wechat-dialog p { margin: .5rem 0 .85rem; color: #c4c5c8; font-size: .875rem; line-height: 1.55; }
 .wechat-dialog img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .wechat-launcher:focus-visible, .contact-price a:focus-visible, .wechat-dialog :focus-visible { outline: 2px solid #ff9f70; outline-offset: 3px; }

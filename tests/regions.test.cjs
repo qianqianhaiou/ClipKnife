@@ -78,7 +78,7 @@ test('regional product facts keep the domestic offer out of international pricin
   const domesticPricing = fixture({ htmlSource: domestic, runScripts: false }).document.getElementById('pricing');
   assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '88 元');
   assert.equal(domesticPricing.querySelector('s'), null);
-  assert.match(domesticPricing.querySelector('[data-cn-offer]').textContent, /66 元买永久/);
+  assert.match(domesticPricing.querySelector('[data-cn-offer]').textContent, /66 元开通永久授权/);
   assert.match(domestic, /data-wechat-widget/);
   assert.match(domestic, /"price": "88\.00"/);
   assert.match(domestic, /"priceCurrency": "CNY"/);
