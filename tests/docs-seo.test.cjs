@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { fixture } = require('./helpers/home-language-fixture.cjs');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
 const read = (file) => fs.readFileSync(path.join(docsRoot, file), 'utf8');
@@ -40,15 +41,11 @@ for (const file of ['index.html', 'manual/index.html', 'faq/index.html', 'change
 }
 
 test('homepage contact QR images have meaningful alternative text', () => {
-  const home = read('index.html');
-  for (const image of ['wechat.jpg', 'wechatgroup1125.jpg']) {
-    const tag = [...home.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])
-      .find((value) => value.includes(`assets/${image}`));
-    assert.ok(tag, `Keep the official-site contact image ${image}`);
-    const alt = tag.match(/\balt="([^"]*)"/);
-    assert.ok(alt && alt[1].trim().length > 0, `${image} needs descriptive alt text`);
-    assert.match(alt[1], /二维码/);
-  }
+  const { document } = fixture({ runScripts: false });
+  const images = document.querySelectorAll('img').filter(image => image.closest('[data-home-contact="cn"]'));
+  assert.equal(images.length, 2);
+  assert.match(images[0].getAttribute('alt') || '', /作者.*二维码/);
+  assert.match(images[1].getAttribute('alt') || '', /交流群.*二维码/);
 });
 
 test('scene structured content is present in the static article for readers', () => {

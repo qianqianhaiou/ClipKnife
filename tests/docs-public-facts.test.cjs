@@ -36,7 +36,7 @@ test('homepage scopes CPU support and separates local, LAN and external-model da
   const html = read('docs/index.html');
   assert.ok(html.includes('本机核心检索可用 CPU'));
   assert.doesNotMatch(html, /CPU 可运行，GPU 可加速|素材原文件永不离开本地硬盘|素材文件不会上传至任何云端服务器/);
-  const details = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)].map(match => match[1]);
+  const details = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)].map(match => match[1].replace(/\s+/g, ' '));
   const network = details.find(block => block.includes('素刀 需要联网吗？'));
   const privacy = details.find(block => block.includes('我的素材隐私如何保障？'));
   assert.ok(network && privacy);

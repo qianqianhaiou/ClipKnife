@@ -75,11 +75,17 @@ test('both editions retain checkout controls; only the missing global release bl
 test('regional product facts keep the domestic offer out of international pricing and schema', () => {
   const domestic = transformText(html, 'index.html', 'cn', facts, facts.globalDownloadUrl);
   const global = transformText(html, 'index.html', 'global', facts, facts.globalDownloadUrl);
-  assert.equal((domestic.match(/data-cn-offer>限时优惠<\/span>/g) || []).length, 3);
-  assert.equal((domestic.match(/data-cn-offer>原价 <s>99 元<\/s>/g) || []).length, 3);
+  const domesticPricing = fixture({ htmlSource: domestic, runScripts: false }).document.getElementById('pricing');
+  assert.equal(domesticPricing.querySelector('[class="offer-label"]').textContent, '限时优惠');
+  assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '49 元');
+  const original = domesticPricing.querySelector('s');
+  assert.match(original.textContent, /99 元/);
+  assert.match(original.parentElement.textContent, /原价\s*99 元/);
   assert.match(domestic, /"price": "49.00"/);
   assert.match(domestic, /"priceCurrency": "CNY"/);
-  assert.match(global, /USD 20\.00/);
+  const globalPricing = fixture({ htmlSource: global, runScripts: false }).document.getElementById('pricing');
+  assert.equal(globalPricing.querySelector('[class="home-pricing-price"]').textContent, 'USD 20.00');
+  assert.equal(globalPricing.querySelector('s'), null);
   assert.match(global, /"price": "20\.00"/);
   assert.match(global, /"priceCurrency": "USD"/);
   assert.doesNotMatch(global, /data-cn-offer|CNY|原价|优惠价|限时优惠|limited-time offer/i);

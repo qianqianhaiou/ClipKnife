@@ -1,14 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { transformText } = require('../scripts/build-regions.cjs');
 const { readFacts } = require('../scripts/site-facts.cjs');
-const { fixture, html } = require('./helpers/home-language-fixture.cjs');
+const { fixture, html, root } = require('./helpers/home-language-fixture.cjs');
 
 const facts = readFacts();
-const destinations = {
-  global: ['https://discord.gg/wFZtnv9sY', 'https://x.com/qianqianhaiou'],
-  cn: ['assets/wechat.jpg', 'assets/wechatgroup1125.jpg'],
-};
 
 function assertContact(f, edition) {
   const active = f.document.querySelectorAll('[data-home-contact]').filter(node => !node.hidden);
@@ -16,7 +14,7 @@ function assertContact(f, edition) {
   assert.equal(active[0].getAttribute('data-home-contact'), edition);
   const children = f.elements.filter(node => node.closest(`[data-home-contact="${edition}"]`) === active[0]);
   const links = children.filter(node => node.tagName === 'a');
-  assert.deepEqual(links.map(link => link.getAttribute('href')), destinations[edition]);
+  const destinations = links.map(link => link.getAttribute('href'));
   for (const link of links) {
     assert.equal(link.getAttribute('target'), '_blank');
     assert.match(link.getAttribute('rel'), /\bnoopener\b/);
@@ -24,11 +22,21 @@ function assertContact(f, edition) {
     assert.ok(link.textContent.trim());
   }
   if (edition === 'global') {
+    assert.deepEqual(destinations, ['https://discord.gg/wFZtnv9sY', 'https://x.com/qianqianhaiou']);
     assert.equal(children.filter(node => node.tagName === 'img').length, 0);
     assert.doesNotMatch(active[0].textContent, /WeChat|微信|二维码/);
     assert.match(active[0].textContent, /Discord/);
     assert.match(active[0].textContent, /@qianqianhaiou/);
-  } else assert.equal(children.filter(node => node.tagName === 'img').length, 2);
+  } else {
+    assert.equal(links.length, 2);
+    assert.equal(destinations[0], 'assets/wechat.jpg');
+    assert.match(destinations[1], /^assets\/wechatgroup\d+\.jpg$/);
+    const images = children.filter(node => node.tagName === 'img');
+    assert.deepEqual(images.map(image => image.getAttribute('src')), destinations);
+    const linkedGroup = fs.readFileSync(path.join(root, 'docs', destinations[1]));
+    const currentGroup = fs.readFileSync(path.join(root, 'docs/assets/wechatgroup.jpg'));
+    assert.ok(linkedGroup.equals(currentGroup), 'The dated group link must open the current QR image');
+  }
 }
 
 for (const edition of ['global', 'cn']) {

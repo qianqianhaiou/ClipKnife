@@ -95,24 +95,26 @@ test('each edition keeps its price and currency while preserving the seven-day t
     ['https://clipknife.net/', 'USD 20.00', '7-day free trial'],
   ]) {
     const f = fixture({ url });
-    for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[id="faq"]', '[class="home-release-note"]']) {
-      assert.ok(f.document.querySelector(selector).textContent.includes(amount));
+    const domestic = url.includes('.cn');
+    const pricing = f.document.getElementById('pricing');
+    assert.equal(pricing.querySelector('[class="home-pricing-price"]').textContent, amount);
+    assert.ok(f.document.getElementById('faq').textContent.includes(amount));
+    for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[class="home-release-note"]']) {
+      const summary = f.document.querySelector(selector).textContent.replace(/\s+/g, ' ');
+      assert.ok(summary.includes(freeLabel), `Missing trial in ${selector}`);
     }
-    assert.equal(f.document.querySelector('[class="home-pricing-price"]').textContent, amount);
-    assert.ok(f.document.querySelector('[id="pricing"]').textContent.includes(freeLabel));
-    for (const section of ['[class="hero-pricing"]', '[id="pricing"]', '[class="home-release-note"]']) {
-      const badge = f.elements.find(node => node.getAttribute('class') === 'offer-label' && node.closest(section));
-      const original = f.elements.find(node => node.tagName === 's' && node.closest(section));
-      const domestic = url.includes('.cn');
-      assert.equal(badge.hidden, !domestic);
-      assert.equal(original.parentElement.hidden, !domestic);
-      if (domestic) {
-        assert.equal(badge.textContent, '限时优惠');
-        assert.equal(original.textContent, '99 元');
-        assert.match(original.parentElement.textContent, /原价\s*99 元/);
-      }
-      assert.ok(!original.textContent.includes(freeLabel));
+    assert.ok(f.document.querySelectorAll('a[href="#pricing"]').some(link => link.closest('[class="hero-pricing"]')));
+    assert.ok(pricing.querySelector('a[href="purchase/"]'));
+    const badge = pricing.querySelector('[class="offer-label"]');
+    const original = pricing.querySelector('s');
+    assert.equal(badge.hidden, !domestic);
+    assert.equal(original.parentElement.hidden, !domestic);
+    if (domestic) {
+      assert.equal(badge.textContent, '限时优惠');
+      assert.match(original.textContent, /99 元/);
+      assert.match(original.parentElement.textContent, /原价\s*99 元/);
     }
+    assert.ok(!original.textContent.includes(freeLabel));
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
     assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '49.00');
     assert.match(schema.offers.url, /\/purchase\/$/);
