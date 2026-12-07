@@ -6,8 +6,8 @@ const { renderMarkdown } = require('../docs/assets/docs.js');
 const { renderDocument } = require('./prerender-docs.cjs');
 const { faqEntities } = require('./build-site.cjs');
 const root = path.resolve(__dirname, '..');
-const isDocumentPage = name => /^(?:(?:manual|faq)\/index|(?:blog|guide)\/[a-z0-9-]+\/index|compare\/(?:seek|focus|clipseek|clipcatalog)\/index|scenes\/(?:[a-z0-9-]+\/)?index|changelog\/(?:v\d+\.\d+\.\d+\/)?index)\.html$/.test(name);
-const isDocumentSource = name => /^content\/(?:(?:manual|faq)|(?:blog|guide|scenes)\/[a-z0-9-]+|changelog\/v\d+\.\d+\.\d+)\.md$/.test(name);
+const isDocumentPage = name => /^(?:(?:manual|faq)\/index|(?:blog|guide)\/[a-z0-9-]+\/index|compare\/(?:(?:seek|focus|clipseek|clipcatalog)\/)?index|scenes\/(?:[a-z0-9-]+\/)?index|changelog\/(?:v\d+\.\d+\.\d+\/)?index)\.html$/.test(name);
+const isDocumentSource = name => /^content\/(?:(?:manual|faq)|(?:blog|guide|scenes)\/[a-z0-9-]+|compare\/index|changelog\/v\d+\.\d+\.\d+)\.md$/.test(name);
 const hash = text => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 const escape = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 

@@ -40,6 +40,8 @@ Use your system file manager to delete original files from disk. Distinguish ori
 
 ## Learn more
 
+If you are choosing a tool, see [how to search a video library across multiple drives](../../blog/multi-drive-video-library/) by filename, thumbnail or a line of dialogue.
+
 Related help: [media source management](../../manual/#3.-添加和管理素材源) and [external drive FAQ](../../faq/#外接硬盘断开后会怎样). Initial indexing time depends on library size, formats and hardware; no fixed speed is promised.
 
 [Check system requirements](../../requirements/) · [Download ClipKnife](../../download/) · [All use cases](../)

@@ -32,6 +32,30 @@
     "reviewedAt": "2026-12-05"
   },
   {
+    "route": "compare",
+    "label": "六款视频素材管理工具对比",
+    "title": "2026 视频素材管理软件对比大全：素刀 vs Eagle/ClipSeek/ClipCatalog/飞牛 Seek/Focus",
+    "description": "主流视频素材管理工具横向对比：画面语义检索、台词检索、人脸归组、剪辑联动、价格一览。素刀、Eagle、ClipSeek、ClipCatalog、飞牛 Seek、Focus 各自适合谁，按平台、素材量和工作流选。",
+    "source": "docs/content/compare/index.md",
+    "reviewedAt": "2026-12-08"
+  },
+  {
+    "route": "blog/multi-drive-video-library",
+    "label": "多硬盘视频素材管理",
+    "title": "素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点",
+    "description": "多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。",
+    "source": "docs/content/blog/multi-drive-video-library.md",
+    "reviewedAt": "2026-12-08"
+  },
+  {
+    "route": "blog/find-person-in-videos",
+    "label": "本地视频人脸搜索",
+    "title": "怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点",
+    "description": "在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。",
+    "source": "docs/content/blog/find-person-in-videos.md",
+    "reviewedAt": "2026-12-08"
+  },
+  {
     "route": "download",
     "label": "下载与安装",
     "title": "素刀 2.12.4 下载 — Windows x64 安装、价格与激活",
@@ -165,7 +189,7 @@
     "title": "如何管理分散在多块硬盘和移动硬盘的素材 — 素刀素材源",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
-    "reviewedAt": "2026-12-06"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "scenes/share-media-on-lan",
@@ -189,7 +213,7 @@
     "title": "如何按人物和人脸识别整理本地图片与视频 — 素刀人物索引",
     "description": "素刀对本地图片与视频做人脸聚类归组，全程在本机处理，无需上传原片。按人搜索出镜片段，用分镜时间码回看原视频，适合采访、活动和纪实素材的按人整理。",
     "source": "docs/content/scenes/organize-media-by-person.md",
-    "reviewedAt": "2026-12-06"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "changelog/v2.8.6",

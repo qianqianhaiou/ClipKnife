@@ -38,6 +38,8 @@ Person analysis runs locally. Optional sharing, external models and product conn
 
 ## Learn more
 
+If you have a reference portrait or want to search inside your editor, compare [local tools for finding a person across videos](../../blog/find-person-in-videos/).
+
 Related help: [product overview](../../), [group management manual](../../manual/#10.-分组管理) and [person and dialogue search in ClipKnife and ClipCatalog](../../compare/clipcatalog/).
 
 [Check system requirements](../../requirements/) · [Download ClipKnife](../../download/) · [All use cases](../)

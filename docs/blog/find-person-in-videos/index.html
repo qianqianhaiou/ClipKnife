@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点</title>
+  <meta name="description" content="在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/blog/find-person-in-videos/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点" />
+  <meta property="og:description" content="在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。" />
+  <meta property="og:url" content="https://clipknife.cn/blog/find-person-in-videos/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/blog/find-person-in-videos/#page",
+      "url": "https://clipknife.cn/blog/find-person-in-videos/",
+      "name": "视频素材里按人脸找某人的所有片段，有哪些本地工具？",
+      "headline": "视频素材里按人脸找某人的所有片段，有哪些本地工具？",
+      "description": "在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/blog/find-person-in-videos/",
+      "hasPart": {
+        "@id": "https://clipknife.cn/blog/find-person-in-videos/#faq"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://clipknife.cn/blog/find-person-in-videos/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "可以用一张照片找出视频里的人吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以用支持参考人像的工具，例如 SnapByFace。加一张清晰正面照，再扫描视频文件夹并核对候选结果。素刀和 ClipCatalog 的人物入口从素材中已识别的人脸开始，不需要预先提供照片。素刀的以图搜分镜也能找相似画面，但相似构图不足以确认是同一个人。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "人脸识别会把人认错吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "会。相似面孔可能被归到同一组，同一个人也可能因年龄、角度或光线变化被拆成几组。先从候选结果跳回原片确认，再使用工具提供的命名、合并或匹配复核功能。采样错过的一次出镜要靠回看补上。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "本地视频人脸搜索",
+          "item": "https://clipknife.cn/blog/find-person-in-videos/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page selection-guide">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%9C%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E9%87%87%E8%AE%BF%E7%B4%A0%E6%9D%90%E9%87%8C%E6%89%BE%E4%BA%BA%E6%89%BE%E5%8E%9F%E8%AF%9D">在自己的采访素材里找人、找原话</a>
+<a class="toc-link toc-level-2" href="#%E5%9C%A8%E5%89%AA%E8%BE%91%E5%B7%A5%E7%A8%8B%E9%87%8C%E6%9F%A5%E8%BF%98%E6%98%AF%E6%8B%BF%E4%B8%80%E5%BC%A0%E7%85%A7%E7%89%87%E6%9D%A5%E6%9F%A5">在剪辑工程里查，还是拿一张照片来查？</a>
+<a class="toc-link toc-level-2" href="#%E6%80%8E%E4%B9%88%E5%88%A4%E6%96%AD%E6%9C%89%E6%B2%A1%E6%9C%89%E8%AE%A4%E9%94%99%E6%88%96%E6%BC%8F%E6%8E%89">怎么判断有没有认错或漏掉</a>
+<a class="toc-link toc-level-2" href="#faq">FAQ</a>
+<a class="toc-link toc-level-3" href="#%E5%8F%AF%E4%BB%A5%E7%94%A8%E4%B8%80%E5%BC%A0%E7%85%A7%E7%89%87%E6%89%BE%E5%87%BA%E8%A7%86%E9%A2%91%E9%87%8C%E7%9A%84%E4%BA%BA%E5%90%97">可以用一张照片找出视频里的人吗？</a>
+<a class="toc-link toc-level-3" href="#%E4%BA%BA%E8%84%B8%E8%AF%86%E5%88%AB%E4%BC%9A%E6%8A%8A%E4%BA%BA%E8%AE%A4%E9%94%99%E5%90%97">人脸识别会把人认错吗？</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / 本地视频人脸搜索</p>
+      <p class="doc-review">更新日期 <time datetime="2026-12-08">2026-12-08</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/blog/find-person-in-videos.md" data-doc-prerendered="true" data-doc-source-sha256="3d290aefe84c6bb5c5f0a573d32a7a788f532319d364f1277d2408a3d023acf4">
+<h1 id="视频素材里按人脸找某人的所有片段有哪些本地工具">视频素材里按人脸找某人的所有片段，有哪些本地工具？</h1>
+<p>“这个人还出现在哪些视频里？”如果是找一位采访对象，可以先让软件分析自己的素材，把相似面孔列成候选组。认出受访者后给这一组命名，打开命中的视频，按时间码回看。手头只有一张正面照时，则要选明确支持参考人像的工具。两种方法都可能漏掉出镜，尤其是远景和一闪而过的侧脸。</p>
+<h2 id="在自己的采访素材里找人找原话">在自己的采访素材里找人、找原话</h2>
+<p><strong>素刀 ClipKnife（Windows）</strong> 的人物索引默认关闭。开启并完成本地分析后，图片和视频分镜都可以进入候选人物组。可以给已核实的人命名，把确认属于同一人的两个分组合并，再打开某一条分镜，从起止时间码回看原片。国内版限时 ¥49 买断，提供 7 天全功能试用。<a href="../../scenes/organize-media-by-person/">人物归组操作</a> · <a href="../../download/">价格与试用</a></p>
+<p>假设要剪一段受访者说“第一次开店”的同期声。先打开他的人物组，找出候选采访视频。再到智能搜索里指定其中一条已经转写的视频，输入“第一次开店”，跳到命中位置回听。镜头里的人可能只是在听另一人讲话，最终用原声和前后画面确认说话者。只记得背景时，还可以单独用画面描述找镜头。<a href="../../scenes/search-video-dialogue/">按台词定位原片</a></p>
+<p><strong>ClipCatalog（Windows）</strong> 从已索引的视频中发现相似面孔，给人物命名后，可结合台词关键词筛选视频。它只收视频，不能拿一张外部照片作人脸查询。官方给出的拍摄参考是脸部约占画面短边的十分之一，并且较正对镜头。它从间隔数秒的画面取样，远处或短暂出现的人可能没有记录。US$99 一次买断，常规免费试用不限天数，最多索引 500 个视频或 10 小时，以先达到者为准。<a href="https://clipcatalogpro.com/zh/features/face-recognition">ClipCatalog 人脸说明</a> · <a href="https://clipcatalogpro.com/zh/pricing">试用限制</a> · <a href="../../compare/clipcatalog/">与素刀逐项对比</a></p>
+<h2 id="在剪辑工程里查还是拿一张照片来查">在剪辑工程里查，还是拿一张照片来查？</h2>
+<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">从哪里开始</th><th scope="col">适合的工具</th><th scope="col">实际操作</th></tr></thead><tbody>
+<tr><td>素材已在达芬奇的媒体池里</td><td>DaVinci Resolve Studio</td><td>选中一批素材，运行人物分析，按人物智能媒体夹浏览，再回到对应素材挑镜头。<a href="https://www.blackmagicdesign.com/products/davinciresolve/edit">Blackmagic 官方剪辑指南</a></td></tr>
+<tr><td>在 Premiere Pro、达芬奇或 Final Cut Pro 里找两人同框</td><td>Jumper</td><td>本地分析后给候选人脸组命名，在搜索中选择人物，再加另一人或画面描述。<a href="https://getjumper.io/">Jumper 支持的剪辑软件</a> · <a href="https://getjumper.io/features/face-recognition">人脸筛选示例</a></td></tr>
+<tr><td>在 Mac 的多个视频里找出镜时刻</td><td>Fenn</td><td>搜人物后跳到匹配时间点，也可查视频中的讲话、屏幕文字和画面。<a href="https://www.usefenn.com/search-inside-video-mac">Fenn 视频内搜索</a></td></tr>
+<tr><td>已有一张清晰正面照，只想查这个人</td><td>SnapByFace</td><td>在 Mac 或 Windows 上添加参考照片和姓名，再扫描自己的照片或视频文件夹，逐个检查匹配。<a href="https://snapbyface.com/docs/">SnapByFace 入门</a></td></tr>
+</tbody></table>
+<p>采访库要同时找人物、原话和场景，可以从素刀或 ClipCatalog 开始。项目已在 Resolve Studio 里时，先试媒体池的人物智能分类，可以省去另建一个库的步骤。用参考照片查一个已知的人，则可以直接试 SnapByFace。更多平台和价格见<a href="../../compare/">六款视频素材管理软件对比</a>。</p>
+<h2 id="怎么判断有没有认错或漏掉">怎么判断有没有认错或漏掉</h2>
+<p>侧脸、逆光、遮挡和远处的小脸都会影响匹配。可以先用一段自己熟悉的合影或双机位采访做对照，看近景、侧面和切到听众时分别命中谁。相似的人可能混进同一组，同一个人换了年龄或造型也可能被拆开。合并之前回看两边的原片，重要采访还要人工检查未命中的段落。</p>
+<p>人脸索引本身也需要妥善保管。给受访者的素材做分析前，先确认这次使用的授权、数据存放位置，以及怎样移除已建的人物记录。素刀的人物分析在本机完成，可选的外部视觉服务和素材库共享有各自的数据范围。参考照片、人物组、索引和原片是不同的数据，清理时按所用工具的说明逐项确认。<a href="../../privacy/">素刀隐私说明</a> · <a href="https://snapbyface.com/docs/faq/">SnapByFace 数据清理说明</a></p>
+<h2 id="faq">FAQ</h2>
+<h3 id="可以用一张照片找出视频里的人吗">可以用一张照片找出视频里的人吗？</h3>
+<p>可以用支持参考人像的工具，例如 SnapByFace。加一张清晰正面照，再扫描视频文件夹并核对候选结果。素刀和 ClipCatalog 的人物入口从素材中已识别的人脸开始，不需要预先提供照片。素刀的以图搜分镜也能找相似画面，但相似构图不足以确认是同一个人。</p>
+<h3 id="人脸识别会把人认错吗">人脸识别会把人认错吗？</h3>
+<p>会。相似面孔可能被归到同一组，同一个人也可能因年龄、角度或光线变化被拆成几组。先从候选结果跳回原片确认，再使用工具提供的命名、合并或匹配复核功能。采样错过的一次出镜要靠回看补上。</p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">隐私政策</a><a href="../../about/">关于素刀</a>
+    <a href="../../terms/">服务条款</a><a href="../../refund/">退款说明</a><a href="../../acceptable-use/">可接受使用政策</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

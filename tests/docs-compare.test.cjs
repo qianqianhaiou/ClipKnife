@@ -41,7 +41,7 @@ test('homepage comparison is discoverable in both menus, footer and the intended
   assert.ok(home.indexOf('id="features"') < home.indexOf('id="compare"'));
   assert.ok(home.indexOf('id="compare"') < home.indexOf('id="creation"'));
   const header = home.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
-  assert.equal([...header.matchAll(/href="#compare"/g)].length, 2);
+  assert.equal([...header.matchAll(/href="compare\/"/g)].length, 2);
   const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
   for (const name of [...pages, ...Object.keys(buyerGuides)]) {
     assert.ok(comparison.includes(`href="compare/${name}/"`));
@@ -49,6 +49,59 @@ test('homepage comparison is discoverable in both menus, footer and the intended
   }
   assertLocalLinks(comparison, 'index.html');
 });
+
+for (const edition of ['cn', 'global']) {
+  test(`${edition}: the six-tool comparison connects search guides and publishes their visible FAQs`, () => {
+    const { transformText, profiles } = require('../scripts/build-regions.cjs');
+    const facts = require('../scripts/site-facts.cjs').readFacts();
+    const render = route => {
+      const file = route + '/index.html';
+      return transformText(read(file), file, edition, facts, facts.globalDownloadUrl);
+    };
+    const hub = render('compare');
+    const table = hub.match(/<table\b[^>]*>([\s\S]*?)<\/table>/)[1];
+    assert.equal([...table.matchAll(/<th scope="col">/g)].length, 7);
+    const rows = [...table.matchAll(/<tr><td>([^<]+)<\/td>([\s\S]*?)<\/tr>/g)];
+    const vendors = ['ClipKnife', 'Eagle', 'ClipSeek', 'ClipCatalog', 'Seek', 'Focus'];
+    assert.equal(rows.length, vendors.length);
+    for (const vendor of vendors) {
+      const row = rows.find(([, name]) => name.split(' ').includes(vendor));
+      assert.ok(row, vendor);
+      assert.equal([...row[2].matchAll(/<td>/g)].length, 6);
+      if (vendor === 'ClipKnife') {
+        const price = edition === 'cn' ? '¥' + facts.pricing.currentPrice : 'USD ' + facts.globalPricing.currentPrice.toFixed(2);
+        assert.ok(text(row[2]).includes(price), price);
+      }
+    }
+    for (const slug of ['eagle', 'clipseek', 'clipcatalog', 'seek', 'focus']) {
+      assert.ok(hub.includes('href="' + slug + '/"'), slug);
+    }
+    const articles = ['blog/multi-drive-video-library', 'blog/find-person-in-videos'];
+    for (const route of ['compare', ...articles]) {
+      const html = route === 'compare' ? hub : render(route);
+      if (route === 'blog/multi-drive-video-library') {
+        for (const guide of ['https://www.voidtools.com/support/everything/file_lists/', 'https://videocataloger.com/features/', 'https://github.com/liknes/FindThatShot#readme']) {
+          assert.ok(html.includes('href="' + guide + '"'), guide);
+        }
+      }
+      const entities = jsonLd(html);
+      const article = entities.find(entity => entity['@type'] === 'Article');
+      const faq = entities.find(entity => entity['@type'] === 'FAQPage');
+      assert.equal(article.mainEntityOfPage, profiles[edition].origin + '/' + route + '/');
+      assert.equal(article.hasPart['@id'], faq['@id']);
+      assert.ok(html.includes('<time datetime="' + article.dateModified + '">'));
+      assert.equal(faq.inLanguage, profiles[edition].language);
+      const section = html.match(/<h2 id="faq">FAQ<\/h2>([\s\S]*?)<\/div>/)[1];
+      const visible = [...section.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)].map(([, question, answer]) => [question, answer]);
+      assert.equal(visible.length, 2);
+      assert.deepEqual(faq.mainEntity.map(item => [item.name, item.acceptedAnswer.text]), visible);
+      if (route !== 'compare') {
+        assert.ok(hub.includes('href="../' + route + '/"'));
+        assert.ok(html.includes('href="../../compare/"'));
+      }
+    }
+  });
+}
 
 test('scene-led comparison shows five advantages and three product rows with scoped claims', () => {
   const body = comparison.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];

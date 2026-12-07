@@ -809,6 +809,18 @@ body {
 .doc-content th, .doc-content td { padding:14px; border:1px solid #303030; min-width:150px; text-align:left; vertical-align:top; }
 .doc-content th { color:#fff; background:#17181B; font-weight:650; }
 .doc-content td { background:#101113; }
+@media (min-width:1000px) {
+  .comparison-index .doc-shell {
+    width:min(1420px, calc(100% - 48px));
+    grid-template-columns:minmax(180px, 220px) minmax(0, 1fr);
+    gap:32px;
+  }
+  .comparison-index .doc-content table:first-of-type :is(th, td) {
+    min-width:96px;
+    padding:10px;
+  }
+  .comparison-index .doc-content > :is(p, ul, ol) { max-width:82ch; }
+}
 .doc-content :is(#blue-truck, #search-to-edit) { scroll-margin-top:84px; }
 #blue-truck .doc-image > a { display:block; cursor:zoom-in; }
 #blue-truck .doc-image > a:focus-visible { outline:2px solid #F95106; outline-offset:-2px; }

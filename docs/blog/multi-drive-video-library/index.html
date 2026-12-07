@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点</title>
+  <meta name="description" content="多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://clipknife.cn/blog/multi-drive-video-library/" />
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="stylesheet" href="../../assets/utilities.css" />
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点" />
+  <meta property="og:description" content="多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。" />
+  <meta property="og:url" content="https://clipknife.cn/blog/multi-drive-video-library/" />
+  <meta property="og:image" content="https://clipknife.cn/assets/icon.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://clipknife.cn/blog/multi-drive-video-library/#page",
+      "url": "https://clipknife.cn/blog/multi-drive-video-library/",
+      "name": "几 TB 视频素材散在多块硬盘，怎么统一管理和搜索？",
+      "headline": "几 TB 视频素材散在多块硬盘，怎么统一管理和搜索？",
+      "description": "多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。",
+      "inLanguage": "zh-CN",
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Person",
+        "@id": "https://clipknife.cn/#author",
+        "name": "qianqianhaiou",
+        "url": "https://github.com/qianqianhaiou"
+      },
+      "isPartOf": {
+        "@id": "https://clipknife.cn/#website"
+      },
+      "mainEntityOfPage": "https://clipknife.cn/blog/multi-drive-video-library/",
+      "hasPart": {
+        "@id": "https://clipknife.cn/blog/multi-drive-video-library/#faq"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://clipknife.cn/blog/multi-drive-video-library/#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "索引库放哪块盘？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "优先放在平时一直连着的本机 SSD。原片所在的移动硬盘拔掉后，这份目录仍然可读。先索引一个典型项目，按实际占用为其余素材留空间。原片至少保留两份独立副本，并验证备份能打开，目录和缩略图无法替代原片备份。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "NAS 上的素材能搜吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。在 Windows 上先确认能打开有读取权限的 NAS 共享目录，再把该目录加为素刀的素材源。首次扫描和后续更新要在共享在线时进行。网络断开时可查本机已经建立的索引，播放、导出或把原片交给剪辑时要重新连到同一路径。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://clipknife.cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "多硬盘视频素材管理",
+          "item": "https://clipknife.cn/blog/multi-drive-video-library/"
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="guide-page selection-guide">
+<a class="skip-link" href="#main-content">跳转到正文</a>
+  <header class="doc-header">
+    <a href="../../" class="doc-brand" aria-label="返回素刀首页"><img src="../../assets/icon.png" alt="" width="512" height="512" /><span>素刀 · ClipKnife</span></a>
+    <nav class="doc-nav" aria-label="官网导航"><a href="../../scenes/">使用场景</a>
+<a href="../../manual/">使用手册</a>
+<a href="../../faq/">常见问题</a>
+<a href="../../changelog/">更新日志</a>
+<a href="../../download/">下载</a></nav>
+  </header>
+  <main id="main-content" class="doc-shell">
+    <aside class="doc-sidebar" aria-label="页面目录"><p class="doc-sidebar-title">目录</p><nav id="docToc"><a class="toc-link toc-level-2" href="#%E5%85%88%E5%86%B3%E5%AE%9A%E4%BD%A0%E8%AE%B0%E5%BE%97%E7%9A%84%E6%98%AF%E6%96%87%E4%BB%B6%E5%90%8D%E7%BC%A9%E7%95%A5%E5%9B%BE%E8%BF%98%E6%98%AF%E5%86%85%E5%AE%B9">先决定你记得的是文件名、缩略图还是内容</a>
+<a class="toc-link toc-level-3" href="#%E5%B7%B2%E7%BB%8F%E6%8C%89%E9%A1%B9%E7%9B%AE%E5%91%BD%E5%90%8D%E5%8F%AA%E6%83%B3%E6%9F%A5%E6%96%87%E4%BB%B6%E5%9C%A8%E5%93%AA%E5%9D%97%E7%9B%98">已经按项目命名，只想查文件在哪块盘</a>
+<a class="toc-link toc-level-3" href="#%E8%AE%B0%E5%BE%97%E7%94%BB%E9%9D%A2%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7%E6%83%B3%E5%85%88%E7%BF%BB%E7%BC%A9%E7%95%A5%E5%9B%BE">记得画面长什么样，想先翻缩略图</a>
+<a class="toc-link toc-level-3" href="#%E5%8F%AA%E8%AE%B0%E5%BE%97%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%88%96%E4%B8%80%E4%B8%AA%E9%95%9C%E5%A4%B4%E6%83%B3%E8%B7%A8%E7%9B%98%E6%9F%A5%E5%86%85%E5%AE%B9">只记得一句话或一个镜头，想跨盘查内容</a>
+<a class="toc-link toc-level-2" href="#%E4%BB%8E%E7%AC%AC%E4%B8%80%E5%9D%97%E7%9B%98%E5%BC%80%E5%A7%8B%E5%BB%BA%E5%BA%93">从第一块盘开始建库</a>
+<a class="toc-link toc-level-2" href="#faq">FAQ</a>
+<a class="toc-link toc-level-3" href="#%E7%B4%A2%E5%BC%95%E5%BA%93%E6%94%BE%E5%93%AA%E5%9D%97%E7%9B%98">索引库放哪块盘？</a>
+<a class="toc-link toc-level-3" href="#nas-%E4%B8%8A%E7%9A%84%E7%B4%A0%E6%9D%90%E8%83%BD%E6%90%9C%E5%90%97">NAS 上的素材能搜吗？</a></nav></aside>
+    <article class="doc-article">
+      <p class="doc-kicker"><a href="../../">首页</a> / 多硬盘视频素材管理</p>
+      <p class="doc-review">更新日期 <time datetime="2026-12-08">2026-12-08</time> · <a href="../../about/">qianqianhaiou</a></p>
+      <div id="docStatus" class="doc-status" hidden>正在加载文档</div>
+      <div class="doc-content" data-doc-src="../../content/blog/multi-drive-video-library.md" data-doc-prerendered="true" data-doc-source-sha256="6279aeea1d1dd0b1ba3b9260614eb7dee6719dc227df24c0a8a89c3441b05c3e">
+<h1 id="几-tb-视频素材散在多块硬盘怎么统一管理和搜索">几 TB 视频素材散在多块硬盘，怎么统一管理和搜索？</h1>
+<p>假设你要找去年拍过的一个雨夜车站，只记得画面，忘了它在第几块盘。可以把原片留在移动硬盘或 NAS，在电脑的 SSD 上建一份可搜索的目录。每块盘接上时扫一次。以后先用目录查出硬盘、文件和镜头位置，要回看或交剪辑时再接回原盘。这种做法叫原地索引。</p>
+<h2 id="先决定你记得的是文件名缩略图还是内容">先决定你记得的是文件名、缩略图还是内容</h2>
+<table tabindex="0" aria-label="内容表格，可横向滚动"><thead><tr><th scope="col">你手里的线索</th><th scope="col">适合的工具</th><th scope="col">原盘拔掉后还能查什么</th></tr></thead><tbody>
+<tr><td>项目编号、文件名的一部分或目录名</td><td>Everything（Windows）</td><td>事先保存并加入索引的 EFU 文件列表可查文件名和路径。</td></tr>
+<tr><td>看一眼能认出的场景、拍摄日期或已有标签</td><td>Fast Video Cataloger、Find That Shot（均为 Windows）</td><td>本机目录保留的缩略图和元数据，可用来辨认镜头并找出硬盘。</td></tr>
+<tr><td>只记得一个画面、受访者或一句话</td><td>素刀、ClipCatalog（均为 Windows）</td><td>搜最后一次完成的索引。画面、台词和人物各自能搜到多少，取决于当时完成了哪些分析。</td></tr>
+</tbody></table>
+<h3 id="已经按项目命名只想查文件在哪块盘">已经按项目命名，只想查文件在哪块盘</h3>
+<p>Everything 免费，默认按文件和文件夹名称建立索引。给归档盘贴一个唯一编号，例如“访谈-03”，把盘号和项目名称记在同一张表里。盘在线时在 Everything 的文件列表编辑器里添加目录并保存为 EFU，再到设置的文件列表中把它加入索引。下次拔盘后仍能查那次保存的名称和路径，增删文件要更新列表。若文件全叫 C0001，单搜文件名很难分清哪条拍到了车站。<a href="https://www.voidtools.com/support/everything/file_lists/">Everything 文件列表说明</a></p>
+<h3 id="记得画面长什么样想先翻缩略图">记得画面长什么样，想先翻缩略图</h3>
+<p>Fast Video Cataloger 可以为视频提取场景缩略图。在 Windows 上打开保存在本机的目录，硬盘拔掉后也能按关键词找、按缩略图认镜头。它也提供本地转写和视觉搜索，可以先用缩略图判断是否值得做进一步分析。Mac 上的 NeoFinder 可以为每块盘编目，盘离线时仍可看已存的视频缩略图。<a href="https://videocataloger.com/features/">Fast Video Cataloger 离线目录</a> · <a href="https://www.cdfinder.de/news.html">NeoFinder 离线预览</a></p>
+<p>如果习惯拍完就记下好镜头，Windows 上的 Find That Shot 能把标记精确到片内。比如给一条原片中的“列车进站”设入点和出点，加上标签。下次查片段名称、备注或标签，结果会显示入点缩略图、时间范围和源文件。拔盘后保留的条目会标为离线，接回盘再播放。<a href="https://github.com/liknes/FindThatShot#readme">Find That Shot 官方项目与操作说明</a></p>
+<h3 id="只记得一句话或一个镜头想跨盘查内容">只记得一句话或一个镜头，想跨盘查内容</h3>
+<p><strong>素刀 ClipKnife</strong> 可以把多块移动硬盘或 Windows 可读取的 NAS 目录逐个设为素材源，原文件留在原处。画面索引建好后可以搜“夜里有人撑伞走进车站”，记下命中分镜的源路径和起止时间码。采访素材还可按需开启本地转写、人物索引。接回原盘并打开兼容的剪映草稿或配好连接面板的 Premiere Pro 序列，即可把确认的分镜送到时间线。国内版限时 ¥49 买断，有 7 天全功能试用。<a href="../../scenes/manage-multiple-drives/">多硬盘设置步骤</a> · <a href="../../scenes/send-shots-to-editors/">剪辑联动</a> · <a href="../../download/">价格与试用</a></p>
+<p><strong>ClipCatalog</strong> 适合只收视频的片库。目录里保留所属硬盘、路径和缩略图，已完成的标签与转写也能离线检索。接回原盘后可把候选视频文件拖进 Premiere Pro 或达芬奇，再定剪点。买断价 US$99，常规免费试用不限天数，最多索引 500 个视频或 10 小时，以先达到者为准。<a href="https://clipcatalogpro.com/zh/features/external-drives">ClipCatalog 外置硬盘说明</a> · <a href="https://clipcatalogpro.com/zh/pricing">官方试用与价格</a></p>
+<h2 id="从第一块盘开始建库">从第一块盘开始建库</h2>
+<ol>
+<li><strong>先给盘和目录一个稳定的名字。</strong> 在硬盘外壳、卷标和登记表上用同一编号，记下它对应的盘符、项目目录或 NAS 共享路径。以后只看到路径也能找到实物。两块盘有同名文件时，靠完整源路径区分。</li>
+<li><strong>把目录和索引放在本机 SSD。</strong> 为缩略图、分镜、转写和模型预留空间。先接一块有代表性的盘，添加素材目录，等需要的任务完成。长视频、慢盘和额外的分析项目都会让首次建库更久。</li>
+<li><strong>做一次拔盘复查。</strong> 用已知内容搜出一条结果，记下盘号、源路径和时间码。安全弹出硬盘，再搜同一条。离线时可以查到已存记录，要播放整条原片、导出选段或送入剪辑时，按记录接回原盘。NAS 共享也要恢复在线和读取权限。</li>
+<li><strong>把新素材纳入同一套流程。</strong> 拷入原片，按项目命名，再扫描新增目录。给原片在另一块独立硬盘上留一份备份，核对数量、大小或校验值，并从备份打开一条原片。索引中即使还看得到缩略图，也无法用它恢复丢失的视频。</li>
+</ol>
+<p>需要比较原地索引和复制入库的空间占用，可以看<a href="../index-without-moving-files/">原文件留在原处的几种建库方式</a>。如果要在六款工具里按平台、转写和剪辑交接选型，可看<a href="../../compare/">视频素材管理软件对比</a>。</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="索引库放哪块盘">索引库放哪块盘？</h3>
+<p>优先放在平时一直连着的本机 SSD。原片所在的移动硬盘拔掉后，这份目录仍然可读。先索引一个典型项目，按实际占用为其余素材留空间。原片至少保留两份独立副本，并验证备份能打开，目录和缩略图无法替代原片备份。</p>
+<h3 id="nas-上的素材能搜吗">NAS 上的素材能搜吗？</h3>
+<p>可以。在 Windows 上先确认能打开有读取权限的 NAS 共享目录，再把该目录加为素刀的素材源。首次扫描和后续更新要在共享在线时进行。网络断开时可查本机已经建立的索引，播放、导出或把原片交给剪辑时要重新连到同一路径。</p>
+</div>
+    </article>
+  </main>
+  <footer class="geo-footer" aria-label="产品资料">
+    <a href="../../download/">下载与价格</a><a href="../../requirements/">系统要求</a><a href="../../privacy/">隐私政策</a><a href="../../about/">关于素刀</a>
+    <a href="../../terms/">服务条款</a><a href="../../refund/">退款说明</a><a href="../../acceptable-use/">可接受使用政策</a><a href="mailto:support@clipknife.vip">support@clipknife.vip</a>
+    <a href="https://github.com/qianqianhaiou/ClipKnife/issues">反馈问题</a>
+  </footer>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

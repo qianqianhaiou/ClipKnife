@@ -20,6 +20,15 @@ function Assert-TextContains {
 
 $requiredFiles = @(
   'docs/index.html',
+  'docs/compare/index.html',
+  'docs/content/compare/index.md',
+  'locales/en/content/compare/index.md',
+  'docs/blog/multi-drive-video-library/index.html',
+  'docs/content/blog/multi-drive-video-library.md',
+  'locales/en/content/blog/multi-drive-video-library.md',
+  'docs/blog/find-person-in-videos/index.html',
+  'docs/content/blog/find-person-in-videos.md',
+  'locales/en/content/blog/find-person-in-videos.md',
   'docs/compare/eagle/index.html',
   'docs/compare/billfish/index.html',
   'docs/compare/seek/index.html',

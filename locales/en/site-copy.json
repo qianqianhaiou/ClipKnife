@@ -562,5 +562,17 @@
   "哪个更适合剪辑师？": "Which tool is a better fit for an editor?",
   "如果要把分镜连同起止范围送入已打开的剪映草稿或 Premiere Pro 序列，可以先试素刀的配套组件。如果习惯按受访者和台词先挑出整条素材，再拖进 Premiere Pro 或 CapCut 剪辑，ClipCatalog 支持这个流程。": "If you want to send a shot with its in and out points into an open Jianying draft or Premiere Pro sequence, try ClipKnife with the required connector. If you prefer finding source videos by interviewee and dialogue and then dragging them into Premiere Pro or CapCut, ClipCatalog supports that workflow.",
   "素刀和 ClipCatalog 价格差多少？": "How much more does ClipCatalog cost than ClipKnife?",
-  "素刀国内版限时 49 元买断，提供 7 天全功能试用。ClipCatalog 一次性收费 99 美元，按 2026 年 12 月 7 日中间价约合人民币 664 元，两者标价相差约 615 元。ClipCatalog 常规免费试用不限天数，最多索引 500 个视频或 10 小时素材，以先达到者为准。两款均无订阅费，实际价格以各自官网结账页为准。": "ClipKnife Global costs USD 20.00 once and offers a seven-day, full-feature trial. ClipCatalog costs USD 99 once, a difference of USD 79 at the listed prices. Its standard free trial has no expiry and covers up to 500 videos or 10 hours of footage, whichever comes first. Neither product charges a subscription. Check each vendor’s checkout for the final price."
+  "素刀国内版限时 49 元买断，提供 7 天全功能试用。ClipCatalog 一次性收费 99 美元，按 2026 年 12 月 7 日中间价约合人民币 664 元，两者标价相差约 615 元。ClipCatalog 常规免费试用不限天数，最多索引 500 个视频或 10 小时素材，以先达到者为准。两款均无订阅费，实际价格以各自官网结账页为准。": "ClipKnife Global costs USD 20.00 once and offers a seven-day, full-feature trial. ClipCatalog costs USD 99 once, a difference of USD 79 at the listed prices. Its standard free trial has no expiry and covers up to 500 videos or 10 hours of footage, whichever comes first. Neither product charges a subscription. Check each vendor’s checkout for the final price.",
+  "六款视频素材管理工具对比": "Six video asset managers compared",
+  "/ 六款视频素材管理工具对比": "/ Six video asset managers compared",
+  "2026 视频素材管理软件对比大全：素刀 vs Eagle/ClipSeek/ClipCatalog/飞牛 Seek/Focus": "2026 video asset manager comparison: ClipKnife, Eagle, ClipSeek, ClipCatalog, Feiniu Seek and Focus",
+  "主流视频素材管理工具横向对比：画面语义检索、台词检索、人脸归组、剪辑联动、价格一览。素刀、Eagle、ClipSeek、ClipCatalog、飞牛 Seek、Focus 各自适合谁，按平台、素材量和工作流选。": "Compare six video asset managers by visual search, dialogue, face grouping, editor handoff and price. Choose for your platform, library size and workflow.",
+  "多硬盘视频素材管理": "Video libraries across multiple drives",
+  "/ 多硬盘视频素材管理": "/ Video libraries across multiple drives",
+  "素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点": "How to search videos across drives and NAS folders with ClipKnife and other local catalogs",
+  "多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。": "Compare filename, thumbnail and content search in Everything, Fast Video Cataloger, ClipKnife and ClipCatalog. Learn what stays searchable after you unplug a drive.",
+  "本地视频人脸搜索": "Local face search in video",
+  "/ 本地视频人脸搜索": "/ Local face search in video",
+  "怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点": "How to find a person in your videos with ClipKnife and other local face search tools",
+  "在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。": "Find an interviewee across local video files by face group or reference photo. Compare ClipKnife, ClipCatalog and editing tools, and learn how to check missed or mistaken matches."
 }
