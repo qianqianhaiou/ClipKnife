@@ -1,9 +1,9 @@
 {
-  "content/manual.md": "16b9be0f3a93704c99a3f6d00f94d8faa1d14826a9e136086a74f6999ec3e7c4",
-  "content/faq.md": "a2ae48ea916c59849203e0194605e5ac7ad606dc6e9c0debf10b9a95ac8ca09d",
+  "content/manual.md": "5b31c700029552b7db5eafe21681d3c89bd66b5453bed5ea7f645dbe209e5ecf",
+  "content/faq.md": "a98c98b0ee6352b26c1aa331f24f5ee5c671fd809fef8f1c9ee056a37dabc4d0",
   "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "fcf464b966a8b0395e95fbc83381296196d23cfbace96b7c031e01ae27006885",
-  "content/scenes/index.md": "c5a7c337c8b92c20d5f4c3c447da8fdac0cffb02343e75be47dac8fdd26d3457",
+  "content/scenes/index.md": "0c537196e913c4645e16b5e3c95c7fc14252662f4aaf4679b0caf9ed8afac5a9",
   "content/scenes/manage-multiple-drives.md": "f200810c4baf1b0e0df1e31828af447c76cbaef97abe98f21f1e3d1c476871b7",
   "content/scenes/organize-media-by-person.md": "116083731f06e84e03d5b784147e4ac836478794a6b07d6d9650e3d9c3b041c3",
   "content/scenes/search-broll-footage.md": "30ca8c8c9a04efa6b97f9a1b02c66df4010b31950f69389b5e7a7edf5b2547ff",
@@ -49,5 +49,6 @@
   "content/changelog/v2.12.4.md": "5f090f74390c761b677996bb7650d0e2619122776238aa8802e2c1f04e422a6b",
   "content/compare/index.md": "7109cec66d8d5321aee67b8822591598523e4d3606627f1b267f75701dc467fc",
   "content/blog/multi-drive-video-library.md": "6279aeea1d1dd0b1ba3b9260614eb7dee6719dc227df24c0a8a89c3441b05c3e",
-  "content/blog/find-person-in-videos.md": "3d290aefe84c6bb5c5f0a573d32a7a788f532319d364f1277d2408a3d023acf4"
+  "content/blog/find-person-in-videos.md": "3d290aefe84c6bb5c5f0a573d32a7a788f532319d364f1277d2408a3d023acf4",
+  "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60"
 }

@@ -3,7 +3,7 @@
     "route": "manual",
     "label": "使用手册",
     "title": "素刀 ClipKnife 使用手册 — 初始化、素材管理、搜索与分组",
-    "description": "素刀 2.12.4 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
+    "description": "素刀 2.12.6 使用手册：首次使用、素材管理、画面与语音搜索、分组、创作工具、更新及问题排查。说明在线试用、离线许可与隐私范围。",
     "source": "docs/content/manual.md",
     "reviewedAt": "2026-12-07"
   },
@@ -58,8 +58,8 @@
   {
     "route": "download",
     "label": "下载与安装",
-    "title": "素刀 2.12.4 下载 — Windows x64 安装、价格与激活",
-    "description": "下载素刀 2.12.4 Windows x64 安装包。国内买断原价 99 元、限时优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
+    "title": "素刀 2.12.6 下载 — Windows x64 安装、价格与激活",
+    "description": "下载素刀 2.12.6 Windows x64 安装包。国内买断原价 99 元、限时优惠价 49 元，每台设备一次 7 天免费试用并自动激活；安装前核对 Windows 版本、16GB 内存和联网条件。",
     "source": "docs/content/download.md",
     "reviewedAt": "2026-12-07"
   },
@@ -293,6 +293,14 @@
     "title": "素刀 ClipKnife v2.12.4 更新日志",
     "description": "素刀（ClipKnife）v2.12.4 于 2026-12-07 发布。搜索时可排除指定目录。改进了添加自定义标签的流程，修复了语音转写组件重复安装的问题。本页提供 Windows 版下载入口与升级步骤。",
     "source": "docs/content/changelog/v2.12.4.md",
+    "reviewedAt": "2026-12-07"
+  },
+  {
+    "route": "changelog/v2.12.6",
+    "label": "v2.12.6 更新日志",
+    "title": "素刀 ClipKnife v2.12.6 更新日志",
+    "description": "素刀（ClipKnife）v2.12.6 于 2026-12-07 发布。修复索引帧偏移、视频解码和图片透明通道丢失问题。修复语言资源加载、任务调度和诊断导出问题，并优化素材文件树排序。本页提供 Windows 版下载入口与升级步骤。",
+    "source": "docs/content/changelog/v2.12.6.md",
     "reviewedAt": "2026-12-07"
   }
 ]

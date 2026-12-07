@@ -17,7 +17,7 @@ This is the **official ClipKnife documentation repository on GitHub**. It hosts 
 | Find where someone said a line in an interview | [Transcription, matching SRT files and dialogue search](https://clipknife.net/scenes/search-video-dialogue/) |
 | Use a shot in the edit | [Send media to Jianying or a Premiere Pro sequence](https://clipknife.net/scenes/send-shots-to-editors/) |
 | Search the same NAS library from a second computer | [Pair devices and share a library over a trusted LAN](https://clipknife.net/scenes/share-media-on-lan/) |
-| Troubleshoot a task or check a version | [FAQ](https://clipknife.net/faq/) · [Version 2.12.4 release notes](./locales/en/content/changelog/v2.12.4.md) · [Release history](https://clipknife.net/changelog/) |
+| Troubleshoot a task or check a version | [FAQ](https://clipknife.net/faq/) · [Version 2.12.6 release notes](./locales/en/content/changelog/v2.12.6.md) · [Release history](https://clipknife.net/changelog/) |
 
 ## Try one folder from a shoot
 

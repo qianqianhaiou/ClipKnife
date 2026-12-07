@@ -32,7 +32,7 @@
     "本机核心检索可用 CPU · Windows x64 · 16GB 内存起": "Core local search supports CPU · Windows x64 · 16GB RAM minimum",
     "查看系统要求": "View system requirements",
     "了解联网与隐私": "Network and privacy details",
-    "下载 2.12.4": "Download 2.12.4",
+    "下载 2.12.6": "Download 2.12.6",
     "下载与安装": "Download and install",
     "系统要求": "System requirements",
     "联网与隐私": "Network and privacy",
