@@ -370,6 +370,15 @@
   }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
+  const thisScript = document.currentScript;
+  if (thisScript?.src && !document.querySelector('script[data-wechat-widget]') &&
+      document.documentElement.getAttribute('data-edition') !== 'global' && !/^(?:www\.)?clipknife\.net\.?$/i.test(window.location.hostname)) {
+    const support = document.createElement('script');
+    support.src = new URL('wechat-support.js', thisScript.src).href;
+    support.setAttribute('data-wechat-widget', '');
+    document.head.append(support);
+  }
+
   window.renderMarkdown = renderMarkdown;
   window.scrollToLocationHash = scrollToLocationHash;
   window.settleLocationHash = settleLocationHash;

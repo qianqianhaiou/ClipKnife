@@ -91,7 +91,7 @@ test('blocked storage and old preferences cannot override the site language', ()
 
 test('each edition keeps its price and currency while preserving the seven-day trial', () => {
   for (const [url, amount, freeLabel] of [
-    ['https://clipknife.cn/', '49 元', '7 天免费试用'],
+    ['https://clipknife.cn/', '88 元', '7 天免费试用'],
     ['https://clipknife.net/', 'USD 20.00', '7-day free trial'],
   ]) {
     const f = fixture({ url });
@@ -105,18 +105,13 @@ test('each edition keeps its price and currency while preserving the seven-day t
     }
     assert.ok(f.document.querySelectorAll('a[href="#pricing"]').some(link => link.closest('[class="hero-pricing"]')));
     assert.ok(pricing.querySelector('a[href="purchase/"]'));
-    const badge = pricing.querySelector('[class="offer-label"]');
-    const original = pricing.querySelector('s');
-    assert.equal(badge.hidden, !domestic);
-    assert.equal(original.parentElement.hidden, !domestic);
-    if (domestic) {
-      assert.equal(badge.textContent, '限时优惠');
-      assert.match(original.textContent, /99 元/);
-      assert.match(original.parentElement.textContent, /原价\s*99 元/);
-    }
-    assert.ok(!original.textContent.includes(freeLabel));
+    assert.equal(pricing.querySelector('s'), null);
+    const support = pricing.querySelector('[data-cn-offer]');
+    assert.equal(support.hidden, !domestic);
+    if (domestic) assert.match(support.textContent, /联系右下角官网客服，交个朋友，66 元买永久/);
+    assert.equal(pricing.querySelector('[data-open-wechat]').getAttribute('href'), 'assets/wechat.jpg');
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
-    assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '49.00');
+    assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '88.00');
     assert.match(schema.offers.url, /\/purchase\/$/);
     assert.equal(schema.offers.priceCurrency, url.includes('.net') ? 'USD' : 'CNY');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {

@@ -188,8 +188,6 @@
 .home-page #pricingTitle { margin:0; color:#edf0f4; font-size:16px; font-weight:600; line-height:1.4; letter-spacing:0; }
 .home-pricing-price-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px; }
 .home-pricing-price { margin:0; color:#f95106; font-size:clamp(36px,4vw,52px); font-weight:650; line-height:1.2; letter-spacing:-.035em; }
-.home-pricing-price-row .offer-original { font-size:18px; }
-.home-pricing-price-row .offer-original s { font-size:clamp(22px,2.5vw,28px); }
 .home-pricing-billing { margin:14px 0 0; color:#9ca0a9; font-size:13px; line-height:1.8; }
 .home-pricing-trial { min-width:0; padding-left:40px; border-left:1px solid #292b30; }
 .home-pricing-trial h3 { margin:0 0 12px; color:#edf0f4; font-size:24px; font-weight:600; line-height:1.4; }

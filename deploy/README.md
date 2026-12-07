@@ -62,7 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/docs-site.test.ps1
 - `docs-global/` → 硅谷官网 web root；`.cache/regions/global/` 为同内容的校验构建。
 - `edition.json` 记录地区、主域、语言和安装包就绪状态，部署后可直接核对。
 - 两套页面的 canonical、sitemap、robots、地区入口和下载地址分别生成。每套均检查所有页面和站内链接。
-- 国内站 `clipknife.cn` 固定中文；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。国内购买页接入支付宝，买断原价 CNY 99、当前优惠价 CNY 49；国际版接入 Creem，标价 USD 20.00，真实可购买状态以本区服务端目录为准；配置模板仍默认关闭。`support@clipknife.vip` 仅为客服邮箱。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
+- 国内站 `clipknife.cn` 固定中文；国际站 `clipknife.net` 的首页、付款页、在线演示及已有英文政策页固定英文。国内购买页接入支付宝，直购买断价 CNY 88；国际版接入 Creem，标价 USD 20.00，真实可购买状态以本区服务端目录为准；配置模板仍默认关闭。`support@clipknife.vip` 仅为客服邮箱。移除中英文切换和旧语言偏好的覆盖，原入口改为“国际站”或“国内站”，跳转到另一站首页并带明确地区参数。文档翻译另做，国际站部分手册仍为中文，页面如实标注。
 - 国际站首页、付款页和在线演示的初始 HTML 在地区构建时直接生成英文，包括标题、无障碍文案及禁用 JavaScript 时的提示；加载语言脚本前也不显示中文。构建复用现有翻译词典，缺少英文文案时会报错。语言脚本 URL 带内容哈希，防止旧缓存与新页面混用。
 - 隐私政策、服务条款、退款说明和可接受使用政策均有中英文版本。旧政策路径保留同站跳转：国内 `/privacy/en/`、`/terms/en/`、`/refund/en/` 转到中文路径；国际 `/privacy/`、`/terms/`、`/refund/`、`/acceptable-use/` 转到对应 `/en/` 路径。跳转页保留可点击入口，canonical 指向目标，sitemap 仅收录正式内容页；不跨域携带当前查询参数。所有页面的法律链接直接指向对应语言，不依赖 JavaScript 翻译法律正文。
 - 国际安装包未发布时，不提供国内安装包作为替代，下载页显示准备中，正式购买不可下单。Test Mode 和已有订单恢复仍可用。
@@ -152,7 +152,7 @@ node scripts/check-deployment.cjs --edition cn
 node scripts/check-deployment.cjs --edition global --review
 ```
 
-检查覆盖地区产物身份、初始 HTML、canonical、四份法律页面正文与链接、客服邮箱、国际下载地址，以及真实同源购买目录的 HTTP/JSON、地区响应头、对应地区的支付渠道、币种、价格（国内 CNY 49 / 原价 CNY 99，国际 USD 20.00）和 2 台设备上限。`--review` 进一步要求下载就绪、目录可用；Test Mode 可以通过此项技术检查，不要求审核前收取真实付款。HTTP 404、错区、HTML 错误页和旧价格均返回非零退出码。用 `--origin http://127.0.0.1:<port>` 可检查本地 HTTP 服务；它不验证支付回调、实际发货或 Creem 账号是否获批。
+检查覆盖地区产物身份、初始 HTML、canonical、四份法律页面正文与链接、客服邮箱、国际下载地址，以及真实同源购买目录的 HTTP/JSON、地区响应头、对应地区的支付渠道、币种、价格（国内 CNY 88，国际 USD 20.00）和 2 台设备上限。`--review` 进一步要求下载就绪、目录可用；Test Mode 可以通过此项技术检查，不要求审核前收取真实付款。HTTP 404、错区、HTML 错误页和旧价格均返回非零退出码。用 `--origin http://127.0.0.1:<port>` 可检查本地 HTTP 服务；它不验证支付回调、实际发货或 Creem 账号是否获批。
 
 ## 提交 Creem 前的账户与交付核对
 

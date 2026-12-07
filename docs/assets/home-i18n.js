@@ -59,16 +59,15 @@
     '更新日志': 'Changelog',
     '常见问题': 'FAQ',
     '免费下载': 'Free download',
+    '联系右下角官网客服，交个朋友，': 'Contact support in the lower-right corner for ',
+    '66 元买永久': 'a perpetual license for CNY 66',
     '7 天免费试用': '7-day free trial',
     '7 天免费': 'Free for 7 days',
     '原价': 'Regular price',
-    '原价 99 元': 'Regular price CNY 99',
     '买断制': 'One-time purchase',
     '无需手动获取或输入激活码': 'No need to obtain or enter an activation code',
     '价格说明': 'Pricing',
-    '49 元': 'USD 20.00',
-    '限时优惠': 'Limited-time offer',
-    '99 元': 'CNY 99',
+    '88 元': 'USD 20.00',
     '买断制 · 一次付费': 'One-time purchase',
     '买断制 · 一次付费 · 永久使用': 'Perpetual license · One-time payment',
     '下载体验，无需手动激活': 'Try it with automatic activation',
@@ -216,7 +215,7 @@
     '团队共享素材盘时，成员可以用自然语言快速共享与复用历史素材。': 'With a shared media drive, team members can find and reuse past assets using natural language.',
     '关于价格、隐私、格式与使用方式的快速解答。': 'Quick answers about pricing, privacy, formats and getting started.',
     '素刀如何收费？需要激活码吗？': 'How much does ClipKnife cost? Do I need an activation code?',
-    '素刀国内版买断原价 99 元，限时优惠价 49 元，一次付费。每台设备可免费试用 7 天，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs USD 20.00 as a one-time purchase. Each device can claim one free 7-day trial. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
+    '素刀国内版买断价 88 元，一次付费。每台设备可免费试用 7 天，应用会自动完成激活，无需自行获取或输入激活码。首次激活与许可验证仍需联网。': 'ClipKnife costs USD 20.00 as a one-time purchase. Each device can claim one free 7-day trial. The app activates automatically, so you do not need to obtain or enter an activation code. Initial activation and license verification still require internet access.',
     '素刀 需要联网吗？': 'Does ClipKnife need an internet connection?',
     '本机建库、索引、搜索和分镜在电脑上完成。在线激活、在线许可验证、组件下载与更新检查需要联网；完成所需组件安装并保持有效许可后，核心处理可在本机使用。局域网共享在配对设备间传输数据。使用外部视觉模型时，素刀会将所选画面发送给你配置的服务。': 'Library creation, indexing, search and shot detection run on your computer. Online activation and license checks, component downloads and update checks require internet access. Core processing runs locally once the required components are installed and the license remains valid. LAN sharing transfers data between paired devices. When you use an external vision model, ClipKnife sends the selected images or frames to your configured provider.',
     '支持哪些图片和视频格式？': 'Which image and video formats are supported?',
@@ -242,7 +241,7 @@
     '流程': 'Workflow',
     '下载': 'Download',
     '素刀，创作者的生产力工具，素材界的瑞士军刀。': 'ClipKnife. A versatile media toolkit for creators.',
-    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。国内买断原价 99 元，限时优惠价 49 元，每台设备一次 7 天免费试用，应用自动激活，无需手动获取或输入激活码；在线激活、在线许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is USD 20.00. Each device can claim one free 7-day trial with automatic activation. Online activation, online license checks and component downloads require internet access. Initial indexing takes time.',
+    '素刀是 Windows x64 本地素材管理与自然语言检索工具，管理图片、视频和音频，用画面描述定位素材与分镜；语音检索需先转写。建库与搜索在本机完成；局域网共享和外部模型按功能传输数据。国内买断价 88 元，每台设备一次 7 天免费试用，应用自动激活，无需手动获取或输入激活码；在线激活、在线许可验证与组件下载需联网。首次索引需等待。': 'ClipKnife is a local media manager with natural language search for Windows x64. Organize images, videos and audio, and find media and shots by describing them; speech search requires transcription. Core library creation and search run locally. LAN sharing and external models transfer data as needed. The one-time purchase price is USD 20.00. Each device can claim one free 7-day trial with automatic activation. Online activation, online license checks and component downloads require internet access. Initial indexing takes time.',
     '主导航': 'Main navigation',
     'ClipKnife 首页': 'ClipKnife home',
     '打开菜单': 'Open menu',
@@ -341,7 +340,6 @@
 
   function applyLanguage() {
     document.documentElement.lang = language;
-    document.querySelectorAll('[data-cn-offer]').forEach(node => { node.hidden = window.ClipKnifeSite.edition !== 'cn'; });
     document.querySelectorAll('[data-home-contact]').forEach(node => {
       node.hidden = node.getAttribute('data-home-contact') !== window.ClipKnifeSite.edition;
     });

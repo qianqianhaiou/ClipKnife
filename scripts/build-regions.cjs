@@ -52,7 +52,12 @@ function transformText(text, relative, edition, facts, download, projectRoot) {
     text = text.replace(/https:\/\/[^\s"'<>\])]+\.exe/gi, url => url === facts.downloadUrl && download ? download : `${profile.origin}/download/`);
   }
   if (!relative.endsWith('.html')) return text;
+  if (edition === 'cn' && !relative.startsWith('demo/') && !text.includes('data-wechat-widget') && !text.includes('data-wechat-direct')) {
+    const style = text.includes('assets/pricing.css') ? '' : '<link rel="stylesheet" href="/assets/pricing.css">\n';
+    text = text.replace('</head>', style + '<script src="/assets/wechat-support.js" data-wechat-widget defer></script>\n</head>');
+  }
   if (edition === 'global') {
+    text = text.replace(/<script\b[^>]*\bdata-wechat-widget\b[^>]*><\/script>/g, '');
     const pricing = pricingForEdition(facts, edition);
     // Price and provider belong to the edition, independently of translation.
     text = text.replace(/<(p|span)\b[^>]*\bdata-cn-offer\b[^>]*>[\s\S]*?<\/\1>/g, '');

@@ -56,6 +56,16 @@ test('English renderer localizes table accessibility and missing image captions'
   assert.match(renderMarkdown(markdown).html, /内容表格，可横向滚动/);
 });
 
+test('public FAQs and checkout translations keep the sales channel out of customer copy', () => {
+  const faq = fs.readFileSync(path.join(root, 'docs/faq/index.html'), 'utf8');
+  const englishFaq = prepareEnglishDocument(faq, 'faq/index.html');
+  const checkoutText = require('../docs/assets/purchase-i18n.js');
+  const channelCopy = /分销|代理商|通过代理|联系代理|(?:专属|推广)链接|此链接立减|\b(?:affiliates?|distributors?|referrals?)\b|contact your agent|link discount|save[^.\n]*with this link/i;
+  for (const text of [faq, englishFaq, ...Object.keys(checkoutText), ...Object.values(checkoutText)]) {
+    assert.equal(channelCopy.exec(text)?.[0], undefined);
+  }
+});
+
 test('the English pricing answer retains previously linked Chinese and English questions', () => {
   const html = prepareEnglishDocument(fs.readFileSync(path.join(root, 'docs/faq/index.html'), 'utf8'), 'faq/index.html');
   const maybeHeading = html.match(/((?:<span class="anchor-alias"[^>]*><\/span>\s*)+)<h2 id="is-clipknife-free-is-it-a-one-time-purchase-or-a-subscription"/);

@@ -318,7 +318,7 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
           return [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => text(cell));
         };
         const [ownPrice, otherPrice] = cellsFor(cn ? '价格' : 'Price');
-        assert.match(ownPrice, cn ? /¥49.*7 天全功能试用/ : /USD 20\.00.*seven-day, full-feature/);
+        assert.match(ownPrice, cn ? /¥88.*7 天全功能试用/ : /USD 20\.00.*seven-day, full-feature/);
         assert.match(otherPrice, cn ? /\$99.*664 元.*不限天数.*500 个视频或 10 小时.*先达到/
           : /USD 99.*CNY 664.*no expiry.*500 videos or 10 hours.*whichever comes first/);
         const [ownMedia, otherMedia] = cellsFor(cn ? '素材类型' : 'Media types');
@@ -328,7 +328,7 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
         assert.match(ownEdit, cn ? /起止范围.*直接送进剪映或 Premiere Pro 时间线/ : /directly to a Jianying or Premiere Pro timeline.*in and out points/);
         assert.match(otherEdit, cn ? /视频文件拖进 Premiere Pro 或 DaVinci Resolve.*不提供插件面板、XML 导出.*剪映草稿/
           : /video files into Premiere Pro or DaVinci Resolve.*no plugin panel, XML export or direct transfer.*Jianying draft/);
-        assert.match(questions[2][2], cn ? /99 美元.*664 元.*615 元.*无订阅费/ : /USD 99 once.*USD 79.*subscription/);
+        assert.match(questions[2][2], cn ? /99 美元.*664 元.*576 元.*无订阅费/ : /USD 99 once.*USD 79.*subscription/);
         const reviewDates = [...html.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date);
         assert.deepEqual(reviewDates, [article.dateModified, article.dateModified]);
         const vendor = 'https://clipcatalogpro.com' + (cn ? '/zh' : '');

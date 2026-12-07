@@ -44,7 +44,7 @@ async function checkDeployment({ edition, origin, review = false, fetchImpl = fe
         }
         if (catalog.buyerEmailRequired !== true) throw new Error('Backend does not support required purchase emails; deploy the matching server first');
         const product = catalog.product;
-        if (!product || (product.amountMinor ?? product.amountFen) !== Math.round(pricing.currentPrice * 100) || product.currency !== pricing.currency || product.deviceLimit !== 2 || (pricing.currentPrice < pricing.regularPrice && (product.originalAmountMinor ?? product.originalAmountFen) !== Math.round(pricing.regularPrice * 100))) {
+        if (!product || (product.amountMinor ?? product.amountFen) !== Math.round(pricing.currentPrice * 100) || product.currency !== pricing.currency || product.deviceLimit !== 2 || (edition === 'cn' && (product.originalAmountMinor ?? product.originalAmountFen) !== Math.round(pricing.regularPrice * 100))) {
           throw new Error('Catalog price, currency or device limit differs from the published offer');
         }
         if (catalog.available && catalog.mode === 'disabled') throw new Error('Disabled catalog cannot accept orders');

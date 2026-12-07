@@ -13,6 +13,7 @@
     : { href: 'https://clipknife.net/?edition=global', language: 'en', label: '国际站', title: '前往国际站' };
 
   window.ClipKnifeSite = Object.freeze({ edition, language });
+  document.querySelectorAll('[data-cn-offer]').forEach(node => { node.hidden = edition !== 'cn'; });
   document.querySelectorAll('[data-site-switch]').forEach(link => {
     link.setAttribute('href', destination.href);
     link.setAttribute('hreflang', destination.language);

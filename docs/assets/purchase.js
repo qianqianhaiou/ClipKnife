@@ -7,6 +7,7 @@
   const edition = window.ClipKnifeSite.edition;
   const storageKey = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
   const tabKey = storageKey + '-tab', archivePrefix = storageKey + '-order-';
+  const unavailableQuoteMessage = '当前报价不可用，请稍后重试或联系客服。';
   const historyButtons = [];
   let selectedOrderId = selectedUrlOrder();
   let referral = selectedOrderId === null && edition === 'cn' ? new URL(window.location.href).searchParams.get('ref') : null;
@@ -300,8 +301,8 @@
         throw error;
       }
       const errors = {
-        PAYMENT_QUOTE_CHANGED: '分销价已更新，请核对新价格后再次创建订单。',
-        PAYMENT_REFERRAL_UNAVAILABLE: '此分销链接暂不可用，请联系代理获取有效链接。',
+        PAYMENT_QUOTE_CHANGED: '价格已更新，请确认新价格后重新下单。',
+        PAYMENT_REFERRAL_UNAVAILABLE: unavailableQuoteMessage,
         PAYMENT_UNAVAILABLE: '购买入口暂未开放，请先免费下载体验。',
         PAYMENT_CLIENT_IP_UNAVAILABLE: '购买服务暂时不可用，请稍后重试或联系客服。订单和凭证已保留。',
         NOT_FOUND: '订单不存在或凭证无效，请检查订单凭证和支付环境。',
@@ -555,13 +556,13 @@
     catalogFailed = false;
     renderCatalog();
     controls();
-    if (referral !== null && !/^[a-f0-9]{24}$/.test(referral)) throw new Error('此分销链接暂不可用，请联系代理获取有效链接。');
+    if (referral !== null && !/^[a-f0-9]{24}$/.test(referral)) throw new Error(unavailableQuoteMessage);
     const response = await request(referral === null ? '/catalog' : '/catalog?ref=' + encodeURIComponent(referral), {}, null);
     if (referral !== null && (response?.provider !== 'alipay' || response.referral?.code !== referral ||
         !Number.isSafeInteger(response.referral.version) || response.referral.version < 1 ||
         !Number.isSafeInteger(response.referral.regularFen) || !Number.isSafeInteger(response.product?.amountMinor) ||
         response.product.amountMinor <= 0 || response.product.amountMinor >= response.referral.regularFen || response.product.currency !== 'CNY')) {
-      throw new Error('此分销链接暂不可用，请联系代理获取有效链接。');
+      throw new Error(unavailableQuoteMessage);
     }
     catalog = response;
     if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
@@ -581,9 +582,6 @@
   }
   function renderCatalog() {
     if (!catalog) {
-      $('offer-label').hidden = true;
-      $('original-price').hidden = true;
-      $('original-price-amount').textContent = '';
       if (referral !== null) { $('currency').textContent = ''; $('price').textContent = '—'; }
       $('checkout-product-amount').textContent = t('正在确认价格…');
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
@@ -594,25 +592,12 @@
     renderAvailability();
     renderProvider(catalog.provider, catalog.mode);
     const amount = catalog.product.amountMinor ?? catalog.product.amountFen;
-    const originalAmount = catalog.product.originalAmountMinor ?? catalog.product.originalAmountFen;
     const currency = catalog.product.currency || 'CNY';
     $('checkout-product-amount').textContent = Number.isSafeInteger(amount) ? core.money(amount, currency) : t('待开放');
-    const discounted = edition === 'cn' && (catalog.provider || 'alipay') === 'alipay' && currency === 'CNY' &&
-      Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(originalAmount) && originalAmount > amount;
-    $('offer-label').textContent = t(catalog.referral ? '分销优惠价' : '限时优惠');
-    $('offer-label').hidden = !discounted && !catalog.referral;
-    $('original-price').hidden = !discounted;
-    $('original-price-amount').textContent = discounted ? '¥' + displayAmount(originalAmount) : '';
     const currencyLabel = edition === 'cn' && currency === 'CNY' ? '¥' : currency;
     $('currency').textContent = Number.isSafeInteger(amount) ? currencyLabel : '';
     $('price').textContent = Number.isSafeInteger(amount) ? displayAmount(amount) : t('待开放');
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
-    if (catalog.referral) {
-      $('original-price').hidden = true;
-      $('price-note').textContent = t('官网现售价 ¥{regular}，此链接立减 ¥{saving}。', {
-        regular: displayAmount(catalog.referral.regularFen), saving: displayAmount(catalog.referral.regularFen - amount),
-      });
-    }
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
   $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await recoverPendingReferral(); await loadCatalog(); if (receipt?.orderId && !remaining('query')) await queryCurrentOrder(); }, 'catalog'));

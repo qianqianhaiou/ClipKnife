@@ -88,7 +88,7 @@ test('deployment targets reject credentials and non-HTTPS remote origins', () =>
   assert.equal(validateOrigin('https://clipknife.net/'), 'https://clipknife.net');
 });
 
-test('domestic deployment requires Alipay CNY 49 and regular CNY 99, while rejecting the old USD catalog', async () => {
+test('domestic deployment requires a single Alipay price of CNY 88, while rejecting the old USD catalog', async () => {
   async function inspect(catalog) {
     const global = fixture();
     const fetchImpl = async (url, options) => {
@@ -100,12 +100,13 @@ test('domestic deployment requires Alipay CNY 49 and regular CNY 99, while rejec
     };
     return checkDeployment({ edition: 'cn', fetchImpl });
   }
-  const catalog = { provider: 'alipay', mode: 'production', available: true, buyerEmailRequired: true, product: { amountMinor: 4900, originalAmountMinor: 9900, currency: 'CNY', deviceLimit: 2 } };
+  const catalog = { provider: 'alipay', mode: 'production', available: true, buyerEmailRequired: true, product: { amountMinor: 8800, originalAmountMinor: 8800, currency: 'CNY', deviceLimit: 2 } };
   assert.ok((await inspect(catalog)).every(result => result.ok));
   for (const wrong of [
     { ...catalog, buyerEmailRequired: undefined },
     { ...catalog, provider: 'creem' },
-    { ...catalog, product: { ...catalog.product, amountMinor: 9900 } },
+    { ...catalog, product: { ...catalog.product, amountMinor: 4900 } },
+    { ...catalog, product: { ...catalog.product, originalAmountMinor: 9900 } },
     { ...catalog, product: { ...catalog.product, originalAmountMinor: undefined } },
     { ...catalog, product: { ...catalog.product, amountMinor: 1490, currency: 'USD' } },
   ]) assert.equal((await inspect(wrong)).find(result => result.route === '/api/payments/catalog').ok, false);

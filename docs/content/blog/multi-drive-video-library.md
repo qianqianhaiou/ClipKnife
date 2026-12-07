@@ -22,7 +22,7 @@ Fast Video Cataloger 可以为视频提取场景缩略图。在 Windows 上打�
 
 ### 只记得一句话或一个镜头，想跨盘查内容
 
-**素刀 ClipKnife** 可以把多块移动硬盘或 Windows 可读取的 NAS 目录逐个设为素材源，原文件留在原处。画面索引建好后可以搜“夜里有人撑伞走进车站”，记下命中分镜的源路径和起止时间码。采访素材还可按需开启本地转写、人物索引。接回原盘并打开兼容的剪映草稿或配好连接面板的 Premiere Pro 序列，即可把确认的分镜送到时间线。国内版限时 ¥49 买断，有 7 天全功能试用。[多硬盘设置步骤](../../scenes/manage-multiple-drives/) · [剪辑联动](../../scenes/send-shots-to-editors/) · [价格与试用](../../download/)
+**素刀 ClipKnife** 可以把多块移动硬盘或 Windows 可读取的 NAS 目录逐个设为素材源，原文件留在原处。画面索引建好后可以搜“夜里有人撑伞走进车站”，记下命中分镜的源路径和起止时间码。采访素材还可按需开启本地转写、人物索引。接回原盘并打开兼容的剪映草稿或配好连接面板的 Premiere Pro 序列，即可把确认的分镜送到时间线。国内版 ¥88 买断，有 7 天全功能试用。[多硬盘设置步骤](../../scenes/manage-multiple-drives/) · [剪辑联动](../../scenes/send-shots-to-editors/) · [价格与试用](../../download/)
 
 **ClipCatalog** 适合只收视频的片库。目录里保留所属硬盘、路径和缩略图，已完成的标签与转写也能离线检索。接回原盘后可把候选视频文件拖进 Premiere Pro 或达芬奇，再定剪点。买断价 US$99，常规免费试用不限天数，最多索引 500 个视频或 10 小时，以先达到者为准。[ClipCatalog 外置硬盘说明](https://clipcatalogpro.com/zh/features/external-drives) · [官方试用与价格](https://clipcatalogpro.com/zh/pricing)
 

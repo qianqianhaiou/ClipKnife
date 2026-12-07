@@ -65,3 +65,38 @@ for (const edition of ['global', 'cn']) {
 test('shared-source no-script preview keeps domestic contact links usable', () => {
   assertContact(fixture({ runScripts: false }), 'cn');
 });
+
+test('domestic checkout offers the same existing WeChat QR as the homepage, including before scripts load', () => {
+  const purchase = fs.readFileSync(path.join(root, 'docs/purchase/index.html'), 'utf8');
+  for (const [relative, source] of [['index.html', html], ['purchase/index.html', purchase]]) {
+    const cn = transformText(source, relative, 'cn', facts, null);
+    const link = cn.match(/<a data-open-wechat href="([^"]+)">([\s\S]*?)<\/a>/);
+    assert.ok(link);
+    assert.equal(new URL(link[1], 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
+    assert.equal(link[2].replace(/<[^>]+>/g, ''), '联系右下角官网客服，交个朋友，66 元买永久');
+    assert.equal((cn.match(/<script\b[^>]*data-wechat-widget/g) || []).length, 1);
+    const global = transformText(source, relative, 'global', facts, null);
+    assert.doesNotMatch(global, /data-open-wechat|data-wechat-widget|66 元买永久/);
+  }
+});
+
+test('the support launcher falls back to its QR image when modal dialogs are unavailable', () => {
+  const vm = require('node:vm');
+  const original = fs.readFileSync(path.join(root, 'docs/assets/wechat-support.js'), 'utf8');
+  const links = [];
+  const document = {
+    currentScript: { src: 'https://clipknife.cn/assets/wechat-support.js?v=1' },
+    documentElement: { dataset: { edition: 'cn' } },
+    body: { append: element => links.push(element) },
+    querySelector: () => ({ rel: 'stylesheet' }),
+    createElement: tag => ({ tag, setAttribute(name, value) { this[name] = value; } }),
+  };
+  const window = { location: new URL('https://clipknife.cn/purchase/') };
+  vm.runInNewContext(original, { document, window, URL });
+  assert.equal(links.length, 1);
+  assert.equal(links[0].textContent, '官网客服');
+  assert.equal(links[0].href, 'https://clipknife.cn/assets/wechat.jpg');
+  document.documentElement.dataset.edition = 'global';
+  vm.runInNewContext(original, { document, window, URL });
+  assert.equal(links.length, 1);
+});

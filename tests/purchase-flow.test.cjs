@@ -14,7 +14,7 @@ function alipayForm(order) {
 }
 
 // Exercises the actual page script with a small DOM/network double; no browser instance or visual claims.
-function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountMinor = provider === 'alipay' ? 4900 : 2000, originalAmountFen = 9900, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null, sharedStorage = new Map(), tabStorage = new Map(), orderId, sessionReadError = false, sessionWriteError = false, failLocalWrite = () => false, pageUrl } = {}) {
+function fixture({ available = true, badRedirect = false, restored = false, language = 'zh-CN', readError = false, writeError = false, serverError = null, serverFields = null, networkError = false, edition = null, serverEdition, downloadsReady = true, mode = 'sandbox', catalogStatus = 200, catalogJson = true, provider = 'creem', orderAmountMinor = provider === 'alipay' ? 8800 : 2000, originalAmountFen = 8800, paymentForm = null, deferPay = false, email = 'creator@example.com', buyerEmailRequired = true, returnedEmail, orderEmail = 'creator@example.com', deferCreate = false, respond = null, sharedStorage = new Map(), tabStorage = new Map(), orderId, sessionReadError = false, sessionWriteError = false, failLocalWrite = () => false, pageUrl } = {}) {
   const original = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const html = edition ? original.replace('<html ', `<html data-edition="${edition}" data-purchases-ready="${downloadsReady}" `) : original;
   const order = { id: orderId ?? (provider === 'alipay' ? 'CK' : 'CR') + 'a'.repeat(32), provider, mode, state: 'pending', buyerEmail: orderEmail, ...(provider === 'alipay' ? { amountFen: orderAmountMinor, currency: 'CNY' } : { amountMinor: orderAmountMinor, currency: 'USD' }), expiresAt: null };
@@ -138,7 +138,7 @@ function fixture({ available = true, badRedirect = false, restored = false, lang
       if (serverError && path.endsWith('/orders')) return Response.json({ code: serverError, message: '服务端原始错误不应直接展示', ...(serverFields ? { data: { fields: serverFields } } : {}) }, { status: 503, headers: responseEdition ? { 'X-ClipKnife-Edition': responseEdition } : {} });
       let data;
       if (path.endsWith('/catalog')) data = { provider, mode, available, buyerEmailRequired,
-        product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 4900, amountMinor: 4900, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 2000, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
+        product: { id: 'clipknife-perpetual', ...(provider === 'alipay' ? { amountFen: 8800, amountMinor: 8800, originalAmountFen, originalAmountMinor: originalAmountFen, currency: 'CNY' } : { amountMinor: 2000, currency: 'USD', taxMode: 'exclusive' }), deviceLimit: 2 } };
       else if (path.endsWith('/pay')) {
         if (deferPay) await payReady;
         data = provider === 'alipay' ? { form: paymentForm ? paymentForm(alipayForm(order), order) : alipayForm(order) }
@@ -1231,7 +1231,7 @@ test('unconfirmed or malformed expiry never unlocks a new order, and later confi
   }
 });
 
-test('Alipay prepares and submits the validated CNY 49 form exactly once while navigation is pending', async () => {
+test('Alipay prepares and submits the validated CNY 88 form exactly once while navigation is pending', async () => {
   for (const mode of ['sandbox', 'production']) {
     const f = fixture({ provider: 'alipay', edition: 'cn', mode, deferPay: true });
     await f.settle(); await f.click('create-order');
@@ -1250,7 +1250,7 @@ test('Alipay prepares and submits the validated CNY 49 form exactly once while n
     assert.equal(submitted.method, 'POST');
     assert.equal(new URL(submitted.action).origin, mode === 'sandbox' ? 'https://openapi-sandbox.dl.alipaydev.com' : 'https://openapi.alipay.com');
     assert.deepEqual(submitted.fields.map(field => [field.name, field.type]), [['biz_content', 'hidden']]);
-    assert.equal(JSON.parse(submitted.fields[0].value).total_amount, '49.00');
+    assert.equal(JSON.parse(submitted.fields[0].value).total_amount, '88.00');
     assert.equal(JSON.parse(submitted.fields[0].value).out_trade_no, f.order.id);
     assert.equal(f.nodes.get('pay-order').disabled, true);
     await f.click('pay-order'); await f.dispatchClick('pay-order'); await f.advance(5000);
@@ -1262,7 +1262,7 @@ test('Alipay prepares and submits the validated CNY 49 form exactly once while n
 
 test('Alipay rejects invalid forms and keeps the actionable error through order polling', async () => {
   const malformed = [
-    ['wrong amount', html => html.replace('49.00', '99.00'), '付款订单校验失败。'],
+    ['wrong amount', html => html.replace('88.00', '99.00'), '付款订单校验失败。'],
     ['wrong order', html => html.replace('CK' + 'a'.repeat(32), 'CK' + 'b'.repeat(32)), '付款订单校验失败。'],
     ['untrusted gateway', html => html.replace('https://openapi.alipay.com', 'https://evil.invalid'), '付款地址校验失败，请稍后重试。'],
     ['multiple forms', html => html + '<form></form>', '付款表单不可用。'],
@@ -1354,25 +1354,22 @@ test('pagehide stops payment timers and a persisted pageshow restores the order 
   assert.equal(f.calls.filter(call => call.path === '/api/payments/orders').length, 0);
 });
 
-test('domestic Alipay shows the server-authoritative sale and keeps historical order amounts', async () => {
-  for (const amount of [4900, 9900]) {
+test('domestic Alipay shows the CNY 88 direct price and keeps historical order amounts', async () => {
+  for (const amount of [4900, 8800, 9900]) {
     const f = fixture({ provider: 'alipay', edition: 'cn', restored: true, orderAmountMinor: amount });
     await f.settle();
-    assert.equal(f.nodes.get('price').textContent, '49');
+    assert.equal(f.nodes.get('price').textContent, '88');
     assert.equal(f.nodes.get('currency').textContent, '¥');
-    assert.equal(f.nodes.get('offer-label').hidden, false);
-    assert.equal(f.nodes.get('offer-label').textContent, '限时优惠');
-    assert.equal(f.nodes.get('original-price').hidden, false);
-    assert.equal(f.nodes.get('original-price').textContent, '原价 ¥99');
-    assert.equal(f.nodes.get('original-price-amount').tagName, 's');
+    assert.equal(f.nodes.has('offer-label'), false);
+    assert.equal(f.nodes.has('original-price'), false);
+    assert.match(f.document.querySelector('[data-cn-offer]').textContent, /66 元买永久/);
     assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
     assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
     assert.equal(f.nodes.get('pay-order').disabled, false);
     assert.equal(f.calls.filter(call => call.path.endsWith('/orders')).length, 0);
     f.catalogResponse(404, false); await f.click('reload-catalog');
-    assert.equal(f.nodes.get('offer-label').hidden, true);
-    assert.equal(f.nodes.get('original-price').hidden, true);
-    assert.equal(f.nodes.get('original-price-amount').textContent, '');
+    assert.equal(f.nodes.has('offer-label'), false);
+    assert.equal(f.nodes.has('original-price'), false);
     assert.equal(f.nodes.get('pay-order').disabled, true);
   }
 });
@@ -1380,14 +1377,14 @@ test('domestic Alipay shows the server-authoritative sale and keeps historical o
 test('discount is never invented for invalid prices or international Creem orders', async () => {
   for (const originalAmountFen of [null, 1000, 4900, 99.5, '9900']) {
     const f = fixture({ provider: 'alipay', originalAmountFen }); await f.settle();
-    assert.equal(f.nodes.get('offer-label').hidden, true);
-    assert.equal(f.nodes.get('original-price').hidden, true);
+    assert.equal(f.nodes.has('offer-label'), false);
+    assert.equal(f.nodes.has('original-price'), false);
   }
   const global = fixture({ edition: 'global', restored: true, orderAmountMinor: 1490 }); await global.settle();
   assert.equal(global.nodes.get('price').textContent, '20');
   assert.equal(global.nodes.get('currency').textContent, 'USD');
-  assert.equal(global.nodes.get('offer-label').hidden, true);
-  assert.equal(global.nodes.get('original-price').hidden, true);
+  assert.equal(global.nodes.has('offer-label'), false);
+  assert.equal(global.nodes.has('original-price'), false);
   assert.equal(global.nodes.get('checkout-product-amount').textContent, 'USD 20.00');
   assert.equal(global.nodes.get('order-amount').textContent, 'USD 14.90');
 });
@@ -1586,12 +1583,12 @@ const refCode = 'a1'.repeat(12);
 const promoUrl = 'https://clipknife.cn/purchase/?ref=' + refCode;
 function referralCatalog(version = 1, amount = 3900) {
   return { provider: 'alipay', mode: 'sandbox', available: true, buyerEmailRequired: true,
-    referral: { code: refCode, version, regularFen: 4900 },
-    product: { id: 'clipknife-perpetual', currency: 'CNY', amountFen: amount, amountMinor: amount, originalAmountMinor: 9900, deviceLimit: 2 } };
+    referral: { code: refCode, version, regularFen: 8800 },
+    product: { id: 'clipknife-perpetual', currency: 'CNY', amountFen: amount, amountMinor: amount, originalAmountMinor: 8800, deviceLimit: 2 } };
 }
 const promoResponse = data => Response.json({ code: 'OK', data }, { headers: { 'X-ClipKnife-Edition': 'cn' } });
 
-test('a referral starts its own purchase, displays the exact saving, and pays the server-owned discounted order', async () => {
+test('a referral displays only the payable price and pays the server-owned discounted order', async () => {
   const sharedStorage = new Map();
   const old = fixture({ provider: 'alipay', sharedStorage, orderId: 'CK' + 'b'.repeat(32) });
   await old.settle(); await old.click('create-order');
@@ -1599,8 +1596,9 @@ test('a referral starts its own purchase, displays the exact saving, and pays th
     respond: path => path.includes('/catalog?ref=') ? promoResponse(referralCatalog()) : null });
   await f.settle();
   assert.equal(f.nodes.get('price').textContent, '39');
-  assert.match(f.nodes.get('price-note').textContent, /49.*10/);
-  assert.equal(f.nodes.get('offer-label').textContent, '分销优惠价');
+  assert.equal(f.nodes.get('checkout-product-amount').textContent, 'CNY 39.00');
+  assert.doesNotMatch(f.nodes.get('price-note').textContent, /优惠|代理|分销/);
+  assert.equal(f.nodes.has('offer-label'), false);
   assert.equal(f.calls.some(c => c.path.includes(old.order.id)), false);
   assert.equal(f.window.location.href, promoUrl);
   await f.click('create-order');
@@ -1625,12 +1623,12 @@ test('changed referral pricing refreshes the displayed offer and requires anothe
   const f = fixture({ provider: 'alipay', pageUrl: promoUrl, orderAmountMinor: 3700, respond: path => {
     if (path.includes('/catalog?ref=')) return promoResponse(referralCatalog(version, version === 1 ? 3900 : 3700));
     if (path.endsWith('/orders') && version === 1) {
-      version++; return Response.json({ code: 'PAYMENT_QUOTE_CHANGED' }, { status: 409 });
+      version++; return Response.json({ code: 'PAYMENT_QUOTE_CHANGED', message: '分销报价已更新' }, { status: 409 });
     }
   } });
   await f.settle(); await f.click('create-order');
   assert.equal(f.nodes.get('price').textContent, '37');
-  assert.match(f.nodes.get('checkout-message').textContent, /重新|再次/);
+  assert.equal(f.nodes.get('checkout-message').textContent, '价格已更新，请确认新价格后重新下单。');
   assert.equal(f.calls.filter(c => c.path.endsWith('/orders')).length, 1);
   await f.click('create-order');
   const attempts = f.calls.filter(c => c.path.endsWith('/orders'));
@@ -1646,12 +1644,12 @@ test('changed referral pricing refreshes the displayed offer and requires anothe
 test('invalid, disabled and unsupported referral links cannot create an order at the ordinary price', async () => {
   for (const [url, respond] of [
     [promoUrl + '!', () => null],
-    [promoUrl, () => Response.json({ code: 'PAYMENT_REFERRAL_UNAVAILABLE' }, { status: 409 })],
+    [promoUrl, () => Response.json({ code: 'PAYMENT_REFERRAL_UNAVAILABLE', message: '请联系代理获取有效链接' }, { status: 409 })],
     [promoUrl, () => promoResponse({ ...referralCatalog(), referral: undefined })],
   ]) {
     const f = fixture({ provider: 'alipay', pageUrl: url, respond }); await f.settle();
     assert.equal(f.nodes.get('create-order').disabled, true);
-    assert.match(f.nodes.get('checkout-message').textContent, /分销链接/);
+    assert.equal(f.nodes.get('checkout-message').textContent, '当前报价不可用，请稍后重试或联系客服。');
     await f.dispatchClick('create-order');
     assert.equal(f.calls.some(c => c.path.endsWith('/orders')), false);
   }
