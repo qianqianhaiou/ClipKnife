@@ -13,6 +13,8 @@ Licenses are bound to the device and its local key. Contact support to apply aga
 
 Each device can try ClipKnife online free for seven days in each region. To continue after the trial, pay once for a perpetual license with no recurring charge. The international edition costs USD 20.00 through Creem. The China edition is sold separately through Alipay for a limited-time price of CNY 49. Its regular price is CNY 99. Orders and licenses are specific to each region. Check your region’s [purchase page](../purchase/) for the current price and availability.
 
+If you buy the China edition through a distributor’s link, the purchase page shows the current site price, the link discount and the amount you will pay. That amount is fixed when you create the order and applies if you resume payment later. Starting a new order directly on the site uses the current site price.
+
 Install ClipKnife from the [download page](../download/). The online trial activates automatically without an activation code. Online activation and online license checks need an internet connection.
 
 ## How is the seven-day trial measured? Can reinstalling grant another trial?

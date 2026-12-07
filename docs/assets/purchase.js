@@ -9,6 +9,7 @@
   const tabKey = storageKey + '-tab', archivePrefix = storageKey + '-order-';
   const historyButtons = [];
   let selectedOrderId = selectedUrlOrder();
+  let referral = selectedOrderId === null && edition === 'cn' ? new URL(window.location.href).searchParams.get('ref') : null;
   pinOrderUrl(selectedOrderId);
   let controller = new AbortController();
   let receipt = null, order = null, catalog = null, busy = false, timer = null, polls = 0, stopped = false;
@@ -29,7 +30,7 @@
     return Math.max(0, Math.ceil((Math.max(cooldowns.get(scope) || 0, cooldowns.get('all') || 0) - Date.now()) / 1000));
   }
   function requestScope(path, options = {}) {
-    if (path === '/catalog') return 'catalog';
+    if (path === '/catalog' || path.startsWith('/catalog?')) return 'catalog';
     if (path === '/orders' && options.method === 'POST') return 'create';
     if (path.endsWith('/pay')) return 'pay';
     return 'query';
@@ -83,15 +84,23 @@
     $('payment-note').textContent = t('支付由 {provider} 处理。若已扣款但结果未更新，请稍后刷新，请勿重复付款。', values);
     $('environment').hidden = mode !== 'sandbox';
   }
+  function archiveReceipt(value) {
+    const key = archivePrefix + value.orderId;
+    localStorage.setItem(key, JSON.stringify({ ...value, savedAt: Date.now() }));
+    const verified = storedReceipt(localStorage.getItem(key));
+    if (verified?.orderId !== value.orderId || verified.token !== value.token) throw new Error();
+  }
   function persist(value) {
     try {
       const serialized = JSON.stringify(value);
       // Independent keys avoid two tabs racing to rewrite one receipt history.
-      if (value.orderId) {
-        const archived = JSON.stringify({ ...value, savedAt: Date.now() });
-        localStorage.setItem(archivePrefix + value.orderId, archived);
-        const verified = storedReceipt(localStorage.getItem(archivePrefix + value.orderId));
-        if (verified?.orderId !== value.orderId || verified.token !== value.token) throw new Error();
+      if (value.orderId) archiveReceipt(value);
+      else if (referral !== null) {
+        // Older checkouts may have stored their only receipt in the compatibility pointer.
+        for (const raw of [window.sessionStorage.getItem(tabKey), localStorage.getItem(storageKey)]) {
+          const previous = storedReceipt(raw);
+          if (previous?.orderId && !storedReceipt(localStorage.getItem(archivePrefix + previous.orderId))) archiveReceipt(previous);
+        }
       }
       window.sessionStorage.setItem(tabKey, serialized);
       if (window.sessionStorage.getItem(tabKey) !== serialized) throw new Error();
@@ -107,8 +116,8 @@
     return new URL(window.location.href || 'https://clipknife.invalid/purchase/').searchParams.get('order_id');
   }
   function pinOrderUrl(orderId) {
-    // Only the public order ID belongs in history. Receipts never enter URLs.
-    const query = /^(?:CK|CR)[a-f0-9]{32}$/.test(orderId || '') ? '?order_id=' + orderId : '';
+    // Only a public order ID or the current promotion belongs in history.
+    const query = /^(?:CK|CR)[a-f0-9]{32}$/.test(orderId || '') ? '?order_id=' + orderId : referral === null ? '' : '?ref=' + encodeURIComponent(referral);
     try { window.history?.replaceState(null, '', window.location.pathname + query); }
     catch { /* Receipt storage remains authoritative when history is unavailable. */ }
   }
@@ -118,7 +127,8 @@
       const value = JSON.parse(raw);
       if (value && /^[A-Za-z0-9_-]{43}$/.test(value.token || '') &&
           (value.orderId === undefined || /^(?:CK|CR)[a-f0-9]{32}$/.test(value.orderId))) {
-        return { token: value.token, ...(value.orderId ? { orderId: value.orderId } : {}) };
+        return { token: value.token, ...(value.orderId ? { orderId: value.orderId } : {}),
+          ...(!value.orderId && typeof value.pendingRef === 'string' ? { pendingRef: value.pendingRef } : {}) };
       }
     } catch { /* Ignore corrupt local records without exposing their contents. */ }
     return null;
@@ -138,17 +148,22 @@
             if (receipt) break;
           }
         }
+      } else if (referral !== null) {
+        // A new promotion must not adopt the latest ordinary order or another agent's provisional token.
+        const pending = storedReceipt(tab);
+        receipt = pending && !pending.orderId && pending.pendingRef === referral ? pending : null;
       } else {
         // A present "null" is an intentionally empty tab, not permission to
         // load a different tab's latest order after reload/history navigation.
         receipt = tabUnavailable && receipt ? receipt : storedReceipt(tab === null ? localStorage.getItem(storageKey) : tab);
+        if (receipt?.pendingRef) receipt = null;
       }
       if (receipt) {
         pinOrderUrl(receipt.orderId);
         try { persist(receipt); }
         catch { message('订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。', true); }
       }
-      else window.sessionStorage.setItem(tabKey, 'null');
+      else if (referral === null) window.sessionStorage.setItem(tabKey, 'null');
     } catch { message('浏览器未能读取订单凭证，可在下方恢复订单。', true); }
     if (order && order.id !== receipt?.orderId) {
       order = null;
@@ -234,7 +249,10 @@
     pinOrderUrl(restored.orderId);
     let saved = true;
     try { persist(restored); } catch { saved = false; }
+    const wasReferral = referral !== null;
+    referral = null;
     render(current); polls = 0;
+    if (wasReferral) await loadCatalog();
     if (!saved) message('订单凭证尚未保存到浏览器，请保存恢复文件。仍可查询付款结果。', true);
   }
   async function request(path, options = {}, requestReceipt = receipt) {
@@ -261,7 +279,7 @@
       throw rateLimitError();
     }
     const contentType = response.headers.get('content-type') || '';
-    if (path === '/catalog' && (response.status === 404 || !contentType.includes('application/json'))) {
+    if (operation === 'catalog' && (response.status === 404 || !contentType.includes('application/json'))) {
       throw new Error('购买服务暂时不可用，请稍后重试或联系客服。');
     }
     if (!contentType.includes('application/json')) throw new Error('购买入口暂未开放，请先免费下载体验。');
@@ -282,6 +300,8 @@
         throw error;
       }
       const errors = {
+        PAYMENT_QUOTE_CHANGED: '分销价已更新，请核对新价格后再次创建订单。',
+        PAYMENT_REFERRAL_UNAVAILABLE: '此分销链接暂不可用，请联系代理获取有效链接。',
         PAYMENT_UNAVAILABLE: '购买入口暂未开放，请先免费下载体验。',
         PAYMENT_CLIENT_IP_UNAVAILABLE: '购买服务暂时不可用，请稍后重试或联系客服。订单和凭证已保留。',
         NOT_FOUND: '订单不存在或凭证无效，请检查订单凭证和支付环境。',
@@ -290,7 +310,9 @@
         VALIDATION_ERROR: '请求参数无效，请检查订单凭证后重试。',
         PAYMENT_PENDING: '付款暂未就绪，请刷新订单；若已扣款，请勿重复付款。',
       };
-      throw new Error(Object.hasOwn(errors, body.code) ? errors[body.code] : '暂时无法处理请求，请稍后再试。');
+      const error = new Error(Object.hasOwn(errors, body.code) ? errors[body.code] : '暂时无法处理请求，请稍后再试。');
+      error.code = body.code;
+      throw error;
     }
     if (operation === 'query') retryQuery = false;
     return body.data;
@@ -396,11 +418,18 @@
       if (!receipt) {
         const bytes = crypto.getRandomValues(new Uint8Array(32));
         const token = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-        persist({ token });
+        persist({ token, ...(referral !== null ? { pendingRef: referral } : {}) });
       }
       // Re-check this tab's durable receipt before any operation can create debt.
       persist(receipt);
-      const created = await request('/orders', { method: 'POST', body: JSON.stringify({ productId: catalog.product.id, buyerEmail }) });
+      const input = { productId: catalog.product.id, buyerEmail };
+      if (referral !== null) Object.assign(input, { ref: referral, quoteVersion: catalog.referral.version });
+      let created;
+      try { created = await request('/orders', { method: 'POST', body: JSON.stringify(input) }); }
+      catch (error) {
+        if (error.code === 'PAYMENT_QUOTE_CHANGED' || error.code === 'PAYMENT_REFERRAL_UNAVAILABLE') await loadCatalog();
+        throw error;
+      }
       persist({ token: receipt.token, orderId: created.id });
       if (typeof created.buyerEmail !== 'string' || core.normalizeBuyerEmail(created.buyerEmail) !== buyerEmail) {
         throw new Error('购买邮箱尚未确认，请刷新页面或联系客服。');
@@ -479,6 +508,7 @@
       if (window.sessionStorage.getItem(tabKey) !== 'null') throw new Error();
     } catch { message('无法清理当前订单凭证，请稍后重试。', true); return; }
     receipt = null; order = null; polls = 0; clearTimeout(timer);
+    if (referral !== null) { referral = null; void task(loadCatalog); }
     pinOrderUrl(null);
     $('order-panel').hidden = true; $('create-order-form').hidden = false;
     $('buyer-email').value = ''; emailError();
@@ -508,12 +538,32 @@
     selectedOrderId = selectedUrlOrder();
     clearHandoff(); currentMessage = { text: '', error: false }; loadReceipt(); scheduleCooldown(); void refresh();
   });
+  async function recoverPendingReferral() {
+    if (referral === null || receipt?.pendingRef !== referral || receipt.orderId) return;
+    let recovered;
+    try { recovered = await request('/orders/current'); }
+    catch (error) { if (error.code === 'NOT_FOUND') return; throw error; }
+    if (recovered?.provider !== 'alipay' || !/^CK[a-f0-9]{32}$/.test(recovered.id)) throw new Error('订单不存在或凭证无效，请检查订单凭证和支付环境。');
+    const saved = { token: receipt.token, orderId: recovered.id };
+    referral = null;
+    receipt = saved; pinOrderUrl(saved.orderId);
+    render(recovered);
+    persist(saved);
+  }
   async function loadCatalog() {
     catalog = null;
     catalogFailed = false;
     renderCatalog();
     controls();
-    catalog = await request('/catalog');
+    if (referral !== null && !/^[a-f0-9]{24}$/.test(referral)) throw new Error('此分销链接暂不可用，请联系代理获取有效链接。');
+    const response = await request(referral === null ? '/catalog' : '/catalog?ref=' + encodeURIComponent(referral), {}, null);
+    if (referral !== null && (response?.provider !== 'alipay' || response.referral?.code !== referral ||
+        !Number.isSafeInteger(response.referral.version) || response.referral.version < 1 ||
+        !Number.isSafeInteger(response.referral.regularFen) || !Number.isSafeInteger(response.product?.amountMinor) ||
+        response.product.amountMinor <= 0 || response.product.amountMinor >= response.referral.regularFen || response.product.currency !== 'CNY')) {
+      throw new Error('此分销链接暂不可用，请联系代理获取有效链接。');
+    }
+    catalog = response;
     if (edition === 'global' && document.documentElement.getAttribute('data-purchases-ready') === 'false' && catalog.mode !== 'sandbox') {
       catalog = { ...catalog, available: false };
     }
@@ -534,6 +584,7 @@
       $('offer-label').hidden = true;
       $('original-price').hidden = true;
       $('original-price-amount').textContent = '';
+      if (referral !== null) { $('currency').textContent = ''; $('price').textContent = '—'; }
       $('checkout-product-amount').textContent = t('正在确认价格…');
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
       $('environment').hidden = true;
@@ -548,16 +599,23 @@
     $('checkout-product-amount').textContent = Number.isSafeInteger(amount) ? core.money(amount, currency) : t('待开放');
     const discounted = edition === 'cn' && (catalog.provider || 'alipay') === 'alipay' && currency === 'CNY' &&
       Number.isSafeInteger(amount) && amount > 0 && Number.isSafeInteger(originalAmount) && originalAmount > amount;
-    $('offer-label').hidden = !discounted;
+    $('offer-label').textContent = t(catalog.referral ? '分销优惠价' : '限时优惠');
+    $('offer-label').hidden = !discounted && !catalog.referral;
     $('original-price').hidden = !discounted;
     $('original-price-amount').textContent = discounted ? '¥' + displayAmount(originalAmount) : '';
     const currencyLabel = edition === 'cn' && currency === 'CNY' ? '¥' : currency;
     $('currency').textContent = Number.isSafeInteger(amount) ? currencyLabel : '';
     $('price').textContent = Number.isSafeInteger(amount) ? displayAmount(amount) : t('待开放');
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
+    if (catalog.referral) {
+      $('original-price').hidden = true;
+      $('price-note').textContent = t('官网现售价 ¥{regular}，此链接立减 ¥{saving}。', {
+        regular: displayAmount(catalog.referral.regularFen), saving: displayAmount(catalog.referral.regularFen - amount),
+      });
+    }
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }
-  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await loadCatalog(); if (receipt?.orderId && !remaining('query')) await queryCurrentOrder(); }, 'catalog'));
+  $('reload-catalog').addEventListener('click', () => task(async () => { currentMessage = { text: '', error: false }; retryCatalog = false; await recoverPendingReferral(); await loadCatalog(); if (receipt?.orderId && !remaining('query')) await queryCurrentOrder(); }, 'catalog'));
   document.addEventListener('clipknife:languagechange', () => {
     const previousMessage = currentMessage;
     renderCatalog();
@@ -568,6 +626,7 @@
   });
   loadReceipt();
   void task(async () => {
+    await recoverPendingReferral();
     await loadCatalog();
     if (receipt?.orderId) await queryCurrentOrder();
   });

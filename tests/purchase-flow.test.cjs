@@ -1581,3 +1581,105 @@ test('domestic checkout ignores language changes from another tab and after hist
   assert.equal(f.nodes.get('order-state').textContent, '待确认付款');
   assert.equal(f.nodes.get('order-id').textContent, f.order.id);
 });
+
+const refCode = 'a1'.repeat(12);
+const promoUrl = 'https://clipknife.cn/purchase/?ref=' + refCode;
+function referralCatalog(version = 1, amount = 3900) {
+  return { provider: 'alipay', mode: 'sandbox', available: true, buyerEmailRequired: true,
+    referral: { code: refCode, version, regularFen: 4900 },
+    product: { id: 'clipknife-perpetual', currency: 'CNY', amountFen: amount, amountMinor: amount, originalAmountMinor: 9900, deviceLimit: 2 } };
+}
+const promoResponse = data => Response.json({ code: 'OK', data }, { headers: { 'X-ClipKnife-Edition': 'cn' } });
+
+test('a referral starts its own purchase, displays the exact saving, and pays the server-owned discounted order', async () => {
+  const sharedStorage = new Map();
+  const old = fixture({ provider: 'alipay', sharedStorage, orderId: 'CK' + 'b'.repeat(32) });
+  await old.settle(); await old.click('create-order');
+  const f = fixture({ provider: 'alipay', sharedStorage, pageUrl: promoUrl, orderAmountMinor: 3900,
+    respond: path => path.includes('/catalog?ref=') ? promoResponse(referralCatalog()) : null });
+  await f.settle();
+  assert.equal(f.nodes.get('price').textContent, '39');
+  assert.match(f.nodes.get('price-note').textContent, /49.*10/);
+  assert.equal(f.nodes.get('offer-label').textContent, '分销优惠价');
+  assert.equal(f.calls.some(c => c.path.includes(old.order.id)), false);
+  assert.equal(f.window.location.href, promoUrl);
+  await f.click('create-order');
+  const creation = f.calls.find(c => c.path.endsWith('/orders'));
+  assert.deepEqual(JSON.parse(creation.options.body), { productId: 'clipknife-perpetual', buyerEmail: 'creator@example.com', ref: refCode, quoteVersion: 1 });
+  assert.notEqual(creation.options.headers.authorization, old.calls.find(c => c.path.endsWith('/orders')).options.headers.authorization);
+  assert.equal(f.window.location.href, 'https://clipknife.cn/purchase/?order_id=' + f.order.id);
+  await f.click('pay-order');
+  assert.equal(f.submissions.length, 1);
+  const biz = f.submissions[0].fields.find(v => v.name === 'biz_content');
+  assert.equal(JSON.parse(biz.value).total_amount, '39.00');
+  const restored = fixture({ provider: 'alipay', sharedStorage, orderAmountMinor: 3900,
+    pageUrl: promoUrl + '&order_id=' + f.order.id });
+  await restored.settle();
+  assert.equal(restored.calls.some(c => c.path.includes('?ref=')), false);
+  assert.equal(restored.nodes.get('order-amount').textContent, 'CNY 39.00');
+  assert.ok(sharedStorage.has('clipknife-payment-v1-order-' + old.order.id));
+});
+
+test('changed referral pricing refreshes the displayed offer and requires another explicit submission; ordinary and global purchases omit it', async () => {
+  let version = 1;
+  const f = fixture({ provider: 'alipay', pageUrl: promoUrl, orderAmountMinor: 3700, respond: path => {
+    if (path.includes('/catalog?ref=')) return promoResponse(referralCatalog(version, version === 1 ? 3900 : 3700));
+    if (path.endsWith('/orders') && version === 1) {
+      version++; return Response.json({ code: 'PAYMENT_QUOTE_CHANGED' }, { status: 409 });
+    }
+  } });
+  await f.settle(); await f.click('create-order');
+  assert.equal(f.nodes.get('price').textContent, '37');
+  assert.match(f.nodes.get('checkout-message').textContent, /重新|再次/);
+  assert.equal(f.calls.filter(c => c.path.endsWith('/orders')).length, 1);
+  await f.click('create-order');
+  const attempts = f.calls.filter(c => c.path.endsWith('/orders'));
+  assert.deepEqual(attempts.map(c => JSON.parse(c.options.body).quoteVersion), [1, 2]);
+  assert.equal(attempts[0].options.headers.authorization, attempts[1].options.headers.authorization);
+  for (const options of [{ provider: 'alipay' }, { edition: 'global', pageUrl: 'https://clipknife.net/purchase/?ref=' + refCode }]) {
+    const direct = fixture(options); await direct.settle(); await direct.click('create-order');
+    assert.equal(direct.calls.some(c => c.path.includes('?ref=')), false);
+    assert.equal('ref' in JSON.parse(direct.calls.find(c => c.path.endsWith('/orders')).options.body), false);
+  }
+});
+
+test('invalid, disabled and unsupported referral links cannot create an order at the ordinary price', async () => {
+  for (const [url, respond] of [
+    [promoUrl + '!', () => null],
+    [promoUrl, () => Response.json({ code: 'PAYMENT_REFERRAL_UNAVAILABLE' }, { status: 409 })],
+    [promoUrl, () => promoResponse({ ...referralCatalog(), referral: undefined })],
+  ]) {
+    const f = fixture({ provider: 'alipay', pageUrl: url, respond }); await f.settle();
+    assert.equal(f.nodes.get('create-order').disabled, true);
+    assert.match(f.nodes.get('checkout-message').textContent, /分销链接/);
+    await f.dispatchClick('create-order');
+    assert.equal(f.calls.some(c => c.path.endsWith('/orders')), false);
+  }
+});
+
+test('a lost referral creation response can recover the original order after deactivation without creating another', async () => {
+  const token = 'A'.repeat(43), id = 'CK' + 'c'.repeat(32);
+  const draft = JSON.stringify({ token, pendingRef: refCode });
+  const tabStorage = new Map([['clipknife-payment-v1-tab', draft]]);
+  const sharedStorage = new Map([['clipknife-payment-v1', draft]]);
+  const f = fixture({ provider: 'alipay', orderId: id, orderAmountMinor: 3900, pageUrl: promoUrl, sharedStorage, tabStorage, respond: path => {
+    if (path.includes('/catalog?ref=')) return Response.json({ code: 'PAYMENT_REFERRAL_UNAVAILABLE' }, { status: 409 });
+  } });
+  await f.settle();
+  assert.equal(f.calls[0].path, '/api/payments/orders/current');
+  assert.equal(f.calls[0].options.headers.authorization, 'Bearer ' + token);
+  assert.equal(f.calls.some(c => c.path.includes('?ref=') || c.options.method === 'POST'), false);
+  assert.equal(f.window.location.href, 'https://clipknife.cn/purchase/?order_id=' + id);
+  assert.equal(f.nodes.get('order-amount').textContent, 'CNY 39.00');
+  assert.equal(f.nodes.get('pay-order').disabled, false);
+});
+
+test('starting a referral purchase archives an older receipt that predates the per-order archive', async () => {
+  const old = { orderId: 'CK' + 'd'.repeat(32), token: 'B'.repeat(43) };
+  const sharedStorage = new Map([['clipknife-payment-v1', JSON.stringify(old)]]);
+  const tabStorage = new Map([['clipknife-payment-v1-tab', JSON.stringify(old)]]);
+  const f = fixture({ provider: 'alipay', pageUrl: promoUrl, sharedStorage, tabStorage, orderAmountMinor: 3900,
+    respond: path => path.includes('/catalog?ref=') ? promoResponse(referralCatalog()) : null });
+  await f.settle(); await f.click('create-order');
+  assert.equal(JSON.parse(sharedStorage.get('clipknife-payment-v1-order-' + old.orderId)).token, old.token);
+});
