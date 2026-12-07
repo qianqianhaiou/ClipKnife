@@ -140,6 +140,37 @@ test('visible download links, guide versions and public pricing agree with the r
   assert.equal(facts.pricing.trialDays, 7);
 });
 
+test('GitHub Pages uploads the generated redirect site with working deep links and a 404 fallback', t => {
+  const { build } = require('../scripts/legacy-redirects.cjs');
+  const input = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-pages-'));
+  t.after(() => fs.rmSync(input, { recursive: true, force: true }));
+  for (const file of ['manual/site-facts.json', 'docs/sitemap.xml']) {
+    const target = path.join(input, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(root, file), target);
+  }
+
+  const { directory } = build(input);
+  const workflow = read('.github/workflows/docs-check.yml');
+  const upload = workflow.indexOf('uses: actions/upload-pages-artifact@');
+  const deploy = workflow.indexOf('uses: actions/deploy-pages@');
+  assert.match(workflow, /^  workflow_dispatch:/m);
+  assert.ok(upload >= 0 && deploy > upload, 'Upload the Pages artifact before deploying it');
+  assert.ok(workflow.slice(upload, deploy).includes(`path: ${directory}`), 'The Pages upload must use the generated directory');
+  for (const [file, route] of [['index.html', '/'], ['manual/index.html', '/manual/'], ['404.html', '/old-link/']]) {
+    const html = fs.readFileSync(path.join(input, directory, file), 'utf8');
+    const fallback = file === '404.html' ? '/' : route;
+    assert.ok(html.includes(`<a href="https://clipknife.cn${fallback}">`), file);
+    let redirectedTo;
+    const location = {
+      hostname: 'qianqianhaiou.github.io', pathname: '/ClipKnife' + route, search: '?from=old', hash: '#section',
+      replace(url) { redirectedTo = url; },
+    };
+    vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], { location });
+    assert.equal(redirectedTo, `https://clipknife.cn${route}?from=old#section`, file);
+  }
+});
+
 test('legacy migration preserves nested paths, queries and fragments without redirecting the primary site', () => {
   const { destination } = require('../scripts/legacy-redirects.cjs');
   assert.equal(destination('qianqianhaiou.github.io', '/ClipKnife/manual/', '?source=old', '#章节'), 'https://clipknife.cn/manual/?source=old#章节');

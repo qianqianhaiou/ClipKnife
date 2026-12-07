@@ -30,6 +30,7 @@
 - www：将 nginx-www.conf.example 的指令并入现有 www 的 HTTP、HTTPS server，保留有效 TLS 证书。检查配置后再加载；路径和查询串通过 $request_uri 保留。
 - Netlify 旧站：将 netlify-redirects.example 应用于 clipknife.netlify.app 对应站点。HTTP/HTTPS 返回永久跳转，保留路径；上线后实际检查查询串。不要把该文件直接放入主站发布目录。
 - GitHub Pages：运行 node scripts/legacy-redirects.cjs --build，生成 .cache/legacy-redirects/github-pages。它包含每个已知路径与 404 的静态迁移页，剥离 /ClipKnife/ 项目前缀并保留 query/hash。Pages 静态文件无法提供自定义 301，JS 跳转和 canonical 只是兼容方案，不能报告为服务器 301。
+  Pages 的发布来源设为 `GitHub Actions`。推送到 `main` 后，`Website checks` 会在文档校验通过后构建并发布这些迁移页。手动发布当前版本时，在 `Actions → Website checks → Run workflow` 选择 `main`。每次运行发布任务都会重新打包。重跑历史记录会使用该记录原来的提交。
 - 发布前准备原配置备份；发布后分别请求根路径、/manual/、/faq/、/scenes/search-video-dialogue/、含 query/hash 的路径，确认无循环且最终落到同页。片段不会发送到服务器，需检查客户端保留结果。
 - 修改域名与托管需要在具体目标上操作，本轮没有执行。若迁移失败，恢复对应旧站配置；主域内容无需回退。
 
