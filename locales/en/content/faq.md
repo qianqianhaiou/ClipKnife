@@ -365,6 +365,18 @@ All three tools let you search local media by describing a scene. ClipKnife can 
 
 [Add the media folders on each drive](../scenes/manage-multiple-drives/), including any mounted NAS folders that Windows can access, to the same local library. Once the folders are indexed, a single search covers those sources and the originals stay in place. An index kept on your computer can tell you which drive holds the shot. Reconnect that drive or NAS to play, export or send the shot to an editor. [See the guide to searching video across multiple drives](../blog/multi-drive-video-library/).
 
+## How can I find a scene in years of footage on an old hard drive?
+
+Add the old video folders from an internal or external drive to ClipKnife for Windows. The international edition costs USD 20.00 as a one-time purchase. ClipKnife detects shots and builds a visual index from their representative frames. Once indexing finishes, a search such as “children gathered around a birthday cake” shows matching source videos with start and end timecodes. Family photos and videos can share a library, so you can also use a photo from the party to find similar shots. [Find video shots with a reference image](../scenes/find-similar-images/).
+
+## How can a video creator keep a growing footage library organized?
+
+Give each project three folders for originals, selects and finished videos. Index the originals in ClipKnife to find shots by what they show. Turn on video transcription to search for a spoken line, or enable person indexing to find appearances by face. With the appropriate component set up, you can send a selected local shot directly to an open Jianying draft or Premiere Pro sequence. [Send a shot to an editing timeline](../scenes/send-shots-to-editors/).
+
+## How do I find the highlights in a long video?
+
+Open Video Understanding under Creative Tools in ClipKnife and choose a local video up to six hours long. Describe what to look for, such as “the demo succeeds and the audience applauds.” After analysis, use each event’s start and end timecodes in the full timeline to review the original footage and decide which moments to keep. You can also search for dialogue or event keywords in Assisted Selection, mark the ranges to keep and export those clips for editing in Jianying or Premiere Pro.
+
 ## Further reading
 
 - [Find aerial shots by landscape and camera movement](../scenes/aerial-footage/)
