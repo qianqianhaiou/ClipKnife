@@ -374,10 +374,14 @@
 }
 /* Leave clear space for the fixed support button beside the domestic QR codes. */
 @media (min-width:1024px) {
-  .home-download-panel:has([data-home-contact="cn"]:not([hidden])) { padding-inline-end:calc(4rem + env(safe-area-inset-right,0px)); }
+  .home-download-panel:has([data-home-contact="cn"]:not([hidden])) { padding-inline-end:calc(var(--author-contact-width) + .5rem + env(safe-area-inset-right,0px)); }
 }
 @media (max-width:1023px) {
-  .home-page [data-home-contact="cn"] { min-width:0; padding-inline-end:calc(2.25rem + env(safe-area-inset-right,0px)); }
+  .home-page [data-home-contact="cn"] { min-width:0; padding-inline-end:calc(var(--author-contact-width) - 1rem + env(safe-area-inset-right,0px)); }
+}
+
+@media (max-width:380px) {
+  .home-page [data-home-contact="cn"] > div { grid-template-columns:minmax(0,1fr); width:7rem; }
 }
 
 @media (prefers-reduced-motion:reduce) {

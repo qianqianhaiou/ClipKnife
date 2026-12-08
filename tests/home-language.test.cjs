@@ -108,7 +108,7 @@ test('each edition keeps its price and currency while preserving the seven-day t
     assert.equal(pricing.querySelector('s'), null);
     const support = pricing.querySelector('[data-cn-offer]');
     assert.equal(support.hidden, !domestic);
-    if (domestic) assert.match(support.textContent, /加客服微信，66 元开通永久授权/);
+    if (domestic) assert.match(support.textContent, /联系右下角作者，交个朋友，66 元开通永久授权/);
     assert.equal(pricing.querySelector('[data-open-wechat]').getAttribute('href'), 'assets/wechat.jpg');
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
     assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '88.00');

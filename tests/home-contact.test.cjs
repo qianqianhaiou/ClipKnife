@@ -70,10 +70,18 @@ test('domestic checkout offers the same existing WeChat QR as the homepage, incl
   const purchase = fs.readFileSync(path.join(root, 'docs/purchase/index.html'), 'utf8');
   for (const [relative, source] of [['index.html', html], ['purchase/index.html', purchase]]) {
     const cn = transformText(source, relative, 'cn', facts, null);
-    const link = cn.match(/<a data-open-wechat href="([^"]+)">([\s\S]*?)<\/a>/);
-    assert.ok(link);
-    assert.equal(new URL(link[1], 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
-    assert.equal(link[2].replace(/<[^>]+>/g, ''), '加客服微信，66 元开通永久授权');
+    const view = fixture({ htmlSource: cn, runScripts: false }).document;
+    const offer = view.querySelectorAll('a[data-open-wechat]').find(link => link.closest('[class="contact-price"]'));
+    assert.ok(offer, relative);
+    const qr = offer.getAttribute('href');
+    assert.equal(new URL(qr, 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
+    assert.equal(offer.textContent, '联系右下角作者，交个朋友，66 元开通永久授权');
+    const launchers = view.querySelectorAll('[class="wechat-launcher"]');
+    assert.equal(launchers.length, 1, relative);
+    assert.equal(launchers[0].textContent, '联系作者');
+    assert.equal(launchers[0].getAttribute('aria-label'), '联系作者，查看微信二维码');
+    assert.equal(launchers[0].getAttribute('href'), qr);
+    assert.equal(launchers[0].getAttribute('data-open-wechat'), '');
     assert.equal((cn.match(/<script\b[^>]*data-wechat-widget/g) || []).length, 1);
     const global = transformText(source, relative, 'global', facts, null);
     assert.doesNotMatch(global, /data-open-wechat|data-wechat-widget|66 元开通永久授权/);
@@ -87,11 +95,11 @@ test('static changelog and comparison pages offer the same labelled QR link with
     const cn = transformText(source, relative, 'cn', facts, null);
     const link = fixture({ htmlSource: cn, runScripts: false }).document.querySelector('[data-wechat-direct]');
     assert.ok(link, route);
-    assert.equal(link.textContent, '微信客服');
-    assert.equal(link.getAttribute('aria-label'), '打开微信客服二维码');
+    assert.equal(link.textContent, '联系作者');
+    assert.equal(link.getAttribute('aria-label'), '联系作者，查看微信二维码');
     assert.equal(new URL(link.getAttribute('href'), 'https://clipknife.cn/' + relative).pathname, '/assets/wechat.jpg');
     assert.doesNotMatch(cn, /data-wechat-widget/);
-    assert.doesNotMatch(transformText(source, relative, 'global', facts, null), /data-wechat-direct|微信客服/);
+    assert.doesNotMatch(transformText(source, relative, 'global', facts, null), /data-wechat-direct|联系作者/);
   }
 });
 
@@ -103,17 +111,53 @@ test('the support launcher falls back to its QR image when modal dialogs are una
     currentScript: { src: 'https://clipknife.cn/assets/wechat-support.js?v=1' },
     documentElement: { dataset: { edition: 'cn' } },
     body: { append: element => links.push(element) },
-    querySelector: () => ({ rel: 'stylesheet' }),
+    querySelector: selector => selector === '.wechat-launcher' ? links[0] : { rel: 'stylesheet' },
     createElement: tag => ({ tag, setAttribute(name, value) { this[name] = value; } }),
   };
   const window = { location: new URL('https://clipknife.cn/purchase/') };
   vm.runInNewContext(original, { document, window, URL });
   assert.equal(links.length, 1);
-  assert.equal(links[0].textContent, '微信客服');
-  assert.equal(links[0]['aria-label'], '打开微信客服二维码');
+  assert.equal(links[0].textContent, '联系作者');
+  assert.equal(links[0]['aria-label'], '联系作者，查看微信二维码');
   assert.equal(links[0]['aria-haspopup'], undefined);
   assert.equal(links[0].href, 'https://clipknife.cn/assets/wechat.jpg');
+  // Pages that already provide the launcher in HTML enhance that same link.
+  vm.runInNewContext(original, { document, window, URL });
+  assert.equal(links.length, 1);
   document.documentElement.dataset.edition = 'global';
   vm.runInNewContext(original, { document, window, URL });
   assert.equal(links.length, 1);
+});
+
+test('the price link and author card each supply their own focus return target to the native dialog', () => {
+  const { document } = fixture({ runScripts: false });
+  const links = document.querySelectorAll('a[data-open-wechat]');
+  assert.equal(links.length, 2);
+  let focused, openedFrom;
+  for (const link of links) link.focus = () => { focused = link; };
+
+  const controls = { img: { hasAttribute: () => false }, a: { setAttribute() {} }, button: new EventTarget() };
+  const dialog = Object.assign(new EventTarget(), {
+    setAttribute() {},
+    querySelector: tag => controls[tag],
+    showModal() { this.open = true; openedFrom = focused; },
+  });
+  const window = { location: new URL('https://clipknife.cn/') };
+  const widgetDocument = {
+    ...document,
+    body: { append: element => assert.equal(element, dialog) },
+    currentScript: { src: 'https://clipknife.cn/assets/wechat-support.js' },
+    querySelector: selector => selector === '.wechat-launcher' ? links[1] : { rel: 'stylesheet' },
+    createElement: tag => { assert.equal(tag, 'dialog'); return dialog; },
+  };
+  const script = fs.readFileSync(path.join(root, 'docs/assets/wechat-support.js'), 'utf8');
+  require('node:vm').runInNewContext(script, { document: widgetDocument, window, URL });
+  for (const link of links) {
+    focused = null;
+    dialog.open = false;
+    const click = new Event('click', { cancelable: true });
+    for (const handle of link.listeners.get('click')) handle(click);
+    assert.ok(click.defaultPrevented);
+    assert.equal(openedFrom, link);
+  }
 });
