@@ -69,12 +69,17 @@ for (const edition of ['cn', 'global']) {
       assert.ok(row, vendor);
       assert.equal([...row[2].matchAll(/<td>/g)].length, 6);
       if (vendor === 'ClipKnife') {
-        const price = edition === 'cn' ? '¥' + facts.pricing.currentPrice : 'USD ' + facts.globalPricing.currentPrice.toFixed(2);
+        const price = edition === 'cn' ? facts.pricing.promotionalPrice + ' 元' : 'USD ' + facts.globalPricing.currentPrice.toFixed(2);
         assert.ok(text(row[2]).includes(price), price);
       }
     }
     for (const slug of ['eagle', 'clipseek', 'clipcatalog', 'seek', 'focus']) {
       assert.ok(hub.includes('href="' + slug + '/"'), slug);
+    }
+    for (const slug of pages) {
+      const comparison = render('compare/' + slug);
+      if (edition === 'cn') assert.ok(text(comparison).includes(facts.pricing.promotionalPrice + ' 元'), slug);
+      else assert.doesNotMatch(comparison, /data-cn-offer\b/);
     }
     const articles = ['blog/multi-drive-video-library', 'blog/find-person-in-videos'];
     for (const route of ['compare', ...articles]) {
@@ -289,9 +294,9 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
       const questions = [...html.matchAll(/<details>\s*<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>\s*<\/details>/g)];
       assert.ok(questions.length >= 3 && questions.length <= 4);
       assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), questions.map(([, q, a]) => [q, a]));
-      const pricing = edition === 'cn' ? facts.pricing : facts.globalPricing;
       const body = text(html.split('<body')[1]);
-      assert.ok(body.includes(edition === 'cn' ? `${pricing.currentPrice} 元` : `USD ${pricing.currentPrice.toFixed(2)}`));
+      const price = edition === 'cn' ? `${facts.pricing.promotionalPrice} 元` : `USD ${facts.globalPricing.currentPrice.toFixed(2)}`;
+      assert.ok(body.includes(price));
       if (slug === 'focus') assert.match(body, edition === 'cn' ? /Personal 为 39 美元一次付费，已含 Focus Index/ : /Personal is USD 39 once, including Focus Index/);
       if (slug === 'seek') assert.match(body, edition === 'cn' ? /个人版免费.*团队版含本地 AI 画面检索/ : /Personal is free.*Team includes local AI visual search/);
       if (slug === 'clipseek') {
@@ -318,7 +323,7 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
           return [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => text(cell));
         };
         const [ownPrice, otherPrice] = cellsFor(cn ? '价格' : 'Price');
-        assert.match(ownPrice, cn ? /¥88.*7 天全功能试用/ : /USD 20\.00.*seven-day, full-feature/);
+        assert.match(ownPrice, cn ? /66 元.*7 天全功能试用/ : /USD 20\.00.*seven-day, full-feature/);
         assert.match(otherPrice, cn ? /\$99.*664 元.*不限天数.*500 个视频或 10 小时.*先达到/
           : /USD 99.*CNY 664.*no expiry.*500 videos or 10 hours.*whichever comes first/);
         const [ownMedia, otherMedia] = cellsFor(cn ? '素材类型' : 'Media types');
@@ -328,9 +333,9 @@ for (const [slug, guide] of Object.entries(buyerGuides)) {
         assert.match(ownEdit, cn ? /起止范围.*直接送进剪映或 Premiere Pro 时间线/ : /directly to a Jianying or Premiere Pro timeline.*in and out points/);
         assert.match(otherEdit, cn ? /视频文件拖进 Premiere Pro 或 DaVinci Resolve.*不提供插件面板、XML 导出.*剪映草稿/
           : /video files into Premiere Pro or DaVinci Resolve.*no plugin panel, XML export or direct transfer.*Jianying draft/);
-        assert.match(questions[2][2], cn ? /99 美元.*664 元.*576 元.*无订阅费/ : /USD 99 once.*USD 79.*subscription/);
+        assert.match(questions[2][2], cn ? /99 美元.*664 元.*598 元.*无订阅费/ : /USD 99 once.*USD 79.*subscription/);
         const reviewDates = [...html.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date);
-        assert.deepEqual(reviewDates, [article.dateModified, article.dateModified]);
+        assert.deepEqual(reviewDates, [article.dateModified, '2026-12-07']);
         const vendor = 'https://clipcatalogpro.com' + (cn ? '/zh' : '');
         for (const resource of ['pricing', 'features/transcript-search', 'features/face-recognition', 'compare/adobe-premiere']) {
           assert.ok(html.includes('href="' + vendor + '/' + resource + '"'));

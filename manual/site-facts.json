@@ -14,6 +14,7 @@
     "currency": "CNY",
     "regularPrice": 88,
     "currentPrice": 88,
+    "promotionalPrice": 66,
     "billing": "one-time",
     "stage": "trial-and-purchase",
     "trialDays": 7

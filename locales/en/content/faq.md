@@ -9,9 +9,13 @@ No. It has no expiry date and needs no online revalidation or periodic renewal a
 
 Licenses are bound to the device and its local key. Contact support to apply again if credentials are lost or the device changes. Remote models, external media and component downloads still need network access when used. See [offline licensing steps](../manual/#离线许可).
 
+## How much does ClipKnife cost?
+
+The international edition costs USD 20.00 for a perpetual license with no subscription. Each license covers up to two devices, and each device can start a seven-day free trial. Check the current price on the [purchase page](../purchase/).
+
 ## Is ClipKnife free? Is it a one-time purchase or a subscription?
 
-Each device can try ClipKnife online free for seven days in each region. To continue after the trial, pay once for a perpetual license with no recurring charge. The international edition costs USD 20.00 through Creem. The China edition is sold separately through Alipay for CNY 88. Orders and licenses are specific to each region. Check your region’s [purchase page](../purchase/) for the current price and availability.
+Each device can try ClipKnife online free for seven days in each region. To continue after the trial, pay once for a perpetual license with no recurring charge. The international edition costs USD 20.00 through Creem. The China edition offers a perpetual license for a limited-time price of CNY 66. Orders and licenses are specific to each region. Check your region’s [purchase page](../purchase/) for the current price and availability.
 
 Install ClipKnife from the [download page](../download/). The online trial activates automatically without an activation code. Online activation and online license checks need an internet connection.
 

@@ -95,7 +95,7 @@ test('image and face search are listed with B-roll in the desktop menu, mobile m
   }
 });
 
-test('each new workflow question has its own visible answer, guide links and matching FAQ entry in both languages', () => {
+test('licensing and workflow questions publish visible answers, links and matching FAQ entries in both languages', () => {
   const { transformText, profiles } = require('../scripts/build-regions.cjs');
   const facts = require('../scripts/site-facts.cjs').readFacts();
   const routes = [
@@ -113,6 +113,14 @@ test('each new workflow question has its own visible answer, guide links and mat
     assert.equal(faq.inLanguage, profile.language);
     const body = html.match(/<div class="doc-content"[^>]*>([\s\S]*?)<\/div>/)[1];
     const headings = [...body.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)];
+    const cn = edition === 'cn';
+    const priceQuestion = cn ? '素刀收费吗？多少钱？' : 'How much does ClipKnife cost?';
+    const priceHeadings = headings.filter(([, name]) => name === priceQuestion);
+    assert.equal(priceHeadings.length, 1);
+    const priceAnswer = priceHeadings[0][2];
+    assert.match(priceAnswer, cn ? /66 元开通永久授权（限时价，无订阅）.*2 台设备.*7 天/ : /USD 20\.00.*perpetual license.*no subscription.*two devices.*seven-day free trial/);
+    assert.ok(priceAnswer.includes('href="../purchase/"'));
+    assert.deepEqual(faq.mainEntity.filter(item => item.name === priceQuestion).map(item => item.acceptedAnswer.text), [priceAnswer.replace(/<[^>]+>/g, '')]);
     const names = new Set();
     for (const links of routes) {
       const matches = headings.filter(([, , answer]) => links.every(route => answer.includes('href="../' + route + '/"')));
@@ -158,7 +166,8 @@ test('visible download links, guide versions and public pricing agree with the r
   assert.match(read('docs/content/download.md'), /每台设备一次 7 天免费试用/);
   for (const page of ['download', 'faq', 'terms']) {
     const copy = read(`docs/content/${page}.md`);
-    assert.ok(copy.includes('**88 元人民币**'));
+    const price = page === 'faq' ? facts.pricing.promotionalPrice : facts.pricing.currentPrice;
+    assert.ok(copy.includes(`**${price} 元人民币**`));
     assert.doesNotMatch(copy, /限时优惠价|原价为? \*\*99 元/);
   }
   assert.equal(facts.globalPricing.currentPrice, 20);
@@ -167,6 +176,7 @@ test('visible download links, guide versions and public pricing agree with the r
   assert.equal(facts.pricing.regularPrice, 88);
   assert.equal(facts.pricing.currency, 'CNY');
   assert.equal(facts.pricing.currentPrice, 88);
+  assert.equal(facts.pricing.promotionalPrice, 66);
   assert.equal(facts.pricing.trialDays, 7);
 });
 
