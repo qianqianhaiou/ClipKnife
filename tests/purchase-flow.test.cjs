@@ -1362,7 +1362,9 @@ test('domestic Alipay shows the CNY 88 direct price and keeps historical order a
     assert.equal(f.nodes.get('currency').textContent, '¥');
     assert.equal(f.nodes.has('offer-label'), false);
     assert.equal(f.nodes.has('original-price'), false);
-    assert.match(f.document.querySelector('[data-cn-offer]').textContent, /66 元开通永久授权/);
+    assert.match(f.nodes.get('author-price').textContent, /66 元开通永久授权/);
+    assert.equal(f.nodes.get('exclusive-price').hidden, true);
+    assert.equal(f.nodes.get('order-exclusive-price').hidden, true);
     assert.equal(f.nodes.get('order-amount').textContent, `CNY ${(amount / 100).toFixed(2)}`);
     assert.equal(f.nodes.get('pay-order').textContent, '前往 支付宝 付款');
     assert.equal(f.nodes.get('pay-order').disabled, false);
@@ -1588,20 +1590,55 @@ function referralCatalog(version = 1, amount = 3900) {
 }
 const promoResponse = data => Response.json({ code: 'OK', data }, { headers: { 'X-ClipKnife-Edition': 'cn' } });
 
+test('production checkout explains the Alipay limit and keeps author help accessible when payment fails', async () => {
+  const direct = fixture({ provider: 'alipay', mode: 'production', respond: path =>
+    path.endsWith('/pay') ? Response.json({ code: 'PAYMENT_UNAVAILABLE' }, { status: 503, headers: { 'X-ClipKnife-Edition': 'cn' } }) : null });
+  await direct.settle();
+  const notice = direct.nodes.get('alipay-limit-notice');
+  const help = direct.document.querySelectorAll('a[data-open-wechat]').find(link => link.parentElement === notice.parentElement);
+  assert.equal(direct.nodes.get('price').textContent, '88');
+  assert.equal(notice.hidden, false);
+  assert.match(notice.textContent, /单笔 50 元/);
+  assert.equal(help.getAttribute('href'), '../assets/wechat.jpg');
+  assert.equal(help.textContent, '联系作者处理付款问题');
+  await direct.click('create-order');
+  assert.equal(direct.nodes.get('order-amount').textContent, 'CNY 88.00');
+  assert.equal(direct.nodes.get('pay-order').disabled, false);
+  await direct.click('pay-order');
+  assert.equal(notice.hidden, false);
+  assert.equal(direct.nodes.get('checkout-message').getAttribute('data-error'), 'true');
+  assert.equal(direct.nodes.get('delivery-panel').hidden, true);
+
+  const capped = fixture({ provider: 'alipay', mode: 'production', pageUrl: promoUrl, orderAmountMinor: 5000,
+    respond: path => path.includes('/catalog?ref=') ? promoResponse({ ...referralCatalog(1, 5000), mode: 'production' }) : null });
+  capped.order.exclusivePrice = true;
+  await capped.settle();
+  assert.equal(capped.nodes.get('alipay-limit-notice').hidden, true);
+  assert.equal(capped.nodes.get('exclusive-price').hidden, false);
+  await capped.click('create-order'); await capped.click('pay-order');
+  assert.equal(capped.nodes.get('order-amount').textContent, 'CNY 50.00');
+  assert.equal(JSON.parse(capped.submissions[0].fields.find(field => field.name === 'biz_content').value).total_amount, '50.00');
+});
+
 test('a referral displays only the payable price and pays the server-owned discounted order', async () => {
   const sharedStorage = new Map();
   const old = fixture({ provider: 'alipay', sharedStorage, orderId: 'CK' + 'b'.repeat(32) });
   await old.settle(); await old.click('create-order');
   const f = fixture({ provider: 'alipay', sharedStorage, pageUrl: promoUrl, orderAmountMinor: 3900,
     respond: path => path.includes('/catalog?ref=') ? promoResponse(referralCatalog()) : null });
+  f.order.exclusivePrice = true;
   await f.settle();
   assert.equal(f.nodes.get('price').textContent, '39');
+  assert.equal(f.nodes.get('exclusive-price').hidden, false);
+  assert.equal(f.nodes.get('exclusive-price').textContent, '专属价格');
+  assert.equal(f.nodes.get('author-price').hidden, true);
   assert.equal(f.nodes.get('checkout-product-amount').textContent, 'CNY 39.00');
   assert.doesNotMatch(f.nodes.get('price-note').textContent, /优惠|代理|分销/);
   assert.equal(f.nodes.has('offer-label'), false);
   assert.equal(f.calls.some(c => c.path.includes(old.order.id)), false);
   assert.equal(f.window.location.href, promoUrl);
   await f.click('create-order');
+  assert.equal(f.nodes.get('order-exclusive-price').hidden, false);
   const creation = f.calls.find(c => c.path.endsWith('/orders'));
   assert.deepEqual(JSON.parse(creation.options.body), { productId: 'clipknife-perpetual', buyerEmail: 'creator@example.com', ref: refCode, quoteVersion: 1 });
   assert.notEqual(creation.options.headers.authorization, old.calls.find(c => c.path.endsWith('/orders')).options.headers.authorization);
@@ -1612,9 +1649,19 @@ test('a referral displays only the payable price and pays the server-owned disco
   assert.equal(JSON.parse(biz.value).total_amount, '39.00');
   const restored = fixture({ provider: 'alipay', sharedStorage, orderAmountMinor: 3900,
     pageUrl: promoUrl + '&order_id=' + f.order.id });
+  restored.order.exclusivePrice = true;
   await restored.settle();
   assert.equal(restored.calls.some(c => c.path.includes('?ref=')), false);
   assert.equal(restored.nodes.get('order-amount').textContent, 'CNY 39.00');
+  assert.equal(restored.nodes.get('price').textContent, '39');
+  assert.equal(restored.nodes.get('exclusive-price').hidden, false);
+  assert.equal(restored.nodes.get('order-exclusive-price').hidden, false);
+  restored.order.state = 'closed';
+  await restored.click('refresh-order');
+  await restored.click('new-order');
+  assert.equal(restored.nodes.get('price').textContent, '88');
+  assert.equal(restored.nodes.get('exclusive-price').hidden, true);
+  assert.equal(restored.nodes.get('author-price').hidden, false);
   assert.ok(sharedStorage.has('clipknife-payment-v1-order-' + old.order.id));
 });
 
@@ -1646,9 +1693,12 @@ test('invalid, disabled and unsupported referral links cannot create an order at
     [promoUrl + '!', () => null],
     [promoUrl, () => Response.json({ code: 'PAYMENT_REFERRAL_UNAVAILABLE', message: '请联系代理获取有效链接' }, { status: 409 })],
     [promoUrl, () => promoResponse({ ...referralCatalog(), referral: undefined })],
+    [promoUrl, () => promoResponse(referralCatalog(1, 5001))],
   ]) {
     const f = fixture({ provider: 'alipay', pageUrl: url, respond }); await f.settle();
     assert.equal(f.nodes.get('create-order').disabled, true);
+    assert.equal(f.nodes.get('exclusive-price').hidden, true);
+    assert.equal(f.nodes.get('price').textContent, '—');
     assert.equal(f.nodes.get('checkout-message').textContent, '当前报价不可用，请稍后重试或联系客服。');
     await f.dispatchClick('create-order');
     assert.equal(f.calls.some(c => c.path.endsWith('/orders')), false);

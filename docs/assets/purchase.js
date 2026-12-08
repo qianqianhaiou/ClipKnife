@@ -8,6 +8,7 @@
   const storageKey = edition === 'global' ? 'clipknife-payment-global-v1' : 'clipknife-payment-v1';
   const tabKey = storageKey + '-tab', archivePrefix = storageKey + '-order-';
   const unavailableQuoteMessage = '当前报价不可用，请稍后重试或联系客服。';
+  const alipaySingleLimitFen = 5000;
   const historyButtons = [];
   let selectedOrderId = selectedUrlOrder();
   let referral = selectedOrderId === null && edition === 'cn' ? new URL(window.location.href).searchParams.get('ref') : null;
@@ -182,6 +183,7 @@
     renderHistory();
   }
   function renderRecovery() {
+    renderPrices();
     $('recovery-entry').hidden = !recovery;
     if (!recovery) {
       if (!order) { $('create-order-form').hidden = false; $('checkout-title').textContent = t('购买买断授权'); }
@@ -514,7 +516,7 @@
     $('order-panel').hidden = true; $('create-order-form').hidden = false;
     $('buyer-email').value = ''; emailError();
     $('checkout-title').textContent = t('购买买断授权');
-    renderAvailability();
+    renderCatalog();
     message(wasClosed ? '请填写购买邮箱，重新购买授权。' : '请先保留上一份订单凭证，再创建新订单。'); controls();
     $('buyer-email').focus();
   });
@@ -561,7 +563,8 @@
     if (referral !== null && (response?.provider !== 'alipay' || response.referral?.code !== referral ||
         !Number.isSafeInteger(response.referral.version) || response.referral.version < 1 ||
         !Number.isSafeInteger(response.referral.regularFen) || !Number.isSafeInteger(response.product?.amountMinor) ||
-        response.product.amountMinor <= 0 || response.product.amountMinor >= response.referral.regularFen || response.product.currency !== 'CNY')) {
+        response.product.amountMinor <= 0 || response.product.amountMinor > alipaySingleLimitFen ||
+        response.product.amountMinor >= response.referral.regularFen || response.product.currency !== 'CNY')) {
       throw new Error(unavailableQuoteMessage);
     }
     catalog = response;
@@ -580,10 +583,30 @@
       $('availability').textContent = t('购买页面已更新，请稍后重试或联系客服。');
     }
   }
+  function renderPrices() {
+    const exclusiveOrder = edition === 'cn' && order?.provider === 'alipay' && order.exclusivePrice === true;
+    const product = exclusiveOrder ? order : catalog?.product;
+    const amount = product?.amountMinor ?? product?.amountFen;
+    const currency = product?.currency || 'CNY';
+    if (edition === 'cn' && $('exclusive-price')) {
+      const exclusiveQuote = referral !== null && catalog?.referral?.code === referral;
+      $('exclusive-price').hidden = !(exclusiveOrder || exclusiveQuote);
+      $('order-exclusive-price').hidden = !exclusiveOrder;
+      $('author-price').hidden = referral !== null || exclusiveOrder;
+      const payment = order ?? catalog;
+      const payable = order ? order.amountMinor ?? order.amountFen : amount;
+      const canAttempt = order ? order.state === 'pending' : catalog?.available && !recovery;
+      $('alipay-limit-notice').hidden = !(payment?.provider === 'alipay' && payment.mode === 'production' && canAttempt && payable > alipaySingleLimitFen);
+    }
+    const hasAmount = Number.isSafeInteger(amount);
+    const currencyLabel = edition === 'cn' && currency === 'CNY' ? '¥' : currency;
+    $('currency').textContent = hasAmount ? currencyLabel : '';
+    $('price').textContent = hasAmount ? displayAmount(amount) : product ? t('待开放') : '—';
+    $('checkout-product-amount').textContent = hasAmount ? core.money(amount, currency) : t(product ? '待开放' : '正在确认价格…');
+  }
   function renderCatalog() {
+    renderPrices();
     if (!catalog) {
-      if (referral !== null) { $('currency').textContent = ''; $('price').textContent = '—'; }
-      $('checkout-product-amount').textContent = t('正在确认价格…');
       $('availability').textContent = t(catalogFailed ? '暂时无法确认购买入口，请稍后重试或先免费下载体验。' : '正在确认购买入口…');
       $('environment').hidden = true;
       $('price-note').textContent = t(catalogFailed ? '暂时无法核对付款价格，请重试或联系客服。' : '正在确认付款币种与价格。');
@@ -591,12 +614,6 @@
     }
     renderAvailability();
     renderProvider(catalog.provider, catalog.mode);
-    const amount = catalog.product.amountMinor ?? catalog.product.amountFen;
-    const currency = catalog.product.currency || 'CNY';
-    $('checkout-product-amount').textContent = Number.isSafeInteger(amount) ? core.money(amount, currency) : t('待开放');
-    const currencyLabel = edition === 'cn' && currency === 'CNY' ? '¥' : currency;
-    $('currency').textContent = Number.isSafeInteger(amount) ? currencyLabel : '';
-    $('price').textContent = Number.isSafeInteger(amount) ? displayAmount(amount) : t('待开放');
     $('price-note').textContent = t(catalog.product.taxMode === 'exclusive' ? '商品价格未含适用税费；税费和应付总额将在 Creem 结账页显示。' : catalog.product.taxMode === 'inclusive' ? '商品价格已含适用税费，结账时请核对币种与应付总额。' : (catalog.provider || 'alipay') === 'alipay' && catalog.available ? '一次付费买断，请在支付宝核对订单金额。' : '正式开放后会在此显示付款币种与价格。');
     $('device-limit').textContent = String(catalog.product.deviceLimit);
   }

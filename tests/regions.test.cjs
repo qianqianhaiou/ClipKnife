@@ -90,6 +90,12 @@ test('regional product facts keep the domestic offer out of international pricin
   assert.doesNotMatch(global, /data-cn-offer|data-wechat-widget|66 元|CNY|原价|优惠价|限时优惠|limited-time offer/i);
   assert.equal(profiles.cn.payments, 'alipay');
   assert.equal(profiles.global.payments, 'creem');
+  const checkout = fs.readFileSync('docs/purchase/index.html', 'utf8');
+  const cnCheckout = transformText(checkout, 'purchase/index.html', 'cn', facts, null);
+  const globalCheckout = transformText(checkout, 'purchase/index.html', 'global', facts, null);
+  assert.match(cnCheckout, /id="exclusive-price"[^>]*hidden>专属价格/);
+  assert.doesNotMatch(cnCheckout, /分销|代理|佣金/);
+  assert.doesNotMatch(globalCheckout, /专属价格|alipay-limit-notice|data-open-wechat/);
 });
 
 test('Nginx geography is confined to an uncached exact homepage location', () => {

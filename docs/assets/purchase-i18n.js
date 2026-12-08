@@ -1,6 +1,9 @@
 (function () {
   'use strict';
   const english = {
+    '专属价格': 'Exclusive price',
+    '此金额超出当前支付宝单笔 50 元的收款上限。': 'This amount exceeds the current CNY 50 limit per Alipay payment.',
+    '联系作者处理付款问题': 'Contact the author for payment help',
     '恢复已有订单': 'Restore an existing order',
     '未提供有效订单号': 'No valid order ID was provided',
     '正在恢复之前的订单，请稍候。': 'Restoring your previous order. Please wait.',

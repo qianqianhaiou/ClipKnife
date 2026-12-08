@@ -32,9 +32,10 @@
       <p class="intro-copy">素刀买断授权。整理本地素材，用一句话找到需要的画面。</p>
       <div class="purchase-price">
         <span class="purchase-current-price"><span id="currency">¥</span> <strong id="price">88</strong></span>
+        <span id="exclusive-price" class="exclusive-price" data-cn-offer hidden>专属价格</span>
         <span>一次付费</span>
       </div>
-      <p class="contact-price" data-cn-offer><a data-open-wechat href="../assets/wechat.jpg"><span>联系右下角作者，交个朋友，</span><strong>66 元开通永久授权</strong></a></p>
+      <p id="author-price" class="contact-price" data-cn-offer><a data-open-wechat href="../assets/wechat.jpg"><span>联系右下角作者，交个朋友，</span><strong>66 元开通永久授权</strong></a></p>
       <p id="price-note" class="muted small">正在确认付款币种与价格。</p>
       <dl class="purchase-facts">
         <div><dt>授权方式</dt><dd>买断授权，无订阅扣款</dd></div>
@@ -48,6 +49,7 @@
       <div class="checkout-heading"><span id="payment-provider" class="step-label">支付宝 付款</span><span id="environment" class="environment" hidden>沙箱测试</span></div>
       <h2 id="checkout-title">购买买断授权</h2>
       <p id="availability" class="muted" role="status" aria-live="polite">正在确认购买入口…</p>
+      <p class="muted small" data-cn-offer><span id="alipay-limit-notice" hidden>预检出现问题，请联系作者。</span><a class="checkout-author" data-open-wechat href="../assets/wechat.jpg">联系作者处理付款问题</a></p>
       <div id="recovery-entry" hidden>
         <p id="recovery-message" class="muted" role="status" aria-live="polite"></p>
         <dl class="order-facts"><div><dt>订单号</dt><dd id="recovery-order-id"></dd></div></dl>
@@ -70,7 +72,7 @@
       </form>
       <button id="reload-catalog" class="button-text" type="button">重新检查购买入口</button>
       <div id="order-panel" hidden>
-        <dl class="order-facts"><div id="order-email-row" hidden><dt>购买邮箱</dt><dd id="order-email"></dd></div><div><dt>订单号</dt><dd id="order-id"></dd></div><div><dt>订单状态</dt><dd id="order-state"></dd></div><div><dt>订单金额</dt><dd id="order-amount"></dd></div></dl>
+        <dl class="order-facts"><div id="order-email-row" hidden><dt>购买邮箱</dt><dd id="order-email"></dd></div><div><dt>订单号</dt><dd id="order-id"></dd></div><div><dt>订单状态</dt><dd id="order-state"></dd></div><div><dt>订单金额</dt><dd><span id="order-amount"></span> <span id="order-exclusive-price" class="exclusive-price" data-cn-offer hidden>专属价格</span></dd></div></dl>
         <div id="receipt-panel">
           <p class="receipt-label">建议保存订单凭证</p>
           <p class="muted small">凭证用于恢复订单和领取激活码，请妥善保管，不要发到公开反馈区。</p>
