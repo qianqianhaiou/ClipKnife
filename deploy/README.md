@@ -17,6 +17,14 @@ node scripts/check-regions.cjs --upload
 
 上传后运行 `node scripts/check-deployment.cjs --edition global --review` 核对线上结果。
 
+要复验本次补传的七个英文内容页，在 `ClipKnifeDoc` 根目录执行下面的命令。它会读取线上 sitemap，逐页请求目录 URL 和显式 `index.html`，将 canonical、语言、正文标题以及页面引用的 Markdown 与本地 `docs-global/` 对照。任何一项不符都会列出失败地址并返回非零退出码。
+
+```powershell
+node scripts/check-sitemap-deployment.cjs /compare/seek/ /compare/clipseek/ /compare/clipcatalog/ /compare/focus/ /scenes/search-broll-footage/ /scenes/aerial-footage/ /guide/video-asset-management/
+```
+
+核心页面补充包可用同一命令复验，路径为 `/features/ /limitations/ /compare/eagle/ /compare/`。省略路径会检查国际站整份 sitemap。加上 `--origin http://127.0.0.1:8000` 可以对本地 HTTP 预览执行相同检查。
+
 ## 2026-11-13 Creem 请求变更
 
 本轮针对创作助手、语音生成及媒体编辑或生成补齐中英文可接受使用政策，并在政策和服务条款中明确禁止色情、露骨性内容、性暗示、NSFW 及有害用途。入口位于首页创作工具区、首页页脚、购买前政策提示和各法律页。发布后核对：
