@@ -77,15 +77,33 @@ for (const [slug, relatedScenes] of [
   }
 });
 
+test('image and face search are listed with B-roll in the desktop menu, mobile menu and footer', () => {
+  const { transformText, profiles } = require('../scripts/build-regions.cjs');
+  const facts = require('../scripts/site-facts.cjs').readFacts();
+  for (const edition of Object.keys(profiles)) {
+    const html = transformText(read('docs/index.html'), 'index.html', edition, facts, facts.globalDownloadUrl);
+    const menus = [
+      html.match(/<header\b[\s\S]*?<nav\b[\s\S]*?<ul\b[^>]*>([\s\S]*?)<\/ul>/)[1],
+      html.match(/<div id="mobileMenu"[^>]*>\s*<ul\b[^>]*>([\s\S]*?)<\/ul>/)[1],
+      html.match(/<footer\b[\s\S]*?<nav\b[\s\S]*?<ul\b[^>]*>([\s\S]*?)<\/ul>/)[1],
+    ];
+    for (const menu of menus) {
+      for (const slug of ['search-broll-footage', 'find-similar-images', 'organize-media-by-person']) {
+        assert.equal(menu.split('href="scenes/' + slug + '/"').length - 1, 1, slug);
+      }
+    }
+  }
+});
+
 test('each new workflow question has its own visible answer, guide links and matching FAQ entry in both languages', () => {
   const { transformText, profiles } = require('../scripts/build-regions.cjs');
   const facts = require('../scripts/site-facts.cjs').readFacts();
   const routes = [
     ['scenes/search-broll-footage'],
     ['scenes/search-video-dialogue'],
-    ['scenes/organize-media-by-person'],
-    ['compare/clipseek', 'compare/clipcatalog'],
-    ['scenes/manage-multiple-drives'],
+    ['scenes/organize-media-by-person', 'blog/find-person-in-videos'],
+    ['compare/clipseek', 'compare/clipcatalog', 'compare'],
+    ['scenes/manage-multiple-drives', 'blog/multi-drive-video-library'],
   ];
   const file = 'faq/index.html';
   for (const [edition, profile] of Object.entries(profiles)) {
@@ -100,6 +118,11 @@ test('each new workflow question has its own visible answer, guide links and mat
       const matches = headings.filter(([, , answer]) => links.every(route => answer.includes('href="../' + route + '/"')));
       assert.equal(matches.length, 1, links.join(', '));
       const [, name, answer] = matches[0];
+      if (links[0] !== 'scenes/search-video-dialogue') {
+        const lastLink = [...answer.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].at(-1);
+        assert.equal(lastLink[1], '../' + links.at(-1) + '/');
+        assert.match(lastLink[2], edition === 'cn' ? /^详见/ : /^See /);
+      }
       const items = faq.mainEntity.filter(item => item.name === name);
       assert.equal(items.length, 1, name);
       assert.equal(items[0]['@type'], 'Question');
@@ -107,6 +130,13 @@ test('each new workflow question has its own visible answer, guide links and mat
       names.add(name);
     }
     assert.equal(names.size, routes.length);
+    const reading = body.match(/<h2\b[^>]*>(延伸阅读|Further reading)<\/h2>\s*<ul>([\s\S]*?)<\/ul>/);
+    assert.ok(reading, 'Further reading belongs below the final FAQ answer');
+    assert.ok(body.indexOf(reading[0]) > body.lastIndexOf(headings.at(-1)[0]));
+    assert.ok(!faq.mainEntity.some(question => question.name === reading[1]));
+    assert.deepEqual([...reading[2].matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), [
+      '../scenes/aerial-footage/', '../blog/multi-drive-video-library/', '../blog/find-person-in-videos/', '../compare/',
+    ]);
   }
 });
 

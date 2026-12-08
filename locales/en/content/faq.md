@@ -1,6 +1,6 @@
 # ClipKnife FAQ
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 Applies to: Windows x64, v2.12.6. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
@@ -343,7 +343,7 @@ No. MCP provides tools and enforces permissions; a Skill guides the agent in com
 
 ## How can I quickly find the B-roll I need for a montage?
 
-Add folders from your shoot drives or an accessible NAS to ClipKnife. The originals stay in place. Initial shot detection and visual indexing take time. Once they finish, try a description such as “a person seen from behind on a beach at sunset,” or use a reference image to find similar shots. Each match has start and end timecodes. Review the take, then use the compatible companion component to send the local shot to an open Jianying draft or Premiere Pro sequence. [Find B-roll for a montage](../scenes/search-broll-footage/)
+Add folders from your shoot drives or an accessible NAS to ClipKnife. The originals stay in place. Initial shot detection and visual indexing take time. Once they finish, try a description such as “a person seen from behind on a beach at sunset,” or use a reference image to find similar shots. Each match has start and end timecodes. Review the take, then use the compatible companion component to send the local shot to an open Jianying draft or Premiere Pro sequence. [See the B-roll search steps](../scenes/search-broll-footage/).
 
 ## How do I find a particular quote in hundreds of hours of interviews?
 
@@ -351,12 +351,19 @@ Enable video transcription in ClipKnife and run it for interviews with missing t
 
 ## How do I find all the video segments that show a particular person?
 
-Enable person indexing. ClipKnife groups faces it detects in video shots on your computer, without uploading the original footage. Review and name the group to see the matched source videos, shots and times when the person appears. Profiles, low light and obstructions can cause missed or incorrect matches. You can merge groups that show the same person and check the original footage to confirm where they appear. [Review and correct person groups](../scenes/organize-media-by-person/)
+Enable person indexing. ClipKnife groups faces it detects in video shots on your computer, without uploading the original footage. Review and name the group to see the matched source videos, shots and times when the person appears. Profiles, low light and obstructions can cause missed or incorrect matches. You can [merge groups that show the same person](../scenes/organize-media-by-person/) and check the original footage to confirm where they appear. [See the guide to finding a person across videos](../blog/find-person-in-videos/).
 
 ## How does ClipKnife compare with ClipSeek and ClipCatalog?
 
-All three tools let you search local media by describing a scene. ClipKnife can send a selected shot and its time range directly to a compatible Jianying or Premiere Pro timeline. It also offers local speech transcription, face grouping and the Video Understanding and Highlights tool. ClipSeek and ClipCatalog can also transcribe unsubtitled recordings locally, and ClipCatalog lets you filter by face. For the differences in how shots reach the editor, see [ClipKnife vs. ClipSeek](../compare/clipseek/) and [ClipKnife vs. ClipCatalog](../compare/clipcatalog/).
+All three tools let you search local media by describing a scene. ClipKnife can send a selected shot and its time range directly to a compatible Jianying or Premiere Pro timeline. It also offers local speech transcription, face grouping and the Video Understanding and Highlights tool. ClipSeek and ClipCatalog can also transcribe unsubtitled recordings locally, and ClipCatalog lets you filter by face. For the differences in how shots reach the editor, see [ClipKnife vs. ClipSeek](../compare/clipseek/) and [ClipKnife vs. ClipCatalog](../compare/clipcatalog/). [See the six-tool video asset manager comparison](../compare/).
 
 ## How do I search footage stored on several drives at once?
 
-Add the media folders on each drive, including any mounted NAS folders that Windows can access, to the same local library. Once the folders are indexed, a single search covers those sources and the originals stay in place. An index kept on your computer can tell you which drive holds the shot. Reconnect that drive or NAS to play, export or send the shot to an editor. [Set up sources across drives and NAS](../scenes/manage-multiple-drives/)
+[Add the media folders on each drive](../scenes/manage-multiple-drives/), including any mounted NAS folders that Windows can access, to the same local library. Once the folders are indexed, a single search covers those sources and the originals stay in place. An index kept on your computer can tell you which drive holds the shot. Reconnect that drive or NAS to play, export or send the shot to an editor. [See the guide to searching video across multiple drives](../blog/multi-drive-video-library/).
+
+## Further reading
+
+- [Find aerial shots by landscape and camera movement](../scenes/aerial-footage/)
+- [Search a video library across multiple drives](../blog/multi-drive-video-library/)
+- [Find the same person across videos](../blog/find-person-in-videos/)
+- [Compare six video asset managers](../compare/)

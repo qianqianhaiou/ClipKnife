@@ -13,7 +13,7 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-12-07"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "features",
@@ -175,7 +175,7 @@
     "title": "混剪 B-roll 素材怎么找？按画面搜镜头直接进时间线 — 素刀",
     "description": "混剪、二创、Vlog 的 B-roll 素材检索：素刀对本地视频分镜建索引，按画面描述或参考图找镜头，带起止时间码，可直接送进剪映或 Premiere Pro 时间线。",
     "source": "docs/content/scenes/search-broll-footage.md",
-    "reviewedAt": "2026-12-06"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "scenes/aerial-footage",
@@ -183,7 +183,7 @@
     "title": "无人机航拍素材怎么管理和检索？按画面找航拍镜头 — 素刀",
     "description": "航拍素材的整理与检索：素刀对无人机视频自动分镜建索引，按画面描述或参考图找航拍镜头，带起止时间码，支持多硬盘/NAS 素材源，可直接送进剪映或 PR。",
     "source": "docs/content/scenes/aerial-footage.md",
-    "reviewedAt": "2026-12-07"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "scenes/search-video-dialogue",
@@ -199,7 +199,7 @@
     "title": "以图搜视频怎么用：用一张参考图找出视频里的相似镜头 — 素刀以图搜图",
     "description": "用一张参考图或截图，在本地视频库里找出画面相似的镜头，返回分镜和起止时间码。介绍以图搜视频的操作步骤、为什么有时找不到预期画面，以及与查重、图片搜索的区别。",
     "source": "docs/content/scenes/find-similar-images.md",
-    "reviewedAt": "2026-12-05"
+    "reviewedAt": "2026-12-08"
   },
   {
     "route": "scenes/manage-multiple-drives",

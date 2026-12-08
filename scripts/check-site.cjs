@@ -19,6 +19,10 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
   }
   for (const [route, target] of redirects) if (redirects.has(target)) errors.push(`${route}: redirect chains are not allowed`);
   const edges = new Map();
+  const guideSources = new Map([
+    '/compare/', '/blog/multi-drive-video-library/', '/blog/find-person-in-videos/',
+    '/scenes/aerial-footage/', '/scenes/search-broll-footage/',
+  ].filter(route => pages.has(route)).map(route => [route, new Set()]));
   const descriptions = new Set();
   let references = 0;
   for (const [route, html] of pages) {
@@ -35,6 +39,7 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
       if (!/\balt="[^"]*"/.test(image[0]) || !/\bwidth="[1-9]\d*"/.test(image[0]) || !/\bheight="[1-9]\d*"/.test(image[0])) errors.push(`${route}: missing image alt/dimensions: ${image[0]}`);
     }
     const links = [];
+    const countsAsSource = route !== '/' && route !== '/faq/' && !redirects.has(route);
     for (const tag of html.matchAll(/<(?:a|link|script|img|iframe|source)\b[^>]*>/g)) {
       const raw = tag[0].match(/\b(?:href|src)="([^"]+)"/)?.[1];
       if (!raw || /^(?:mailto:|tel:|data:|blob:)/i.test(raw)) continue;
@@ -49,8 +54,12 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
       if (!fs.existsSync(target)) { errors.push(`${route}: missing ${raw}`); continue; }
       const targetRoute = url.pathname.replace(/index\.html$/, '');
       if (pages.has(targetRoute)) {
-        // Hreflang links also expose the shared source's translated policy pages to crawlers.
-        if (/^<a\b/.test(tag[0]) || /^<link\b[^>]*rel="alternate"[^>]*hreflang=/.test(tag[0])) links.push(targetRoute);
+        if (/^<a\b/.test(tag[0])) {
+          links.push(targetRoute);
+          if (countsAsSource && targetRoute !== route) guideSources.get(targetRoute)?.add(route);
+        } else if (/^<link\b[^>]*rel="alternate"[^>]*hreflang=/.test(tag[0])) {
+          links.push(targetRoute);
+        }
         if (url.hash) {
           const id = decodeURIComponent(url.hash.slice(1));
           const targetIds = [...pages.get(targetRoute).matchAll(/\bid="([^"]+)"/g)].map((match) => decode(match[1]));
@@ -72,6 +81,9 @@ function check(root = path.resolve(__dirname, '..'), options = {}) {
     }
   }
   const reached = new Set();
+  for (const [route, sources] of guideSources) {
+    if (sources.size < 2) errors.push(`${route}: expected links from at least two distinct pages outside the homepage and FAQ, found ${sources.size}`);
+  }
   const queue = ['/'];
   while (queue.length) {
     const route = queue.shift();

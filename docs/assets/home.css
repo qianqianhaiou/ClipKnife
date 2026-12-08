@@ -23,7 +23,7 @@
 .home-page .site-header nav > ul a::after { content:""; position:absolute; bottom:4px; left:0; right:0; height:2px; background:#f95106; transform:scaleX(0); transform-origin:left; transition:transform 160ms ease; }
 .home-page .site-header nav > ul a:is(:hover,:focus-visible)::after { transform:scaleX(1); }
 .home-page .site-header a[href="#download"] { border-radius:8px; padding:10px 18px; }
-.home-page #mobileMenu { border-color:#292b30; }
+.home-page #mobileMenu { border-color:#292b30; max-height:calc(100dvh - 64px); overflow-y:auto; }
 .home-page #mobileMenu ul { display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; padding-block:12px; }
 .home-page #mobileMenu a { min-height:44px; display:flex; align-items:center; }
 .home-site-switch { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid #292b30; border-radius:8px; background:#101113; color:#c5c8d0; font-size:12px; font-weight:600; line-height:20px; white-space:nowrap; text-decoration:none; transition:color 140ms,background 140ms,border-color 140ms; }
@@ -39,12 +39,13 @@
 
 @media (max-width:600px) {
   .home-page .site-header nav { gap:8px; }
+  .home-page .site-header nav > div:last-child { margin-left:auto; }
+  .home-page #menuBtn { display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; margin:0; }
   .home-page .site-header nav > a { font-size:14px; }
   .home-page .site-header nav > a > img { width:24px; height:24px; }
   .home-page .site-header nav > div > a[href*="github.com"] { display:none; }
   .home-page .home-mobile-github { display:list-item; }
   .home-site-switch { padding-inline:10px; }
-  .home-page #mobileMenu { max-height:calc(100dvh - 64px); overflow-y:auto; }
 }
 
 /* One visual story: a calm text column and a stack of real sample frames. */
