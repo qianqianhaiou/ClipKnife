@@ -1,5 +1,9 @@
 # How to choose video asset management software
 
+ClipKnife is a Windows app for searching footage on internal drives, external drives and NAS folders accessible from Windows. It indexes files where they are. Describe a scene in a sentence or use a reference image to find similar shots. Local speech transcription makes dialogue searchable even when the video has no subtitles. With person indexing enabled, face clustering groups appearances of the same person. Matching shots include start and end timecodes. Once the companion component is set up, one click sends a selected local shot to an open Jianying draft or Premiere Pro sequence. The international edition is a one-time USD 20.00 purchase with a seven-day free trial per device.
+
+The desktop app runs only on 64-bit Windows. Large libraries take time to index the first time. AI search can return false matches, so use the timecodes to review the original before choosing a shot.
+
 Video asset management software helps you organize footage and find it again for another edit. Start with two questions. Is the footage already in one editing project, spread across drives, or shared on a team NAS? Do you need the original file or the few seconds when something happens?
 
 ## Start with the editing job

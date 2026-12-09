@@ -46,7 +46,7 @@ test('canonical origin and executable links are regional; manual links only cont
     if (edition === 'global') {
       assert.ok(!result.includes(facts.downloadUrl));
       assert.ok(!result.includes('"downloadUrl"'));
-    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.currentPrice} 元</p>`));
+    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.promotionalPrice} 元</p>`));
     const other = profiles[edition].other;
     assert.ok(result.includes(`${profiles[other].origin}/?edition=${other}`));
     assert.ok(!result.includes(`${profiles[edition].origin}/?edition=${edition}`));
@@ -76,11 +76,11 @@ test('regional product facts keep the domestic offer out of international pricin
   const domestic = transformText(html, 'index.html', 'cn', facts, facts.globalDownloadUrl);
   const global = transformText(html, 'index.html', 'global', facts, facts.globalDownloadUrl);
   const domesticPricing = fixture({ htmlSource: domestic, runScripts: false }).document.getElementById('pricing');
-  assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '88 元');
+  assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '66 元');
   assert.equal(domesticPricing.querySelector('s'), null);
   assert.match(domesticPricing.querySelector('[data-cn-offer]').textContent, /66 元开通永久授权/);
   assert.match(domestic, /data-wechat-widget/);
-  assert.match(domestic, /"price": "88\.00"/);
+  assert.match(domestic, /"price": "66\.00"/);
   assert.match(domestic, /"priceCurrency": "CNY"/);
   const globalPricing = fixture({ htmlSource: global, runScripts: false }).document.getElementById('pricing');
   assert.equal(globalPricing.querySelector('[class="home-pricing-price"]').textContent, 'USD 20.00');
@@ -93,6 +93,7 @@ test('regional product facts keep the domestic offer out of international pricin
   const checkout = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const cnCheckout = transformText(checkout, 'purchase/index.html', 'cn', facts, null);
   const globalCheckout = transformText(checkout, 'purchase/index.html', 'global', facts, null);
+  assert.match(cnCheckout, /<strong id="price">88<\/strong>/);
   assert.match(cnCheckout, /id="exclusive-price"[^>]*hidden>专属价格/);
   assert.doesNotMatch(cnCheckout, /分销|代理|佣金/);
   assert.doesNotMatch(globalCheckout, /专属价格|alipay-limit-notice|data-open-wechat/);

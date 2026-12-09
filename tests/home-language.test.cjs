@@ -91,13 +91,14 @@ test('blocked storage and old preferences cannot override the site language', ()
 
 test('each edition keeps its price and currency while preserving the seven-day trial', () => {
   for (const [url, amount, freeLabel] of [
-    ['https://clipknife.cn/', '88 元', '7 天免费试用'],
+    ['https://clipknife.cn/', '66 元', '7 天免费试用'],
     ['https://clipknife.net/', 'USD 20.00', '7-day free trial'],
   ]) {
     const f = fixture({ url });
     const domestic = url.includes('.cn');
     const pricing = f.document.getElementById('pricing');
     assert.equal(pricing.querySelector('[class="home-pricing-price"]').textContent, amount);
+    assert.ok(f.document.querySelector('[class="hero-description"]').textContent.includes(amount));
     assert.ok(f.document.getElementById('faq').textContent.includes(amount));
     for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[class="home-release-note"]']) {
       const summary = f.document.querySelector(selector).textContent.replace(/\s+/g, ' ');
@@ -111,7 +112,7 @@ test('each edition keeps its price and currency while preserving the seven-day t
     if (domestic) assert.match(support.textContent, /联系右下角作者，交个朋友，66 元开通永久授权/);
     assert.equal(pricing.querySelector('[data-open-wechat]').getAttribute('href'), 'assets/wechat.jpg');
     const schema = JSON.parse(f.document.querySelector('script[type="application/ld+json"]').textContent);
-    assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '88.00');
+    assert.equal(schema.offers.price, url.includes('.net') ? '20.00' : '66.00');
     assert.match(schema.offers.url, /\/purchase\/$/);
     assert.equal(schema.offers.priceCurrency, url.includes('.net') ? 'USD' : 'CNY');
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {

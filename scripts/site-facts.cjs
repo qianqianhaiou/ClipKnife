@@ -18,7 +18,7 @@ function readFacts(root = path.resolve(__dirname, '..')) {
   return facts;
 }
 
-function applicationSchema(facts) {
+function applicationSchema(facts, offerPrice = facts.pricing.currentPrice) {
   return {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
     '@id': `${facts.siteUrl}/#software`, name: facts.name, alternateName: 'ClipKnife',
@@ -26,7 +26,7 @@ function applicationSchema(facts) {
     applicationCategory: 'MultimediaApplication', operatingSystem: facts.operatingSystem,
     memoryRequirements: `${facts.minimumMemoryGB} GB RAM or more`,
     softwareVersion: facts.version, downloadUrl: facts.downloadUrl,
-    offers: { '@type': 'Offer', price: facts.pricing.currentPrice.toFixed(2), priceCurrency: facts.pricing.currency, url: `${facts.siteUrl}/purchase/` },
+    offers: { '@type': 'Offer', price: offerPrice.toFixed(2), priceCurrency: facts.pricing.currency, url: `${facts.siteUrl}/purchase/` },
     author: { '@type': 'Person', '@id': `${facts.siteUrl}/#author`, name: facts.author, url: facts.authorUrl },
   };
 }

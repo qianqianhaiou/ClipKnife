@@ -1,6 +1,8 @@
 # ClipKnife FAQ
 
-Updated: 2026-12-08
+ClipKnife is a local video search tool for Windows. Find shots by scene description or reference image, locate a spoken line in a transcript, or browse appearances grouped by face. With the companion component set up, send a selected local shot to Jianying or Premiere Pro in one click. The international edition costs USD 20.00 as a one-time purchase.
+
+Updated: 2026-12-09
 Applies to: Windows x64, v2.12.6. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?

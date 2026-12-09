@@ -19,6 +19,17 @@
 | 让另一台电脑查找同一份 NAS 素材 | [在可信局域网内配对并共享检索](./docs/content/scenes/share-media-on-lan.md) |
 | 任务失败，或想核对某一版的行为 | [常见问题](https://clipknife.cn/faq/) · [2.12.6 版本说明](./docs/content/changelog/v2.12.6.md) · [历次更新](https://clipknife.cn/changelog/) |
 
+## 与其他工具对比
+
+| 工具 | 平台 | 定位 | 与素刀的差异 |
+| --- | --- | --- | --- |
+| Eagle | Win + Mac | 创意素材总库（图片为主） | Eagle 适合参考/灵感收集；素刀深入视频内部搜镜头、搜台词 |
+| 飞牛 Seek | 飞牛 fnOS NAS（x86） | NAS 素材管理与协作审阅 | 飞牛个人版免费，团队版按年订阅，适合团队在 NAS 上管理和审阅素材。素刀面向剪辑师的本地生产素材 |
+| ClipSeek | Mac + Win | 本地 AI 视频检索 | 同类竞品；素刀主打分镜时间码直送剪映/PR |
+| ClipCatalog | 仅 Windows | 视频素材编目 | ClipCatalog 仅视频不支持照片，$99；素刀 66 元买断且照片+视频混合管理 |
+
+素刀 ClipKnife：Windows 本地视频素材检索，画面语义搜索、以图搜镜头、台词检索、人脸聚类，一键送剪映 / PR，66 元买断。
+
 ## 用一个拍摄目录试搜画面和台词
 
 1. **先加一个拍摄文件夹。** 选择这台 Windows 电脑能读取的目录，等任务中心完成扫描、分镜和画面索引。首次处理大库需要时间，索引与缩略图也会占用磁盘空间。
@@ -49,25 +60,24 @@
 
 桌面端仅支持 **Windows 10 22H2 或 Windows 11（x64），运行内存至少 16 GB**。本机核心检索可使用 CPU。本地视觉描述需要兼容的 NVIDIA 显卡，至少 4 GB 显存，推荐 6 GB，不提供 CPU 推理。当前 CUDA 13 视觉组件要求计算能力至少 7.5、Windows 驱动至少 580.88。图片清晰化和视频增强需要支持 Vulkan 的显卡。[系统与组件要求](https://clipknife.cn/requirements/)
 
-国内版和国际版分别提供**每台设备一次 7 天免费试用**，从该地区首次成功领取起连续计算 168 小时。应用自动激活，重装、解绑或切换账户不恢复资格。以下为 2026 年 12 月 4 日官网列示的买断价格，订单和授权按地区使用。
+国内版和国际版分别提供**每台设备一次 7 天免费试用**，从该地区首次成功领取起连续计算 168 小时。应用自动激活，重装、解绑或切换账户不恢复资格。以下地区报价于 2026 年 12 月 9 日核对，订单和授权按地区使用。
 
 | 发行地区 | 一次性授权 | 官方入口 |
 | --- | --- | --- |
-| 中国大陆 | 限时 **49 元**，原价 99 元，支付宝付款 | [国内购买页](https://clipknife.cn/purchase/) |
+| 中国大陆 | 限时 **66 元买断** | [国内购买页](https://clipknife.cn/purchase/) |
 | 国际 | **USD 20.00**，通过 Creem 付款 | [国际购买页](https://clipknife.net/purchase/) |
 
-## 与其他素材工具怎么选？
+## 其他素材工具
 
-先看平时要找的是一张参考图、一条字幕，还是能直接带进时间线的镜头。下表按 2026 年 12 月 4 日的产品资料整理。[视频素材管理软件选型指南](https://clipknife.cn/guide/video-asset-management/)
+以下三款工具的资料核对日期为 2026 年 12 月 4 日。
 
 | 工具与平台 | 查找和使用素材的方式 | 入库与收费 | 资料 |
 | --- | --- | --- | --- |
-| 素刀 ClipKnife · Windows | 描述或参考图定位视频分镜，本地转写定位对白 | 引用原文件，分地区买断 | [画面搜索](https://clipknife.cn/scenes/search-video-content/) |
-| Eagle · Windows / macOS | 收藏设计参考、按标签整理、查找相似图和预览视频 | 默认复制到 Eagle 资源库，买断 | [文件导入](https://cn.eagle.cool/support/article/how-to-import-files-into-eagle-without-copying-the-original-files) · [与素刀的功能对照](https://clipknife.cn/compare/eagle/) |
 | Billfish · Windows / macOS | 按图像内容、相似度和标签查找设计素材 | 可复制、剪切或索引导入，提供免费个人版 | [产品介绍](https://www.billfish.cn/) · [导入方式对照](https://clipknife.cn/compare/billfish/) |
 | 影库管家 VideoButler · Windows | 按描述找媒体，匹配已挂载字幕并跳到台词时间点 | 扫描已有媒体目录，99 元买断 | [产品手册](http://www.fire-tu.com/help.html) |
-| 飞牛素材库 Seek · fnOS / NAS | 在 NAS 管理和审阅项目素材，团队版支持按画面定位视频时间点 | 个人版免费，团队版当前优惠 299 元/年 | [功能](https://fnnas.cn/seek) · [套餐](https://fnnas.cn/seek-price) |
 | ShotAI · Windows / macOS | 对已分析的视频按描述找镜头，回看原片确认 | 原片保留在本机，索引按分钟、搜索按次数计费 | [功能与价格](https://www.shotai.io/zh-cn#pricing) |
+
+视频素材检索与剪辑联动的细节可查阅[选型指南](https://clipknife.cn/guide/video-asset-management/)和官网逐项对比。[Eagle](https://clipknife.cn/compare/eagle/) · [飞牛 Seek](https://clipknife.cn/compare/seek/) · [ClipSeek](https://clipknife.cn/compare/clipseek/) · [ClipCatalog](https://clipknife.cn/compare/clipcatalog/)。
 
 ## 反馈与文档维护
 

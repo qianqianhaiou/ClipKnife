@@ -169,7 +169,7 @@ function run(mode, root = path.resolve(__dirname, '..')) {
     output.set(file, rendered);
   }
   let home = output.get('docs/index.html');
-  home = home.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${json(applicationSchema(facts))}</script>`);
+  home = home.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${json(applicationSchema(facts, facts.pricing.promotionalPrice))}</script>`);
   home = home.replace(/(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*/g, `$1${escape(facts.description)}`);
   output.set('docs/index.html', home);
   for (const [file, html] of output) output.set(file, normalizeAssets(html, file, dimensions));

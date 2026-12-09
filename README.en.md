@@ -49,12 +49,12 @@ Send one local image, whole video or shot at a time. A shot carries the full sou
 
 ClipKnife runs on **64-bit Windows 10 22H2 or Windows 11 with at least 16 GB of RAM**. Core local search can run on a CPU. Local visual description requires a compatible NVIDIA GPU with at least 4 GB of VRAM (6 GB recommended) and has no CPU inference mode. The current CUDA 13 vision component requires compute capability 7.5 or higher and Windows driver 580.88 or later. Image upscaling and video enhancement need a Vulkan-capable GPU. [Windows requirements](https://clipknife.net/#download) · [Hardware FAQ](https://clipknife.net/faq/#what-hardware-does-local-ai-require)
 
-Each device can claim one free **7-day trial** in each region. The 168 hours run continuously from the first successful claim. Reinstalling, unlinking or switching accounts does not reset eligibility. The official stores listed these one-time prices on December 4, 2026. Orders and licenses are region-specific.
+Each device can claim one free **7-day trial** in each region. The 168 hours run continuously from the first successful claim. Reinstalling, unlinking or switching accounts does not reset eligibility. These regional one-time prices were checked on December 9, 2026. Orders and licenses are region-specific.
 
 | Edition | One-time price | Official store |
 | --- | --- | --- |
 | International | **USD 20.00**, paid through Creem | [International store](https://clipknife.net/purchase/) |
-| Mainland China | **CNY 49** promotional price, regularly CNY 99, paid through Alipay | [China store](https://clipknife.cn/purchase/) |
+| Mainland China | **CNY 66** promotional price, paid once | [China store](https://clipknife.cn/purchase/) |
 
 ## How media tools compare
 
