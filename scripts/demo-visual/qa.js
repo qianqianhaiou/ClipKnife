@@ -18,6 +18,9 @@
   const pause = (ms = 100) => new Promise(resolve => setTimeout(resolve, ms));
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  // The WeChat dialog assigns its QR image source when the visitor opens it.
+  const imagesToCheck = () => $$('img').filter(img =>
+    img.hasAttribute('src') || img.hasAttribute('srcset') || !img.closest('dialog:not([open])'));
   const check = (name, passed) => { interactions.push({ name, passed: Boolean(passed) }); if (!passed) throw new Error(name); };
   async function until(test, description, timeout = 12000) {
     const end = Date.now() + timeout;
@@ -127,7 +130,7 @@
         check('international hero shows its USD price', $('.hero-pricing').innerText.includes('USD 20.00'));
         check('international offer uses USD', JSON.parse($('script[type="application/ld+json"]').textContent).offers.priceCurrency === 'USD');
       }
-      const images = $$('img').filter(img => !img.closest('[hidden], .hidden'));
+      const images = imagesToCheck().filter(img => !img.closest('[hidden], .hidden'));
       images.forEach(img => { img.loading = 'eager'; });
       await until(() => images.every(img => img.complete), 'visible document images settle');
       check('visible document images load', images.every(img => img.naturalWidth > 0));
@@ -137,6 +140,20 @@
       if (focus) { focus.focus(); check('keyboard target accepts focus', document.activeElement === focus); focus.blur(); }
       const lastScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       let captureTop = scenario === 'geo-bottom' ? lastScroll : 0;
+      if (scenario.startsWith('geo-toolbox')) {
+        const list = $('#creation .home-toolbox-details');
+        const links = $$('dt a', list);
+        check('tool names and descriptions fit their columns', links.length > 0 &&
+          $$('dt, dd', list).every(node => node.scrollWidth <= node.clientWidth + 1));
+        check('tool guide links accept keyboard focus', links.every(link => {
+          link.focus({ preventScroll: true });
+          return document.activeElement === link;
+        }));
+        document.activeElement.blur();
+        const bounds = $('#creation').getBoundingClientRect();
+        const offset = scenario.includes('-end') ? bounds.bottom - innerHeight : bounds.top - 80;
+        captureTop = Math.max(0, Math.min(lastScroll, Math.round(scrollY + offset)));
+      }
       if (scenario === 'geo-index-entry') {
         const links = $('.comparison-footnotes .comparison-links');
         check('homepage links to the in-place indexing article', Boolean($('a[href="blog/index-without-moving-files/"]', links)));
@@ -971,7 +988,7 @@
     interactions.push({ name: 'no horizontal page overflow', passed: !overflow });
     const report = { ...(scenario.startsWith('layout-') ? { layout: layoutMetrics } : {}), scenario, width: innerWidth, height: innerHeight, dpr: devicePixelRatio, errors, interactions,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-      imageCount: $$('img').length, imageFailures: $$('img').filter(img => img.complete && !img.naturalWidth).map(img => img.getAttribute('src')) };
+      imageCount: $$('img').length, imageFailures: imagesToCheck().filter(img => img.complete && !img.naturalWidth).map(img => img.getAttribute('src')) };
     // Wry 0.55's IPC URI parser rejects file URLs. The isolated file host reads
     // the title instead; this does not change the page's origin or security flags.
     if (location.protocol === 'file:') document.title = 'demo-qa:' + JSON.stringify(report);

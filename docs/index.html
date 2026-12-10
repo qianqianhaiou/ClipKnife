@@ -180,7 +180,7 @@
             <p class="hero-kicker"><span>本地素材管理</span><span>自然语言检索</span></p>
             <h1 id="heroTitle">用一句话，<span class="hero-title-phrase">找回你散落在</span><br /><span
                 class="hero-title-accent">硬盘里的每一帧灵感</span></h1>
-            <p class="hero-description">素刀 ClipKnife 是 Windows 本地视频素材检索工具，支持画面语义搜索、以图搜镜头、台词检索和人脸聚类，支持一键将分镜送进剪映或 Premiere Pro（PR），原文件不搬家，国内版 66 元买断。</p>
+            <p class="hero-description">素刀 ClipKnife 是 Windows 本地视频素材检索工具，支持画面语义搜索、以图搜镜头、台词检索和人脸聚类，支持一键将分镜送进剪映或 PR，原文件不搬家，国内版 66 元买断。</p>
             <div class="hero-actions">
               <a class="home-button home-button-primary" href="#download">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -796,28 +796,48 @@
         <div class="home-toolbox-heading reveal">
           <h2 id="toolboxTitle" class="text-3xl md:text-4xl font-bold mb-4">创作工具，<br class="toolbox-title-break" />按需使用。
           </h2>
-          <p class="text-[#9ca0a9] text-lg">配音、图片清晰化与视频增强集中在一处，按需安装，在本机处理。</p>
+          <p class="text-[#9ca0a9] text-lg">在本机挑出长视频的高光，把不同视频里的台词剪成短片，或将写好的旁白变成配音。</p>
         </div>
         <dl class="home-toolbox-details">
           <div>
-            <dt>文本转语音</dt>
-            <dd>选择本机可用音色，将最长 50,000 字符的文本生成为 WAV 音频。</dd>
+            <dt><a href="manual/#视频理解与高光">视频理解与高光</a></dt>
+            <dd>输入你关注的内容，本地视觉模型会从最长 6 小时的视频中推荐高光片段。这项实验功能支持对照原片调整起止时间，再将选段导出为 MP4。</dd>
           </div>
           <div>
-            <dt>图片清晰化</dt>
-            <dd>在本机放大图片、增强细节，可按照片或动漫内容选择模型。</dd>
+            <dt><a href="manual/#批量视频拆分镜">批量视频拆分镜</a></dt>
+            <dd>一次导入多个视频，自动识别镜头切换，把每个镜头导出为独立的 MP4。每个视频各有一个文件夹，镜头按顺序编号。</dd>
           </div>
           <div>
-            <dt>视频增强</dt>
-            <dd>提升视频分辨率或帧率，处理结果保存为新文件。</dd>
+            <dt><a href="manual/#台词串烧">台词串烧</a></dt>
+            <dd>搜索已转写视频中的台词，把不同视频里的对白片段排成想要的顺序，预览后导出为一个 MP4 视频。</dd>
+          </div>
+          <div>
+            <dt><a href="manual/#文本转语音">文本转语音</a></dt>
+            <dd>输入旁白或对白，选择本机音色，生成可试听的 WAV 配音。单次最多 50,000 个字符，长文本会自动分段，再合成一个音频文件。</dd>
+          </div>
+          <div>
+            <dt><a href="manual/#自动去除片头片尾">自动去除片头片尾</a></dt>
+            <dd>导入同一部剧的多集 MP4，自动识别片头和片尾。逐集预览、调整切点后，可将选中剧集的正片分别另存为 MP4。</dd>
+          </div>
+          <div>
+            <dt><a href="manual/#字幕擦除">字幕擦除</a></dt>
+            <dd>擦除已嵌入视频画面的对白字幕。可让工具自动定位，也可手动框选字幕区域，预览效果后另存为 MP4。</dd>
+          </div>
+          <div>
+            <dt><a href="manual/#图片清晰化">图片清晰化</a></dt>
+            <dd>为照片或动漫插画选择对应模型，把 JPG、PNG 或 WebP 图片放大到 4 倍，增强细节后另存为新图。</dd>
+          </div>
+          <div>
+            <dt><a href="manual/#视频增强">视频增强</a></dt>
+            <dd>放大低分辨率画面，或通过插帧让运动更流畅。也可先提升分辨率再提高帧率，结果另存为 MP4。</dd>
           </div>
         </dl>
         <div class="home-toolbox-footer">
           <div>
-            <p>工具目录、安装和更新需要联网；图片与视频增强需要支持 Vulkan 的显卡。</p>
+            <p>查看在线工具目录、下载组件和更新包时需要联网。图片清晰化和视频增强需要支持 Vulkan 的显卡。</p>
             <p>语音生成和媒体编辑或生成不得用于色情、露骨性内容或 NSFW 内容。 <a href="acceptable-use/" data-policy-link>可接受使用政策</a></p>
           </div>
-          <a href="manual/">查看工具使用说明 <span aria-hidden="true">→</span></a>
+          <a href="manual/#11.-工具箱">查看工具使用说明 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>

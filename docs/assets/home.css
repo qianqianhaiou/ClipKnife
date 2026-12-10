@@ -160,8 +160,10 @@
 .home-toolbox-layout { display:grid; grid-template-columns:310px minmax(0,1fr); gap:0 40px; align-items:start; }
 .home-toolbox-heading { grid-column:1; margin-bottom:24px; }
 .home-toolbox-heading p { font-size:15px; line-height:1.8; }
-.home-toolbox-details { grid-column:2; grid-row:1; display:grid; gap:20px; margin:0; padding:0; }
+.home-toolbox-details { grid-column:2; grid-row:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 32px; margin:0; padding:0; }
 .home-toolbox-details dt { margin-bottom:5px; font-size:15px; font-weight:600; }
+.home-toolbox-details dt a { text-decoration:underline; text-decoration-color:#555b65; text-underline-offset:4px; }
+.home-toolbox-details dt a:is(:hover,:focus-visible) { color:#ff9b70; text-decoration-color:currentColor; }
 .home-toolbox-details dd { margin:0; color:#9ca0a9; font-size:13px; line-height:1.8; }
 .home-toolbox-footer { grid-column:1 / -1; display:flex; align-items:start; gap:24px; justify-content:space-between; padding-top:20px; margin-top:22px; border-top:1px solid #292b30; font-size:12px; line-height:1.8; }
 .home-toolbox-footer p { margin:0 0 10px; color:#9ca0a9; }
@@ -269,7 +271,7 @@
   .home-page .site-demo-live { display:none; }
   .home-toolbox-layout { grid-template-columns:1fr; gap:0; }
   .home-toolbox-heading { max-width:560px; }
-  .home-toolbox-details { grid-column:1; grid-row:auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+  .home-toolbox-details { grid-column:1; grid-row:auto; gap:24px; }
   .home-faq-layout { grid-template-columns:230px minmax(0,1fr); gap:32px; }
   .home-download-panel { grid-template-columns:1fr; }
   .home-contact { display:flex; align-items:center; justify-content:space-between; gap:24px; border-left:0; border-top:1px solid #292b30; padding:24px 0 0; }
@@ -304,7 +306,6 @@
   .home-page .feature-card p { font-size:12px; }
   .home-toolbox-heading { margin-bottom:22px; }
   .home-toolbox-details { grid-template-columns:1fr; gap:18px; }
-  .home-toolbox-details > div { display:grid; grid-template-columns:88px minmax(0,1fr); gap:12px; }
   .home-toolbox-details dt { font-size:14px; }
   .home-toolbox-footer { display:block; margin-top:20px; padding-top:16px; }
   .home-page .home-workflow ol { grid-template-columns:1fr 1fr; gap:24px 20px; }

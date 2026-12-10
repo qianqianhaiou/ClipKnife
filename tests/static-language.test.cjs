@@ -17,6 +17,25 @@ const documentSources = fs.readdirSync(path.join(root, 'docs/content'), { recurs
 const routes = ['index.html', 'purchase/index.html', 'demo/index.html', ...documentRoutes];
 
 for (const [edition, profile] of Object.entries(profiles)) {
+  test(`${edition}: every tool in the manual has a homepage description and a direct guide link`, () => {
+    const html = transformText(read('docs/index.html'), 'index.html', edition, facts, facts.globalDownloadUrl);
+    const home = fixture({ htmlSource: html, runScripts: false }).document;
+    const manual = read(edition === 'global' ? 'locales/en/content/manual.md' : 'docs/content/manual.md');
+    const toolbox = manual.split(/^## /m).find(section => /^\d+\. (?:工具箱|Toolbox)\r?\n/.test(section));
+    assert.ok(toolbox, 'Missing toolbox chapter in the manual');
+    const topics = renderMarkdown(toolbox, { language: profile.language }).toc.filter(heading => heading.level === 3);
+    const terms = home.querySelectorAll('dt').filter(term => term.closest('[id="creation"]'));
+    assert.deepEqual(terms.map(term => term.textContent.trim()).sort(), topics.map(topic => topic.text).sort());
+    for (const term of terms) {
+      const name = term.textContent.trim();
+      const topic = topics.find(heading => heading.text === name);
+      const link = term.childNodes.find(node => node.tagName === 'a');
+      assert.equal(link?.getAttribute('href'), `manual/#${topic.id}`);
+      const description = term.parentElement.childNodes.find(node => node.tagName === 'dd');
+      assert.ok(description?.textContent.trim(), `Missing homepage description for ${name}`);
+    }
+  });
+
   test(`${edition}: feature definitions, limitations and both comparisons have crawlable language pairs`, () => {
     const regional = file => transformText(read('docs/' + file), file, edition, facts, facts.globalDownloadUrl);
     const home = fixture({ htmlSource: regional('index.html'), runScripts: false }).document;
