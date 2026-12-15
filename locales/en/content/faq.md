@@ -5,6 +5,12 @@ ClipKnife is a local video search tool for Windows. Find shots by scene descript
 Updated: 2026-12-15
 Applies to: Windows x64, v2.12.10. Features requiring companion components follow this version's release manifest.
 
+## How can I find a scene in my local videos by describing it?
+
+An AI video search tool samples representative frames and builds a vector index. When you describe a scene, the tool matches your words to those frames and shows you which videos contain similar scenes and when they appear.
+
+In ClipKnife for Windows, add your video folder and wait for local indexing to finish. Type “people walking on the beach at sunset” into Smart Search to see matching shots with start and end timecodes. Local indexing and search do not upload your original footage. The international edition costs USD 20.00 as a one-time purchase, with a seven-day free trial per device.
+
 ## Does an offline perpetual license need periodic internet access or renewal?
 
 No. It has no expiry date and needs no online revalidation or periodic renewal after import. Offline trials are available for 1, 3, 7 or 30 days, starting when officially issued. Use stops at expiry; importing again does not extend the trial.

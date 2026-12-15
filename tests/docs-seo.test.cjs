@@ -27,6 +27,26 @@ test('homepage has exactly one self-referencing canonical link', () => {
   assert.match(canonicals[0][0], /href="https:\/\/clipknife\.cn\/"/);
 });
 
+test('the homepage and guide introduce video search by text description', () => {
+  const { document } = fixture({ runScripts: false });
+  const hero = document.querySelector('[class="hero-description"]').textContent;
+  assert.match(hero, /用文字描述检索视频画面（画面语义搜索）.*66 元买断/);
+  const guide = read('guide/video-asset-management/index.html');
+  assert.match(guide, /<\/h1>\s*<p>[^<]*根据文字描述检索视频/);
+});
+
+test('the local video search FAQ gives readers and crawlers the same example, timecodes and offer', () => {
+  const html = read('faq/index.html');
+  const question = '怎么用文字描述检索本地视频里的画面？';
+  const sections = [...html.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>([\s\S]*?)(?=<h2\b|<\/div>)/g)];
+  const matches = sections.filter(([, title]) => title === question);
+  assert.equal(matches.length, 1);
+  const answer = matches[0][2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.match(answer, /海边 日落 有人散步.*起止时间码.*66 元买断.*7 天/);
+  const faq = jsonLd(html).find(item => item['@type'] === 'FAQPage');
+  assert.deepEqual(faq.mainEntity.filter(item => item.name === question).map(item => item.acceptedAnswer.text), [answer]);
+});
+
 for (const file of ['index.html', 'manual/index.html', 'faq/index.html', 'changelog/index.html']) {
   test(`${file} has a descriptive summary synchronized with Open Graph`, () => {
     const html = read(file);
