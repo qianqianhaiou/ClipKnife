@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const docsRoot = path.join(__dirname, '..', 'docs');
-const publishedVersions = ['v2.12.8', 'v2.12.6', 'v2.12.4', 'v2.12.2', 'v2.12.0', 'v2.11.0', 'v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
+const publishedVersions = ['v2.12.10', 'v2.12.8', 'v2.12.6', 'v2.12.4', 'v2.12.2', 'v2.12.0', 'v2.11.0', 'v2.10.2', 'v2.10.0', 'v2.9.0', 'v2.8.10', 'v2.8.8', 'v2.8.6', 'v2.7.0', 'v2.6.0', 'v2.5.0', 'v2.4.4', 'v2.4.0', 'v2.3.0', 'v2.2.1', 'v2.2.0', 'v2.1.0', 'v2.0.1'];
 const releaseIndex = fs.readFileSync(path.join(docsRoot, 'changelog', 'index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(docsRoot, 'sitemap.xml'), 'utf8');
 const releaseItems = [...releaseIndex.matchAll(/<a class="release-item" href="([^"]+)">([\s\S]*?)<\/a>/g)];
@@ -112,4 +112,18 @@ test('v2.12.2 covers indexing, search results, shot browsing and individual task
   for (const change of [/person indexing performance/i, /Smart Search.*more matches/, /Inspiration.*individual video shots/, /retry an individual failed task/]) {
     assert.match(english, change);
   }
+});
+
+test('v2.12.10 describes local search and exporting clips of people together in both languages', () => {
+  const file = 'content/changelog/v2.12.10.md';
+  const chinese = fs.readFileSync(path.join(docsRoot, file), 'utf8');
+  const english = fs.readFileSync(path.join(docsRoot, '../locales/en', file), 'utf8');
+  assert.deepEqual(chinese.match(/^\d+\. .+$/gm), [
+    '1. 新增本地人物找片和同框片段导出。',
+    '2. 优化部分已知问题。',
+  ]);
+  assert.match(english, /find people.*on your device.*export clips.*appear together/);
+  assert.match(english, /known issues/);
+  const item = releaseItems.find((entry) => entry[1] === 'v2.12.10/');
+  assert.match(item[2], /本地人物找片和同框片段导出.*优化部分已知问题/);
 });

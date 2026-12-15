@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-12-11
-Applies to: Windows x64, v2.12.8. Features that require companion components follow this version's release manifest.
+Updated: 2026-12-15
+Applies to: Windows x64, v2.12.10. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 
@@ -280,7 +280,7 @@ Removing members or deleting a group affects group records only, keeping origina
 
 ## 11. Toolbox
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, or Subtitle Eraser from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, or Subtitle Eraser from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
 
 If no installable version is available, refresh later or contact support. Do not copy executables from unknown sources into tool directories.
 
@@ -325,6 +325,12 @@ Open “Creative Tools → Subtitle Eraser” and choose a video with burned-in 
 ### Dialogue Montage
 
 Open “Creative Tools → Dialogue Montage” and search for lines in your transcribed videos. Add the clips you want to the queue, arrange them in playback order and preview the result. Choose “Export montage” and select MP4 to save the clips as one video.
+
+### Find people in videos
+
+Open “Creative Tools → Find people in videos” and add a clear, front-facing photo for each person. Choose your local videos and select “Start search”. ClipKnife processes the photos and videos on your device. You can leave library face indexing off.
+
+To export clips of two guests in the same frame, select both guests in the results and choose “Together”. Preview the footage, check the faces and cut points, then confirm and select the clips you want. Choose “Export MP4” to save each clip separately. For HDR videos, only search and preview are available.
 
 ### Batch video shot splitting
 

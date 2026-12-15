@@ -1,6 +1,6 @@
 # ClipKnife system, hardware and component requirements
 
-ClipKnife 2.12.8 runs on **Windows 10 22H2 or Windows 11 x64** with **at least 16 GB of RAM**. Basic image search can use the CPU. GPU and model requirements depend on the optional feature you choose.
+ClipKnife 2.12.10 runs on **Windows 10 22H2 or Windows 11 x64** with **at least 16 GB of RAM**. Basic image search can use the CPU. GPU and model requirements depend on the optional feature you choose.
 
 ## Requirements by feature
 

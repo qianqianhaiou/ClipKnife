@@ -2,8 +2,8 @@
 
 ClipKnife is a local video search tool for Windows. Find shots by scene description or reference image, locate a spoken line in a transcript, or browse appearances grouped by face. With the companion component set up, send a selected local shot to Jianying or Premiere Pro in one click. The international edition costs USD 20.00 as a one-time purchase.
 
-Updated: 2026-12-11
-Applies to: Windows x64, v2.12.8. Features requiring companion components follow this version's release manifest.
+Updated: 2026-12-15
+Applies to: Windows x64, v2.12.10. Features requiring companion components follow this version's release manifest.
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 
@@ -315,7 +315,7 @@ A completed download means the installer is ready, not that installation has fin
 
 ### Which tools are available, and why are some installed separately?
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, and Batch Video Shot Splitting. Use Dialogue Montage to join clips from transcribed videos into a single video. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, and Batch Video Shot Splitting. Use Dialogue Montage to join clips from transcribed videos into a single video. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
 
 ### How does batch shot splitting differ from automatic library shot detection?
 
@@ -357,7 +357,7 @@ Enable video transcription in ClipKnife and run it for interviews with missing t
 
 ## How do I find all the video segments that show a particular person?
 
-Enable person indexing. ClipKnife groups faces it detects in video shots on your computer, without uploading the original footage. Review and name the group to see the matched source videos, shots and times when the person appears. Profiles, low light and obstructions can cause missed or incorrect matches. You can [merge groups that show the same person](../scenes/organize-media-by-person/) and check the original footage to confirm where they appear. [See the guide to finding a person across videos](../blog/find-person-in-videos/).
+If you have a reference photo, open [Find people in videos](../manual/#人物找片) and add a clear portrait and your local videos. To export clips of several people in the same frame, select those people, choose “Together” and review the matches before exporting. Without a photo, enable person indexing to group faces on your device and see the matching videos, shots and timestamps. Profiles, low light and obstructions can cause missed or incorrect matches. You can [merge groups that show the same person](../scenes/organize-media-by-person/) and check the original footage to confirm where they appear. [See the guide to finding a person across videos](../blog/find-person-in-videos/).
 
 ## How does ClipKnife compare with ClipSeek and ClipCatalog?
 

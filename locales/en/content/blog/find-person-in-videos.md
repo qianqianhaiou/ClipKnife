@@ -19,7 +19,7 @@ Suppose you need the moment an interviewee says “my first shop.” Open their 
 | Look across video files on a Mac | Fenn | Search for a face and jump to a matching timestamp. Spoken words, on-screen text and visual details are searchable too. [Fenn video search](https://www.usefenn.com/search-inside-video-mac) |
 | You already have a clear portrait of the person | SnapByFace | Add the reference photo and name, scan your photo or video folders on Mac or Windows, then review the matches. [SnapByFace getting started](https://snapbyface.com/docs/) |
 
-For an interview archive where you also need dialogue and scene search, try ClipKnife or ClipCatalog. If the edit is already in Resolve Studio, start with People smart bins in that project. For a reference portrait of one known person, try SnapByFace. See the [six-tool video asset manager comparison](../../compare/) for platforms and prices.
+For an interview archive where you also need dialogue and scene search, try ClipKnife or ClipCatalog. If the edit is already in Resolve Studio, start with People smart bins in that project. If you have a portrait, try ClipKnife’s [Find people in videos](../../manual/#人物找片) or SnapByFace. See the [six-tool video asset manager comparison](../../compare/) for platforms and prices.
 
 ## How to check false matches and missed appearances
 
@@ -31,7 +31,7 @@ A face index deserves the same care as the footage. Check the scope of permissio
 
 ### Can I use one photo to find someone in my videos?
 
-Yes, with a tool that accepts a reference portrait, such as SnapByFace. Add a clear frontal photo, scan the video folders and check the candidates. ClipKnife and ClipCatalog start from faces already detected in indexed media, so you do not need a portrait first. ClipKnife can also find visually similar shots from a reference image. A similar composition alone cannot establish a person’s identity.
+Yes. In ClipKnife, open “Find people in videos”, add a clear, front-facing photo, choose your local videos and review the matches. Without a portrait, you can start with face groups in indexed media in ClipKnife or ClipCatalog. ClipKnife can also find visually similar shots from a reference image. A similar composition alone cannot establish a person’s identity.
 
 ### Can face recognition group the wrong people together?
 

@@ -13,7 +13,7 @@ Timeline editing belongs in your video editor. Cloud sync and online co-editing 
 - [ClipKnife international website](../)
 - [qianqianhaiou](https://github.com/qianqianhaiou), the author and operator, is based in Shanghai, China.
 - [ClipKnife Global on GitHub](https://github.com/qianqianhaiou/ClipKnifeGlobal) has the English product overview and feature comparison.
-- [ClipKnife 2.12.8 download and installation](../download/)
+- [ClipKnife 2.12.10 download and installation](../download/)
 
 Use the official website to download the installer and the channels listed here to get help.
 

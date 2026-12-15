@@ -1,9 +1,9 @@
 {
-  "content/manual.md": "bfa89a74923e46676c56a52a4773c632a970b1df0a8b24c3160e637c1578b4b9",
-  "content/faq.md": "19ff2c1f2a0d325771f20480cc30ea94ace273ff8c8bf5bdfe624fe2cb9232a4",
+  "content/manual.md": "fe2deb31dc12f67bc5365bb30029266f2bee25faaa7e7895cbd30f0b9d723e3b",
+  "content/faq.md": "d28828e34e7d34bc252338cb40b83913b4a4df2ddce26a54c3575600efc1632c",
   "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "fcf464b966a8b0395e95fbc83381296196d23cfbace96b7c031e01ae27006885",
-  "content/scenes/index.md": "5f4e8b7895645c7419b7e3e107204cd17b4bf0849731140abfd5c6d08c555107",
+  "content/scenes/index.md": "fde39833b7bffc288f4639f16b5ec713e97b9427159e35964b45e4fbe9104436",
   "content/scenes/manage-multiple-drives.md": "f200810c4baf1b0e0df1e31828af447c76cbaef97abe98f21f1e3d1c476871b7",
   "content/scenes/organize-media-by-person.md": "116083731f06e84e03d5b784147e4ac836478794a6b07d6d9650e3d9c3b041c3",
   "content/scenes/search-broll-footage.md": "30ca8c8c9a04efa6b97f9a1b02c66df4010b31950f69389b5e7a7edf5b2547ff",
@@ -49,11 +49,12 @@
   "content/changelog/v2.12.4.md": "5f090f74390c761b677996bb7650d0e2619122776238aa8802e2c1f04e422a6b",
   "content/compare/index.md": "872a83e27035d3f2cafa288524a70186599859d56c7a74f8617764d3511084ef",
   "content/blog/multi-drive-video-library.md": "f90f2af5279f7256e11874eac360c96b72ece4f6d1e08e2f3fdac8810e05815f",
-  "content/blog/find-person-in-videos.md": "df8e9bc53d7833b4b0c6e78e0d0be3cfe018117f2739de5ed52bab090b52a056",
+  "content/blog/find-person-in-videos.md": "b2a2a1d1e2162e6fdfbb56c0d6274cddd22c88247a5c4d38226551da60ebbb26",
   "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60",
   "content/features.md": "7e0e44de8a413dbb43a68ee0d1acda6532befb5b17973093555ce78118c11c5c",
   "content/limitations.md": "db55e95cb086aeb88259f25ed754829c90cc927fb2b5a04740ead8dfa143477d",
-  "content/about.md": "83cea2b1635c6f65f34380163cd5418ff2b7c130f50d0be81324aa676c862d16",
-  "content/requirements.md": "a4cc82365745341a14ed191c4df70fdf1ed870363510756f65c407cd7b5f1f63",
-  "content/changelog/v2.12.8.md": "ab3df0e4f4c4fc68d7a89bc076094f0720b8721457f43441640b9c68be9ff3af"
+  "content/about.md": "2b49453a851f01d2a433e297e9ed118df41a80c7522525bdc5e13705c882b5ab",
+  "content/requirements.md": "69ac5336d6a0d9a4a2d14f9b64cc4277a2ac9bb8ddc1e2f4a13f947703389a23",
+  "content/changelog/v2.12.8.md": "ab3df0e4f4c4fc68d7a89bc076094f0720b8721457f43441640b9c68be9ff3af",
+  "content/changelog/v2.12.10.md": "2d26f8864eabca8c3d098c7d0861879955fae225a2809695321f6d97a69334ca"
 }
