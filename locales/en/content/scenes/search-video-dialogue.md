@@ -49,6 +49,8 @@ Installed transcription and speech indexing run locally. Online activation, onli
 
 ## Learn more
 
+If you only remember a line, [find it in an unsubtitled video](../../faq/#how-can-i-search-for-a-line-spoken-in-a-video), then send the corresponding local shot to a Jianying draft.
+
 Related help: [user manual](../../manual/#9.-音频与语音检索) and [transcription FAQ](../../faq/#可以搜索视频里的说话内容吗).
 
 [Download ClipKnife for Windows](../../download/) · [All use cases](../)

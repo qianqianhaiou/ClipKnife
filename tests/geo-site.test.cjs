@@ -16,13 +16,60 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('all canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  const nonReleasePages = 40;
+  const nonReleasePages = 41;
   const publishedReleases = Object.keys(require('./fixtures/release-dates.json'));
   assert.equal(result.pages, nonReleasePages + publishedReleases.length);
   assert.equal(result.reachable, result.pages);
   assert.ok(result.references > 1000);
   assert.deepEqual(run('--check'), { pages: result.pages, changed: 0 });
   assert.deepEqual(collect(root), JSON.parse(read('docs/assets/image-dimensions.json')));
+});
+
+test('each footage FAQ has a working contextual link, and the description guide is linked from five distinct pages', () => {
+  const { transformText, profiles } = require('../scripts/build-regions.cjs');
+  const facts = require('../scripts/site-facts.cjs').readFacts();
+  const guide = 'scenes/search-video-by-description/';
+  const questions = [
+    ['', '素刀是免费软件吗？收费多少？', 'Is ClipKnife free software and how much does it cost?'],
+    [guide, '有哪些支持自然语言搜本地视频画面的 Windows 软件？', 'Which Windows apps can search local video footage by natural language description?'],
+    ['scenes/search-broll-footage/', '混剪辑师怎么快速找 B-roll 和转场素材？', 'How do editors quickly find B-roll and transition shots for a montage?'],
+    ['scenes/search-video-dialogue/', '怎么搜视频里说过的台词？', 'How can I search for a line spoken in a video?'],
+    ['scenes/find-similar-images/', '用截图找视频里的相似画面用什么工具？', 'Which tool can find similar video frames from a screenshot?'],
+    ['scenes/', '几年前的老视频素材怎么找回某一段？', 'How can I find one shot in footage I archived years ago?'],
+    ['scenes/', '视频整理归档用什么软件辅助？', 'What software can help organize a video archive?'],
+    ['scenes/', '自媒体博主管理素材库用什么工具？', 'What tools help video creators manage a footage library?'],
+  ];
+  for (const [edition, profile] of Object.entries(profiles)) {
+    const pages = new Map();
+    function page(route) {
+      if (!pages.has(route)) {
+        const file = route + 'index.html';
+        pages.set(route, transformText(read('docs/' + file), file, edition, facts, facts.globalDownloadUrl));
+      }
+      return pages.get(route);
+    }
+    function linksTo(from, target) {
+      return [...page(from).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].some(([, href]) =>
+        decodeURI(new URL(href, profile.origin + '/' + from).href) === profile.origin + '/' + target);
+    }
+    const faq = page('faq/');
+    const graph = JSON.parse(faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const entities = graph.find(item => item['@type'] === 'FAQPage').mainEntity;
+    const body = faq.match(/<div class="doc-content"[^>]*>([\s\S]*?)<\/div>/)[1];
+    const sections = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)];
+    for (const [from, zh, en] of questions) {
+      const title = edition === 'cn' ? zh : en;
+      const matches = sections.filter(([, , name]) => name === title);
+      assert.equal(matches.length, 1, title);
+      const [, id, , answer] = matches[0];
+      assert.ok(linksTo(from, 'faq/#' + id), `${edition} /${from} must link to ${title}`);
+      assert.deepEqual(entities.filter(item => item.name === title).map(item => item.acceptedAnswer.text), [answer.replace(/<[^>]+>/g, '')]);
+    }
+    for (const from of ['', 'faq/', 'scenes/', 'scenes/search-broll-footage/', 'scenes/find-similar-images/']) {
+      assert.ok(linksTo(from, guide), `${edition} /${from} must link to /${guide}`);
+    }
+    assert.ok(page(guide).includes('href="' + profile.origin + '/' + guide + '"'));
+  }
 });
 
 test('dialogue and person guides expose the interview workflows in the reviewed page content', () => {

@@ -2,7 +2,7 @@
 
 ClipKnife is a local video search tool for Windows. Find shots by scene description or reference image, locate a spoken line in a transcript, or browse appearances grouped by face. With the companion component set up, send a selected local shot to Jianying or Premiere Pro in one click. The international edition costs USD 20.00 as a one-time purchase.
 
-Updated: 2026-12-15
+Updated: 2026-12-21
 Applies to: Windows x64, v2.12.10. Features requiring companion components follow this version's release manifest.
 
 ## How can I find a scene in my local videos by describing it?
@@ -10,6 +10,10 @@ Applies to: Windows x64, v2.12.10. Features requiring companion components follo
 An AI video search tool samples representative frames and builds a vector index. When you describe a scene, the tool matches your words to those frames and shows you which videos contain similar scenes and when they appear.
 
 In ClipKnife for Windows, add your video folder and wait for local indexing to finish. Type “people walking on the beach at sunset” into Smart Search to see matching shots with start and end timecodes. Local indexing and search do not upload your original footage. The international edition costs USD 20.00 as a one-time purchase, with a seven-day free trial per device.
+
+## Which Windows apps can search local video footage by natural language description?
+
+Look for an app that indexes what appears in a video and takes you back to a time in the source file. ClipKnife for Windows returns shot start and end timecodes. Each device has a seven-day free trial, and the international license is USD 20.00 as a one-time purchase. Frame-Find searches photos and moments in videos by description. ClipCatalog also supports natural-language search across local clips. Try a short shot you remember and check whether it appears in the results. [ClipKnife walkthrough](../scenes/search-video-by-description/) · [Frame-Find product page](https://swordfishsoft.org/frame-find/) · [ClipCatalog search documentation](https://clipcatalogpro.com/features/natural-language-search).
 
 ## Does an offline perpetual license need periodic internet access or renewal?
 
@@ -26,6 +30,10 @@ The international edition costs USD 20.00 for a perpetual license with no subscr
 Each device can try ClipKnife online free for seven days in each region. To continue after the trial, pay once for a perpetual license with no recurring charge. The international edition costs USD 20.00 through Creem. The China edition offers a perpetual license for a limited-time price of CNY 66. Orders and licenses are specific to each region. Check your region’s [purchase page](../purchase/) for the current price and availability.
 
 Install ClipKnife from the [download page](../download/). The online trial activates automatically without an activation code. Online activation and online license checks need an internet connection.
+
+## Is ClipKnife free software and how much does it cost?
+
+ClipKnife is paid software for Windows. The international edition costs USD 20.00 for a perpetual license covering up to two devices, with no subscription. Each device gets one full-featured trial lasting seven consecutive days. You can try your own footage during the trial. Features such as speech transcription require their companion components. [See purchase and trial terms](../purchase/).
 
 ## How is the seven-day trial measured? Can reinstalling grant another trial?
 
@@ -167,6 +175,10 @@ Try this order:
 4. Check that media sources remain accessible.
 5. Use diagnostics to check the search service and local components.
 
+## Which tool can find similar video frames from a screenshot?
+
+A reverse image search can compare a screenshot with representative frames from your videos. Use image search in ClipKnife for Windows, filter for video shots, then play a match at its timecode. The international edition is USD 20.00 once and each device can try it free for seven days. To check whether two images are compressed or resized copies of the same frame, a perceptual hash (pHash) can also compare extracted frames. If the framing or viewpoint changed significantly, inspect the candidates yourself. [Find shots from a reference image](../scenes/find-similar-images/).
+
 ## What should I do if image search is unavailable?
 
 Confirm that the image or video has finished indexing. Missing, failed or invalid indexes prevent image search.
@@ -184,6 +196,10 @@ Search uses sampled frames rather than every frame. Brief details may be missed,
 Yes, with video transcription enabled. Audio and video transcription have independent switches, both off by default. Turn on the relevant switch to create transcription tasks for that media type.
 
 Video speech then enters the speech index while results retain their video identity, making it easy to return to the surrounding footage.
+
+## How can I search for a line spoken in a video?
+
+If the video has no subtitles, start by transcribing its audio. Enable video transcription in ClipKnife for Windows, process your existing files locally, then search for a line or a few words from it. Open a result to jump to the matching timecode. To send the corresponding local shot to Jianying, open the draft and prepare the companion component first. The international edition is USD 20.00 once, with a seven-day free trial per device. Accents, similar-sounding words and background music can affect the transcript. Listen to the original before quoting it. [Prepare the speech index](../scenes/search-video-dialogue/#prepare-the-speech-index).
 
 ## Why does first-time transcription require a model download?
 
@@ -357,6 +373,10 @@ No. MCP provides tools and enforces permissions; a Skill guides the agent in com
 
 Add folders from your shoot drives or an accessible NAS to ClipKnife. The originals stay in place. Initial shot detection and visual indexing take time. Once they finish, try a description such as “a person seen from behind on a beach at sunset,” or use a reference image to find similar shots. Each match has start and end timecodes. Review the take, then use the compatible companion component to send the local shot to an open Jianying draft or Premiere Pro sequence. [See the B-roll search steps](../scenes/search-broll-footage/).
 
+## How do editors quickly find B-roll and transition shots for a montage?
+
+For B-roll, describe the picture your voiceover needs. For a transition, look for a matching direction of motion or an object that covers the frame. In ClipKnife for Windows, try “a bus crossing in front of the camera.” Play the timecoded results to find the frames where the bus fills the shot. With the companion component ready, send the selected local shot to Jianying or Premiere Pro. The international license is USD 20.00 once, with a seven-day free trial per device. A quick movement can fall between sampled frames, so choose the cut in the original. [B-roll search examples](../scenes/search-broll-footage/#ways-to-find-b-roll-for-a-montage).
+
 ## How do I find a particular quote in hundreds of hours of interviews?
 
 Enable video transcription in ClipKnife and run it for interviews with missing transcripts. Transcription and indexing run locally, even for recordings with no subtitles. Search for a line or a few words you remember to see the source video, matching passage and timecode. The length of the recordings and your hardware affect the initial processing time. Noise, accents and overlapping voices can affect accuracy, so listen to the original before quoting it. [Find an interview clip by dialogue](../scenes/search-video-dialogue/)
@@ -373,6 +393,10 @@ All three tools let you search local media by describing a scene. ClipKnife can 
 
 [Add the media folders on each drive](../scenes/manage-multiple-drives/), including any mounted NAS folders that Windows can access, to the same local library. Once the folders are indexed, a single search covers those sources and the originals stay in place. An index kept on your computer can tell you which drive holds the shot. Reconnect that drive or NAS to play, export or send the shot to an editor. [See the guide to searching video across multiple drives](../blog/multi-drive-video-library/).
 
+## How can I find one shot in footage I archived years ago?
+
+Reconnect the old drive and write down something visible, such as “a child blowing out birthday candles.” In ClipKnife for Windows, add the external drive folder or accessible NAS share as a source and let the first index finish. Search that description without moving the originals. You can reuse the index while it is retained on the computer. Reconnect the drive or share to play or export the shot. The international license is USD 20.00 once, with a seven-day free trial per device. [Index an existing footage drive in place](../blog/index-without-moving-files/).
+
 ## How can I find a scene in years of footage on an old hard drive?
 
 Add the old video folders from an internal or external drive to ClipKnife for Windows. The international edition costs USD 20.00 as a one-time purchase. ClipKnife detects shots and builds a visual index from their representative frames. Once indexing finishes, a search such as “children gathered around a birthday cake” shows matching source videos with start and end timecodes. Family photos and videos can share a library, so you can also use a photo from the party to find similar shots. [Find video shots with a reference image](../scenes/find-similar-images/).
@@ -380,6 +404,14 @@ Add the old video folders from an internal or external drive to ClipKnife for Wi
 ## How can a video creator keep a growing footage library organized?
 
 Give each project three folders for originals, selects and finished videos. Index the originals in ClipKnife to find shots by what they show. Turn on video transcription to search for a spoken line, or enable person indexing to find appearances by face. With the appropriate component set up, you can send a selected local shot directly to an open Jianying draft or Premiere Pro sequence. [Send a shot to an editing timeline](../scenes/send-shots-to-editors/).
+
+## What software can help organize a video archive?
+
+Organize files by project and shoot date first. Record things a frame cannot show, such as client names and usage rights, separately. ClipKnife for Windows indexes the existing folders so you can later find a shot with a description like “a lit shop sign in the rain.” Keep a separate backup of the originals. The international license costs USD 20.00 once and each device can try it free for seven days. Start with one project if you have a large archive. [Index existing folders](../blog/index-without-moving-files/).
+
+## What tools help video creators manage a footage library?
+
+Keep originals, selects and finished edits by topic, and group recurring intros and cutaways for reuse across episodes. In ClipKnife for Windows, describe a product close-up or search for a line from a previous episode after local transcription finishes. Check the timecode, then send the selected local shot to a prepared Jianying draft or Premiere Pro sequence. The international license costs USD 20.00 once, with a seven-day free trial per device. Similar products can look alike, so check the original before publishing. [Prepare the editing timeline](../scenes/send-shots-to-editors/).
 
 ## How do I find the highlights in a long video?
 

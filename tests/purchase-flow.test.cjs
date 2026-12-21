@@ -1590,7 +1590,7 @@ function referralCatalog(version = 1, amount = 3900) {
 }
 const promoResponse = data => Response.json({ code: 'OK', data }, { headers: { 'X-ClipKnife-Edition': 'cn' } });
 
-test('production checkout explains the Alipay limit and keeps author help accessible when payment fails', async () => {
+test('production checkout shows author help above the Alipay limit and keeps it accessible when payment fails', async () => {
   const direct = fixture({ provider: 'alipay', mode: 'production', respond: path =>
     path.endsWith('/pay') ? Response.json({ code: 'PAYMENT_UNAVAILABLE' }, { status: 503, headers: { 'X-ClipKnife-Edition': 'cn' } }) : null });
   await direct.settle();
@@ -1598,7 +1598,7 @@ test('production checkout explains the Alipay limit and keeps author help access
   const help = direct.document.querySelectorAll('a[data-open-wechat]').find(link => link.parentElement === notice.parentElement);
   assert.equal(direct.nodes.get('price').textContent, '88');
   assert.equal(notice.hidden, false);
-  assert.match(notice.textContent, /单笔 50 元/);
+  assert.equal(notice.textContent, '如购买时遇到问题，请联系作者。');
   assert.equal(help.getAttribute('href'), '../assets/wechat.jpg');
   assert.equal(help.textContent, '联系作者处理付款问题');
   await direct.click('create-order');
@@ -1608,6 +1608,16 @@ test('production checkout explains the Alipay limit and keeps author help access
   assert.equal(notice.hidden, false);
   assert.equal(direct.nodes.get('checkout-message').getAttribute('data-error'), 'true');
   assert.equal(direct.nodes.get('delivery-panel').hidden, true);
+
+  for (const [amountFen, hidden] of [[5000, true], [5001, false]]) {
+    const boundary = fixture({ provider: 'alipay', mode: 'production', respond: path =>
+      path.endsWith('/catalog') ? promoResponse({
+        provider: 'alipay', mode: 'production', available: true, buyerEmailRequired: true,
+        product: { id: 'clipknife-perpetual', currency: 'CNY', amountFen, amountMinor: amountFen, deviceLimit: 2 },
+      }) : null });
+    await boundary.settle();
+    assert.equal(boundary.nodes.get('alipay-limit-notice').hidden, hidden, `catalog amount ${amountFen}`);
+  }
 
   const capped = fixture({ provider: 'alipay', mode: 'production', pageUrl: promoUrl, orderAmountMinor: 5000,
     respond: path => path.includes('/catalog?ref=') ? promoResponse({ ...referralCatalog(1, 5000), mode: 'production' }) : null });

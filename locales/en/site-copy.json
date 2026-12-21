@@ -742,5 +742,9 @@
   "/ 关于素刀": "/ About ClipKnife",
   "关于素刀 ClipKnife — 产品定位、作者与官方渠道": "About ClipKnife, its publisher and official support",
   "素刀是面向创作者的 Windows 本地素材管理与自然语言检索工具。了解适用场景、官方下载、购买与支持渠道。": "ClipKnife helps creators search and organize local media on Windows. Find its publisher, official downloads, regional websites and support contacts.",
-  "。": "."
+  "。": ".",
+  "按文字描述找镜头": "Find shots by description",
+  "/ 按文字描述找镜头": "/ Find shots by description",
+  "用文字描述检索本地视频里的画面": "Search local video footage by description with ClipKnife",
+  "在 Windows 上用文字描述检索本地视频里的画面。了解分镜代表帧如何匹配描述、怎样核对原片起止时间码，以及如何将选中的镜头送入剪映或 Premiere Pro。": "Search local video footage on Windows by describing the scene. See how representative frames match a query, read shot start and end timecodes, and send a selection to Jianying or Premiere Pro."
 }

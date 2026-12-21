@@ -17,6 +17,20 @@ const documentSources = fs.readdirSync(path.join(root, 'docs/content'), { recurs
 const routes = ['index.html', 'purchase/index.html', 'demo/index.html', ...documentRoutes];
 
 for (const [edition, profile] of Object.entries(profiles)) {
+  test(`${edition}: llms.txt uses the regional language, price and page links`, () => {
+    const summary = read(edition === 'global' ? 'locales/en/llms.txt' : 'docs/llms.txt');
+    if (edition === 'global') {
+      assert.doesNotMatch(summary, /[\u3400-\u9fff]/u, 'The international summary must be in English');
+      assert.ok(summary.includes(`USD ${facts.globalPricing.currentPrice.toFixed(2)}`));
+    } else {
+      assert.ok(summary.includes(`${facts.pricing.promotionalPrice} 元买断`));
+    }
+    const links = new Set(Array.from(summary.matchAll(/^- \[[^\]\r\n]+\]\((https:\/\/[^\s)]+)\)/gm), match => match[1]));
+    for (const route of ['', 'scenes/', 'changelog/', 'faq/', 'guide/video-asset-management/', 'blog/index-without-moving-files/', 'features/', 'about/']) {
+      assert.ok(links.has(`${profile.origin}/${route}`), `Missing Markdown link to /${route}`);
+    }
+  });
+
   test(`${edition}: every tool in the manual has a homepage description and a direct guide link`, () => {
     const html = transformText(read('docs/index.html'), 'index.html', edition, facts, facts.globalDownloadUrl);
     const home = fixture({ htmlSource: html, runScripts: false }).document;
@@ -126,7 +140,7 @@ test('regional rendering preserves markup, script data, attributes and entity se
 test('actual regional builds deliver fixed-language HTML with content-versioned scripts and styles', t => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-static-language-'));
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
-  const files = ['manual/site-facts.json', 'docs/sitemap.xml', ...routes.map(route => 'docs/' + route),
+  const files = ['manual/site-facts.json', 'docs/sitemap.xml', 'docs/llms.txt', 'locales/en/llms.txt', ...routes.map(route => 'docs/' + route),
     ...documentSources.flatMap(source => ['docs/' + source, 'locales/en/' + source]), 'locales/en/sources.json',
     'docs/assets/docs.js', 'docs/assets/image-dimensions.json',
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/purchase.js', 'docs/assets/purchase-core.js', 'docs/assets/demo/entry.js',
@@ -144,6 +158,10 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
   function purchaseStyleVersion(html) { return html.match(/purchase\.css\?v=([a-f0-9]{16})/)?.[1]; }
   for (const edition of ['global', 'cn']) {
     const output = buildRegion(edition, { projectRoot: project });
+    const summary = fs.readFileSync(path.join(output, 'llms.txt'), 'utf8');
+    assert.equal(summary, read(edition === 'global' ? 'locales/en/llms.txt' : 'docs/llms.txt'));
+    assert.ok(summary.includes(profiles[edition].origin + '/'));
+    assert.ok(!summary.includes(profiles[profiles[edition].other].origin));
     for (const route of routes) {
       const html = fs.readFileSync(path.join(output, route), 'utf8');
       assert.match(html, edition === 'global' ? /<html\b[^>]* lang="en"/ : /<html\b[^>]* lang="zh-CN"/);

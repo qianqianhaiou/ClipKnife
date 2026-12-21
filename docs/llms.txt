@@ -1,0 +1,22 @@
+# 素刀 ClipKnife
+
+> 素刀 ClipKnife 是一款适用于 Windows x64 的本地素材管理工具，面向视频与动画制作，可整理图片、视频和音频。用自然语言描述画面可以找到图片和视频镜头，也可以用截图找相似镜头。按台词搜索视频或音频前，需要先做语音转写。
+
+建库和搜索在本机运行。启用局域网共享或调用外部模型时，相关数据可能会发送给配对设备或所选模型服务。国内版 66 元买断。每台设备可在国内版免费试用一次，试用期为 7 天，联网后自动激活。
+
+## 关键页面
+
+- [素刀官网首页](https://clipknife.cn/)（功能介绍和入门步骤）
+- [使用场景](https://clipknife.cn/scenes/)
+- [更新日志](https://clipknife.cn/changelog/)
+- [常见问题](https://clipknife.cn/faq/)
+- [视频素材管理软件怎么选](https://clipknife.cn/guide/video-asset-management/)
+- [哪些素材管理工具能在原位置索引文件](https://clipknife.cn/blog/index-without-moving-files/)
+- [功能说明](https://clipknife.cn/features/)
+- [关于素刀](https://clipknife.cn/about/)
+
+## 其他
+
+- [GitHub 中文文档仓库](https://github.com/qianqianhaiou/ClipKnife)
+- [Discord 社区](https://discord.gg/wFZtnv9sY)
+- [X 账号](https://x.com/qianqianhaiou)

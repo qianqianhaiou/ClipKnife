@@ -13,7 +13,7 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-12-15"
+    "reviewedAt": "2026-12-21"
   },
   {
     "route": "features",
@@ -167,7 +167,16 @@
     "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
     "description": "按实际任务了解素刀：用参考图找视频镜头和相似图片、按画面或台词搜索片段、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
-    "reviewedAt": "2026-12-15"
+    "reviewedAt": "2026-12-21"
+  },
+  {
+    "route": "scenes/search-video-by-description",
+    "englishUrl": "https://clipknife.net/scenes/search-video-by-description/",
+    "label": "按文字描述找镜头",
+    "title": "用文字描述检索本地视频里的画面",
+    "description": "在 Windows 上用文字描述检索本地视频里的画面。了解分镜代表帧如何匹配描述、怎样核对原片起止时间码，以及如何将选中的镜头送入剪映或 Premiere Pro。",
+    "source": "docs/content/scenes/search-video-by-description.md",
+    "reviewedAt": "2026-12-21"
   },
   {
     "route": "scenes/search-broll-footage",
@@ -175,7 +184,7 @@
     "title": "混剪 B-roll 素材怎么找？按画面搜镜头直接进时间线 — 素刀",
     "description": "混剪、二创、Vlog 的 B-roll 素材检索：素刀对本地视频分镜建索引，按画面描述或参考图找镜头，带起止时间码，可直接送进剪映或 Premiere Pro 时间线。",
     "source": "docs/content/scenes/search-broll-footage.md",
-    "reviewedAt": "2026-12-08"
+    "reviewedAt": "2026-12-21"
   },
   {
     "route": "scenes/aerial-footage",
@@ -191,7 +200,7 @@
     "title": "台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索",
     "description": "用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。",
     "source": "docs/content/scenes/search-video-dialogue.md",
-    "reviewedAt": "2026-12-06"
+    "reviewedAt": "2026-12-21"
   },
   {
     "route": "scenes/find-similar-images",
@@ -199,7 +208,7 @@
     "title": "以图搜视频怎么用：用一张参考图找出视频里的相似镜头 — 素刀以图搜图",
     "description": "用一张参考图或截图，在本地视频库里找出画面相似的镜头，返回分镜和起止时间码。介绍以图搜视频的操作步骤、为什么有时找不到预期画面，以及与查重、图片搜索的区别。",
     "source": "docs/content/scenes/find-similar-images.md",
-    "reviewedAt": "2026-12-08"
+    "reviewedAt": "2026-12-21"
   },
   {
     "route": "scenes/manage-multiple-drives",

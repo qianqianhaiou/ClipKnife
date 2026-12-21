@@ -46,6 +46,8 @@ Core searches of your local library run on your computer. When you choose image 
 
 ## Learn more
 
+To check whether two images came from the same frame, see [when to use image search or a perceptual hash](../../faq/#which-tool-can-find-similar-video-frames-from-a-screenshot). If all you have is a memory, [search the footage by description](../search-video-by-description/).
+
 Related help: [image search manual](../../manual/#7.-使用以图搜图) and [search troubleshooting](../../faq/#以图搜图不能用怎么办).
 
 [Download ClipKnife for Windows](../../download/) · [All use cases](../)

@@ -2,7 +2,9 @@
   'use strict';
   const english = {
     '专属价格': 'Exclusive price',
+    '授权说明核对于': 'License information reviewed on',
     '此金额超出当前支付宝单笔 50 元的收款上限。': 'This amount exceeds the current CNY 50 limit per Alipay payment.',
+    '如购买时遇到问题，请联系作者。': 'If you have trouble completing your purchase, contact the author.',
     '联系作者处理付款问题': 'Contact the author for payment help',
     '恢复已有订单': 'Restore an existing order',
     '未提供有效订单号': 'No valid order ID was provided',
@@ -57,7 +59,7 @@
     '免费下载体验': 'Download free trial',
     '为你的素材，留一把好用的刀。': 'A sharper tool for your media library.',
     '一次购买，专注创作。': 'Buy once. Keep creating.',
-    '素刀买断授权。整理本地素材，用一句话找到需要的画面。': 'A perpetual ClipKnife license. Organize your local media and find the shot you need with a simple description.',
+    '买断授权可用于整理本地素材、按画面找镜头。一次付费支持本地 AI 模型的适配和维护。': 'A perpetual license lets you organize local footage and find shots by description. Your one-time purchase supports ongoing work to adapt and maintain the local AI models.',
     '一次付费': 'One-time payment',
     '正在确认付款币种与价格。': 'Checking currency and price…',
     '授权方式': 'License',

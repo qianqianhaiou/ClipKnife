@@ -4,7 +4,7 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 ## I remember the image
 
-[Find local video clips by description](search-video-content/): remember a beach, an action or a product close-up, but not the filename? Learn how shot detection and representative frames shape the search results.
+[Search local footage by describing the scene](search-video-by-description/). Try a single shoot folder and play the results at their start and end timecodes. The [blue truck example](search-video-content/) shows two different matches in one source file.
 
 [Search videos and images by reference](find-similar-images/) to find matching shots and their timecodes from a screenshot, or use a photo to find still images with a similar composition.
 
@@ -24,9 +24,13 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 [Share NAS or computer media on a LAN](share-media-on-lan/): one Windows computer running ClipKnife publishes its indexed media for other devices to use with read-only access.
 
+For an old drive with unfamiliar filenames, [find a shot from what you remember](../faq/#how-can-i-find-one-shot-in-footage-i-archived-years-ago). When organizing the whole archive, [combine a folder structure with a search tool](../faq/#what-software-can-help-organize-a-video-archive).
+
 ## I have found my media and want to keep editing
 
 [Send shots to Jianying or Premiere Pro](send-shots-to-editors/): check the required components and existing timeline, then verify the added item and its range within the original video.
+
+If you reuse intros, product close-ups or outros across episodes, see [how video creators manage a footage library](../faq/#what-tools-help-video-creators-manage-a-footage-library).
 
 ## Before you download
 

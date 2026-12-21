@@ -1,0 +1,24 @@
+# ClipKnife
+
+> ClipKnife is a local media manager for Windows x64. It organizes images, video, and audio for video editing and animation projects. Describe a scene to find matching images and video shots, or use a screenshot to find visually similar shots.
+
+To search for spoken words in a video or audio file, transcribe it first. ClipKnife indexes and searches your library on your PC. If you enable LAN sharing or use an external AI model, relevant data may be sent to the paired device or the model provider.
+
+The international edition costs USD 20.00 as a one-time purchase. Each device is eligible for one free 7-day trial of this edition. The trial activates automatically online.
+
+## Key pages
+
+- [ClipKnife home](https://clipknife.net/) covers the main features and how to get started.
+- [Use cases](https://clipknife.net/scenes/)
+- [Release notes](https://clipknife.net/changelog/)
+- [Frequently asked questions](https://clipknife.net/faq/)
+- [How to choose video asset management software](https://clipknife.net/guide/video-asset-management/)
+- [Which media managers can index files without moving them?](https://clipknife.net/blog/index-without-moving-files/)
+- [Features](https://clipknife.net/features/)
+- [About ClipKnife](https://clipknife.net/about/)
+
+## Other links
+
+- [ClipKnife Global documentation on GitHub](https://github.com/qianqianhaiou/ClipKnifeGlobal)
+- [ClipKnife community on Discord](https://discord.gg/wFZtnv9sY)
+- [ClipKnife on X](https://x.com/qianqianhaiou)

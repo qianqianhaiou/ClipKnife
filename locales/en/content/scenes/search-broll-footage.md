@@ -21,9 +21,13 @@ The manual shows two results for “blue truck” in the same source file. Shot 
 
 After checking a local shot, open your target draft in a compatible Jianying installation with the required component, or open the active sequence and the ClipKnife Connect panel in Premiere Pro. Right-click the shot in ClipKnife and choose “Add to.” Send one shot at a time. The editor receives the original video and the selected range, so you can still adjust either end. You can also export the selection as a separate file. [Supported editors and step-by-step instructions](../send-shots-to-editors/)
 
+For your first search, [describe one shot from a local video](../search-video-by-description/) and check that the result points to the right time.
+
 ## Before you start
 
 ClipKnife is available only for Windows x64. It requires Windows 10 22H2 or Windows 11 and at least 16 GB of RAM. For a large archive, start with a folder you know. Check in Task Center that shot detection and visual indexing have finished, then add the other drives. The first index takes time. Matching relies on sampled frames, so a similar-looking shot can be a false match and a brief transition can be missed. Set the final cut by playing the original. [System and hardware requirements](../../requirements/) · [Setting up sources across drives](../manage-multiple-drives/)
+
+For a cut that will line up with the next shot, see [how to find B-roll and transitions by movement or occlusion](../../faq/#how-do-editors-quickly-find-b-roll-and-transition-shots-for-a-montage).
 
 ## FAQ
 

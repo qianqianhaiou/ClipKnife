@@ -44,6 +44,9 @@ function noticePage(edition, route, title, content, redirectTo = null) {
 }
 
 function transformText(text, relative, edition, facts, download, projectRoot) {
+  if (edition === 'global' && relative === 'llms.txt') {
+    return fs.readFileSync(path.join(projectRoot ?? root, 'locales/en/llms.txt'), 'utf8');
+  }
   if (edition === 'global' && relative.endsWith('.md')) text = readEnglishMarkdown(relative, projectRoot) ?? text;
   const profile = profiles[edition];
   text = text.replaceAll('https://clipknife.cn', profile.origin);
