@@ -16,7 +16,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('all canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  const nonReleasePages = 41;
+  const nonReleasePages = 42;
   const publishedReleases = Object.keys(require('./fixtures/release-dates.json'));
   assert.equal(result.pages, nonReleasePages + publishedReleases.length);
   assert.equal(result.reachable, result.pages);
@@ -87,6 +87,39 @@ test('dialogue and person guides expose the interview workflows in the reviewed 
     for (const slug of ['search-video-dialogue', 'organize-media-by-person']) {
       assert.ok(read(prefix + '/content/scenes/' + slug + '.md').includes('(../../compare/clipcatalog/)'));
     }
+  }
+});
+
+test('the subtitle answer leads the dialogue page and both editions publish the archive guide and its FAQ', () => {
+  const { profiles, transformText } = require('../scripts/build-regions.cjs');
+  const { faqEntities } = require('../scripts/build-site.cjs');
+  const facts = require('../scripts/site-facts.cjs').readFacts();
+  const guideRoute = 'guide/organize-video-archive/';
+  for (const [edition, profile] of Object.entries(profiles)) {
+    const cn = edition === 'cn';
+    const page = route => {
+      const file = route + 'index.html';
+      return transformText(read('docs/' + file), file, edition, facts, facts.globalDownloadUrl);
+    };
+    const graph = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const subtitle = cn ? '没有字幕的视频能搜台词吗？' : 'Can I search dialogue in a video without subtitles?';
+    const face = cn ? '用人脸找视频片段用什么软件？' : 'Which software can find video clips by face?';
+    const dialogue = page('scenes/search-video-dialogue/');
+    const firstLink = dialogue.match(/<nav id="docToc">\s*<a[^>]*href="#([^"]+)"[^>]*>([^<]+)<\/a>/);
+    assert.equal(firstLink[2], subtitle);
+    assert.ok(dialogue.includes(`<h2 id="${decodeURIComponent(firstLink[1])}">${subtitle}</h2>`));
+
+    const questions = graph(page('faq/')).find(item => item['@type'] === 'FAQPage').mainEntity;
+    for (const name of [subtitle, face]) assert.equal(questions.filter(item => item.name === name).length, 1, name);
+    const article = graph(page(guideRoute));
+    const section = article.find(item => item['@type'] === 'FAQPage');
+    assert.equal(section['@id'], profile.origin + '/' + guideRoute + '#faq');
+    assert.equal(article.find(item => item['@type'] === 'Article').hasPart['@id'], section['@id']);
+    const markdown = read((cn ? 'docs' : 'locales/en') + '/content/guide/organize-video-archive.md');
+    assert.equal(section.mainEntity.length, 3);
+    assert.deepEqual(section.mainEntity, faqEntities(markdown, { sectionOnly: true }));
+    assert.ok(page('').includes(`href="${guideRoute}"`));
+    assert.ok(page('guide/video-asset-management/').includes('href="../organize-video-archive/"'));
   }
 });
 

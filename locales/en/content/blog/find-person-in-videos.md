@@ -4,7 +4,9 @@
 
 ## Find an interviewee, then find their words
 
-**ClipKnife on Windows** has person indexing off by default. After you enable it and local analysis finishes, candidate groups can include photos and video shots. Name a person you recognize, merge two groups once you confirm the match, then open a shot and check its in and out points against the original. The international edition is USD 20.00 once with a seven-day full-feature trial. [Person indexing steps](../../scenes/organize-media-by-person/) · [Pricing and trial](../../download/)
+**ClipKnife for Windows** can group faces and find shots of the same person locally, without uploading the footage. The international edition costs USD 20.00 as a one-time purchase.
+
+Person indexing is off by default. After you enable it and local analysis finishes, candidate groups can include photos and video shots. Name a person you recognize, merge two groups once you confirm the match, then open a shot and check its in and out points against the original. Each device can try the software free for seven days. [Person indexing steps](../../scenes/organize-media-by-person/) · [Pricing and trial](../../download/)
 
 Suppose you need the moment an interviewee says “my first shop.” Open their person group to identify candidate interview videos. In Smart Search, select one transcribed video as the search scope, enter “my first shop” and listen to the match. The camera may show your subject listening while someone else speaks. Check the original sound and surrounding shots before using the line. If you only remember the setting, you can also run a visual query. [Search dialogue by timecode](../../scenes/search-video-dialogue/)
 

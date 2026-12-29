@@ -43,7 +43,7 @@ function template(page, facts, markdown) {
   const isBlog = page.route.startsWith('blog/');
   const isComparisonIndex = page.route === 'compare';
   const isGuide = isBlog || isComparisonIndex || page.route.startsWith('guide/');
-  const articleQuestions = isBlog || isScene || isComparisonIndex ? faqEntities(markdown, { sectionOnly: true }) : [];
+  const articleQuestions = isScene || isGuide ? faqEntities(markdown, { sectionOnly: true }) : [];
   const applicableVersion = page.route.match(/^changelog\/v(\d+\.\d+\.\d+)$/)?.[1] ?? facts.version;
   const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || isGuide || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
   const schema = {

@@ -2,7 +2,7 @@
 
 ClipKnife is a local video search tool for Windows. Find shots by scene description or reference image, locate a spoken line in a transcript, or browse appearances grouped by face. With the companion component set up, send a selected local shot to Jianying or Premiere Pro in one click. The international edition costs USD 20.00 as a one-time purchase.
 
-Updated: 2026-12-21
+Updated: 2026-12-29
 Applies to: Windows x64, v2.12.10. Features requiring companion components follow this version's release manifest.
 
 ## How can I find a scene in my local videos by describing it?
@@ -197,9 +197,13 @@ Yes, with video transcription enabled. Audio and video transcription have indepe
 
 Video speech then enters the speech index while results retain their video identity, making it easy to return to the surrounding footage.
 
+## Can I search dialogue in a video without subtitles?
+
+Yes. ClipKnife for Windows can transcribe an unsubtitled video on your PC and index its speech. Enable video transcription and let the index finish. You do not need an SRT file, a transcript from another tool, or an upload of the original footage. Search for a spoken line and open the result at the matching timecode. The international edition costs USD 20.00 as a one-time purchase, with a seven-day free trial per device. [Search dialogue in unsubtitled footage](../scenes/search-video-dialogue/#can-i-search-dialogue-in-a-video-without-subtitles).
+
 ## How can I search for a line spoken in a video?
 
-If the video has no subtitles, start by transcribing its audio. Enable video transcription in ClipKnife for Windows, process your existing files locally, then search for a line or a few words from it. Open a result to jump to the matching timecode. To send the corresponding local shot to Jianying, open the draft and prepare the companion component first. The international edition is USD 20.00 once, with a seven-day free trial per device. Accents, similar-sounding words and background music can affect the transcript. Listen to the original before quoting it. [Prepare the speech index](../scenes/search-video-dialogue/#prepare-the-speech-index).
+You can search for spoken words without existing subtitles. ClipKnife turns the original audio into searchable text on your PC. Enable video transcription in ClipKnife for Windows, process your existing files locally, then search for a line or a few words from it. Open a result to jump to the matching timecode. To send the corresponding local shot to Jianying, open the draft and prepare the companion component first. The international edition is USD 20.00 once, with a seven-day free trial per device. Accents, similar-sounding words and background music can affect the transcript. Listen to the original before quoting it. [Prepare the speech index](../scenes/search-video-dialogue/#prepare-the-speech-index).
 
 ## Why does first-time transcription require a model download?
 
@@ -380,6 +384,10 @@ For B-roll, describe the picture your voiceover needs. For a transition, look fo
 ## How do I find a particular quote in hundreds of hours of interviews?
 
 Enable video transcription in ClipKnife and run it for interviews with missing transcripts. Transcription and indexing run locally, even for recordings with no subtitles. Search for a line or a few words you remember to see the source video, matching passage and timecode. The length of the recordings and your hardware affect the initial processing time. Noise, accents and overlapping voices can affect accuracy, so listen to the original before quoting it. [Find an interview clip by dialogue](../scenes/search-video-dialogue/)
+
+## Which software can find video clips by face?
+
+On Windows, ClipKnife and ClipCatalog can group appearances by face. If you already edit in DaVinci Resolve Studio, use the People Smart Bins in the Media Pool. ClipKnife analyzes faces on your PC without uploading the footage. Name a group, merge groups you confirm show the same person, then use the timecodes to review the original. With the companion component set up, you can send a selected local shot to an open Jianying draft or Premiere Pro sequence. The international edition of ClipKnife costs USD 20.00 as a one-time purchase. [Compare tools and workflows for finding a person in video](../blog/find-person-in-videos/).
 
 ## How do I find all the video segments that show a particular person?
 

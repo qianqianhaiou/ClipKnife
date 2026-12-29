@@ -13,7 +13,7 @@
     "title": "素刀常见问题 FAQ — 价格、7 天试用、激活、配置、搜索与隐私",
     "description": "素刀（ClipKnife）常见问题解答：国内买断价格与 7 天免费试用、自动激活与许可、Windows 配置要求、素材索引与搜索无结果排查、转写与组件安装、局域网共享和数据传输隐私边界，按功能核对兼容条件。",
     "source": "docs/content/faq.md",
-    "reviewedAt": "2026-12-21"
+    "reviewedAt": "2026-12-29"
   },
   {
     "route": "features",
@@ -39,7 +39,16 @@
     "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀",
     "description": "按剪辑工程内查找、跨硬盘找旧镜头、团队 NAS 审片三种任务比较视频素材管理软件。逐项查看能搜什么、结果定位到文件还是片段，以及索引、插件、套餐和授权条件。",
     "source": "docs/content/guide/video-asset-management.md",
-    "reviewedAt": "2026-12-15"
+    "reviewedAt": "2026-12-29"
+  },
+  {
+    "route": "guide/organize-video-archive",
+    "englishUrl": "https://clipknife.net/guide/organize-video-archive/",
+    "label": "视频素材整理归档",
+    "title": "视频素材太多怎么整理归档？个人博主的本地素材管理方法",
+    "description": "用一次夜市拍摄演示个人博主如何划分在用、待整理和冷归档，按日期与版本命名文件，验证 3-2-1 备份，再用标签、画面与台词找回镜头。",
+    "source": "docs/content/guide/organize-video-archive.md",
+    "reviewedAt": "2026-12-29"
   },
   {
     "route": "blog/index-without-moving-files",
@@ -71,7 +80,7 @@
     "title": "怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点",
     "description": "在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。",
     "source": "docs/content/blog/find-person-in-videos.md",
-    "reviewedAt": "2026-12-15"
+    "reviewedAt": "2026-12-29"
   },
   {
     "route": "download",
@@ -200,7 +209,7 @@
     "title": "台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索",
     "description": "用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。",
     "source": "docs/content/scenes/search-video-dialogue.md",
-    "reviewedAt": "2026-12-21"
+    "reviewedAt": "2026-12-29"
   },
   {
     "route": "scenes/find-similar-images",

@@ -1,6 +1,8 @@
 # How do I find a video clip when I remember one line of dialogue?
 
-ClipKnife can find dialogue in footage that has no subtitles. It transcribes speech on your computer, so you can start with the original recording without uploading it or providing a subtitle file. Once transcription and indexing finish, enter the words you remember. Open a matching clip at its start and end timecodes to hear the line in context.
+## Can I search dialogue in a video without subtitles?
+
+Yes. ClipKnife transcribes the original audio on your PC. You can start with an unsubtitled video without preparing a subtitle file or exporting a transcript. Enable video transcription and process any missing transcripts for existing footage. Once indexing finishes, search for a line or a few words from it. Open a match to hear the original in context at the indicated timecodes.
 
 ## When to search by dialogue
 

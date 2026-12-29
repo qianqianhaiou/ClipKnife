@@ -8,6 +8,8 @@ The desktop app runs only on 64-bit Windows. Large libraries take time to index 
 
 Video asset management software helps you organize footage and find it again for another edit. Start with two questions. Is the footage already in one editing project, spread across drives, or shared on a team NAS? Do you need the original file or the few seconds when something happens?
 
+If you are sorting years of footage, start with one delivered project. Decide what to keep, how to name it and how to check that a backup will reopen. [How to organize and archive footage as a solo creator](../organize-video-archive/)
+
 ## Start with the editing job
 
 - **Search one project.** If the footage is already in Premiere, try its Search panel for visuals or transcribed dialogue. If you are editing an interview in Jianying, generate captions in the draft to review a line against the audio.
