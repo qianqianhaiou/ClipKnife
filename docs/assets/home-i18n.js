@@ -319,6 +319,8 @@
     'Billfish 官网展示图像内容搜索与以图搜图，但交付版本与使用条件未提及，查看说明': 'Billfish’s website shows image content search and image-based search, without specifying availability or requirements. Read the details.',
     '查看对比详情与来源': 'View comparison details and sources',
     '视频素材管理软件怎么选？': 'How to choose video asset management software',
+    '7 款本地视频搜索软件横评': 'Compare seven local video search tools',
+    'guide/best-local-video-search-software-2026/': '/best-local-video-search-software/',
     '视频素材整理归档指南': 'How to organize and archive footage',
     '哪些工具可以原地索引？': 'Which tools index files in place?',
     '素刀作者微信二维码': 'WeChat QR code for the ClipKnife author',

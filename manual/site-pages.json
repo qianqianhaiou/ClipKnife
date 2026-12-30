@@ -36,7 +36,7 @@
   {
     "route": "guide/video-asset-management",
     "label": "视频素材管理软件选型",
-    "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀",
+    "title": "视频素材管理软件怎么选？剪辑工程、跨硬盘检索与 NAS 审片指南 — 素刀（2026）",
     "description": "按剪辑工程内查找、跨硬盘找旧镜头、团队 NAS 审片三种任务比较视频素材管理软件。逐项查看能搜什么、结果定位到文件还是片段，以及索引、插件、套餐和授权条件。",
     "source": "docs/content/guide/video-asset-management.md",
     "reviewedAt": "2026-12-29"
@@ -45,7 +45,7 @@
     "route": "guide/organize-video-archive",
     "englishUrl": "https://clipknife.net/guide/organize-video-archive/",
     "label": "视频素材整理归档",
-    "title": "视频素材太多怎么整理归档？个人博主的本地素材管理方法",
+    "title": "视频素材太多怎么整理归档？个人博主的本地素材管理方法（2026）",
     "description": "用一次夜市拍摄演示个人博主如何划分在用、待整理和冷归档，按日期与版本命名文件，验证 3-2-1 备份，再用标签、画面与台词找回镜头。",
     "source": "docs/content/guide/organize-video-archive.md",
     "reviewedAt": "2026-12-29"
@@ -53,7 +53,7 @@
   {
     "route": "blog/index-without-moving-files",
     "label": "素材不搬家",
-    "title": "素材不搬家：原地索引的素材管理软件有哪些？ — 素刀",
+    "title": "素材不搬家：原地索引的素材管理软件有哪些？ — 素刀（2026）",
     "description": "比较八款素材管理工具的原地索引、引用模式与导入复制方式，了解磁盘占用、原文件改名后的处理，以及移动硬盘拔掉后还能查到哪些素材、分镜和时间码。",
     "source": "docs/content/blog/index-without-moving-files.md",
     "reviewedAt": "2026-12-05"
@@ -64,12 +64,12 @@
     "title": "2026 视频素材管理软件对比大全：素刀 vs Eagle/ClipSeek/ClipCatalog/飞牛 Seek/Focus",
     "description": "主流视频素材管理工具横向对比：画面语义检索、台词检索、人脸归组、剪辑联动、价格一览。素刀、Eagle、ClipSeek、ClipCatalog、飞牛 Seek、Focus 各自适合谁，按平台、素材量和工作流选。",
     "source": "docs/content/compare/index.md",
-    "reviewedAt": "2026-12-08"
+    "reviewedAt": "2026-12-30"
   },
   {
     "route": "blog/multi-drive-video-library",
     "label": "多硬盘视频素材管理",
-    "title": "素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点",
+    "title": "素材散在多块移动硬盘怎么统一搜索？原地索引方案盘点（2026）",
     "description": "多块移动硬盘/NAS 里的视频素材统一管理和搜索：原地索引（不复制原文件）的工具方案和工作流，含素刀、Fast Video Cataloger、ClipCatalog 的差异。",
     "source": "docs/content/blog/multi-drive-video-library.md",
     "reviewedAt": "2026-12-08"
@@ -77,7 +77,7 @@
   {
     "route": "blog/find-person-in-videos",
     "label": "本地视频人脸搜索",
-    "title": "怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点",
+    "title": "怎么按人脸找到视频里的某个人？本地人脸搜索工具盘点（2026）",
     "description": "在本地视频库里按人脸找某人的出镜片段和时间码。对比素刀、ClipCatalog、达芬奇、Jumper 等工具，了解参考照片、人物归组、漏检和隐私边界。",
     "source": "docs/content/blog/find-person-in-videos.md",
     "reviewedAt": "2026-12-29"
@@ -173,7 +173,7 @@
   {
     "route": "scenes",
     "label": "使用场景",
-    "title": "素刀使用场景 — 从找回素材到交给剪辑软件",
+    "title": "素刀使用场景 — 从找回素材到交给剪辑软件（2026）",
     "description": "按实际任务了解素刀：用参考图找视频镜头和相似图片、按画面或台词搜索片段、管理多块硬盘、共享局域网素材、整理人物与发送片段到剪辑软件。",
     "source": "docs/content/scenes/index.md",
     "reviewedAt": "2026-12-30"
@@ -182,7 +182,7 @@
     "route": "scenes/search-video-by-description",
     "englishUrl": "https://clipknife.net/scenes/search-video-by-description/",
     "label": "按文字描述找镜头",
-    "title": "用文字描述检索本地视频里的画面",
+    "title": "用文字描述检索本地视频里的画面（2026）",
     "description": "在 Windows 上用文字描述检索本地视频里的画面。了解分镜代表帧如何匹配描述、怎样核对原片起止时间码，以及如何将选中的镜头送入剪映或 Premiere Pro。",
     "source": "docs/content/scenes/search-video-by-description.md",
     "reviewedAt": "2026-12-21"
@@ -190,7 +190,7 @@
   {
     "route": "scenes/search-broll-footage",
     "label": "混剪 B-roll 检索",
-    "title": "混剪 B-roll 素材怎么找？按画面搜镜头直接进时间线 — 素刀",
+    "title": "混剪 B-roll 素材怎么找？按画面搜镜头直接进时间线 — 素刀（2026）",
     "description": "混剪、二创、Vlog 的 B-roll 素材检索：素刀对本地视频分镜建索引，按画面描述或参考图找镜头，带起止时间码，可直接送进剪映或 Premiere Pro 时间线。",
     "source": "docs/content/scenes/search-broll-footage.md",
     "reviewedAt": "2026-12-21"
@@ -198,7 +198,7 @@
   {
     "route": "scenes/aerial-footage",
     "label": "航拍素材检索",
-    "title": "无人机航拍素材怎么管理和检索？按画面找航拍镜头 — 素刀",
+    "title": "无人机航拍素材怎么管理和检索？按画面找航拍镜头 — 素刀（2026）",
     "description": "航拍素材的整理与检索：素刀对无人机视频自动分镜建索引，按画面描述或参考图找航拍镜头，带起止时间码，支持多硬盘/NAS 素材源，可直接送进剪映或 PR。",
     "source": "docs/content/scenes/aerial-footage.md",
     "reviewedAt": "2026-12-08"
@@ -206,7 +206,7 @@
   {
     "route": "scenes/search-video-dialogue",
     "label": "搜索说话内容",
-    "title": "台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索",
+    "title": "台词检索怎么用：搜视频里说过的话，定位到片段 — 素刀语音检索（2026）",
     "description": "用台词找视频片段：素刀对本地视频做语音转写（无需已有字幕文件），之后直接搜说过的话，返回片段和起止时间码。适合采访、会议录像、纪录片素材。",
     "source": "docs/content/scenes/search-video-dialogue.md",
     "reviewedAt": "2026-12-29"
@@ -214,7 +214,7 @@
   {
     "route": "scenes/find-similar-images",
     "label": "以图搜视频与相似图片",
-    "title": "以图搜视频怎么用：用一张参考图找出视频里的相似镜头 — 素刀以图搜图",
+    "title": "以图搜视频怎么用：用一张参考图找出视频里的相似镜头 — 素刀以图搜图（2026）",
     "description": "用一张参考图或截图，在本地视频库里找出画面相似的镜头，返回分镜和起止时间码。介绍以图搜视频的操作步骤、为什么有时找不到预期画面，以及与查重、图片搜索的区别。",
     "source": "docs/content/scenes/find-similar-images.md",
     "reviewedAt": "2026-12-21"
@@ -222,7 +222,7 @@
   {
     "route": "scenes/manage-multiple-drives",
     "label": "管理多块硬盘",
-    "title": "如何管理分散在多块硬盘和移动硬盘的素材 — 素刀素材源",
+    "title": "如何管理分散在多块硬盘和移动硬盘的素材 — 素刀素材源（2026）",
     "description": "将不同盘符、文件夹与外接硬盘作为素材源统一检索。区分原始素材、应用数据和分组，说明扫描、断盘、路径恢复、一次性导入与移除边界。",
     "source": "docs/content/scenes/manage-multiple-drives.md",
     "reviewedAt": "2026-12-08"
@@ -230,7 +230,7 @@
   {
     "route": "scenes/share-media-on-lan",
     "label": "局域网共享素材",
-    "title": "如何在局域网共享和搜索素材 — 素刀 Windows 主机",
+    "title": "如何在局域网共享和搜索素材 — 素刀 Windows 主机（2026）",
     "description": "在可信局域网内通过 Windows 主机发布素材库，让已配对设备搜索和按需取用。说明 NAS 路径、权限、HTTP 明文、查询传输和下载副本边界。",
     "source": "docs/content/scenes/share-media-on-lan.md",
     "reviewedAt": "2026-11-16"
@@ -238,7 +238,7 @@
   {
     "route": "scenes/send-shots-to-editors",
     "label": "发送素材到剪辑软件",
-    "title": "如何将找到的素材发送到剪映或 Premiere — 素刀",
+    "title": "如何将找到的素材发送到剪映或 Premiere — 素刀（2026）",
     "description": "从素刀找到候选分镜或素材后，送到剪映或 Premiere 的目标时间线。核对草稿服务、素刀连接插件、已验证版本、片段范围和失败处理。",
     "source": "docs/content/scenes/send-shots-to-editors.md",
     "reviewedAt": "2026-12-06"
@@ -246,7 +246,7 @@
   {
     "route": "scenes/organize-media-by-person",
     "label": "按人物整理素材",
-    "title": "如何按人物和人脸识别整理本地图片与视频 — 素刀人物索引",
+    "title": "如何按人物和人脸识别整理本地图片与视频 — 素刀人物索引（2026）",
     "description": "素刀对本地图片与视频做人脸聚类归组，全程在本机处理，无需上传原片。按人搜索出镜片段，用分镜时间码回看原视频，适合采访、活动和纪实素材的按人整理。",
     "source": "docs/content/scenes/organize-media-by-person.md",
     "reviewedAt": "2026-12-08"
@@ -361,6 +361,33 @@
     "title": "素刀 ClipKnife v2.12.12 更新日志",
     "description": "素刀（ClipKnife）v2.12.12 于 2026-12-30 发布。新增全网素材搜索和组件下载备用通道，优化 Windows 组件安装。视频索引改为分批异步处理，缩短索引时间。本页提供 Windows 版下载入口与升级步骤。",
     "source": "docs/content/changelog/v2.12.12.md",
+    "reviewedAt": "2026-12-30"
+  },
+  {
+    "route": "scenes/for-self-media",
+    "englishUrl": "https://clipknife.net/scenes/for-self-media/",
+    "label": "自媒体博主素材工作流",
+    "title": "自媒体博主怎么管理视频素材？从拍摄到成片的本地素材工作流（2026）",
+    "description": "从拍摄当天的去重挑选开始，按项目命名、给空镜记时间码、建立画面与台词索引，再用同一份选段表完成多个平台的交付。",
+    "source": "docs/content/scenes/for-self-media.md",
+    "reviewedAt": "2026-12-30"
+  },
+  {
+    "route": "scenes/for-video-editors",
+    "englishUrl": "https://clipknife.net/scenes/for-video-editors/",
+    "label": "剪辑师找回素材",
+    "title": "剪辑师怎么快速找回素材？采访、混剪、航拍三个高频场景（2026）",
+    "description": "剪辑师按原话找同期声、按景别和运动方向补转场、用飞行记录找航拍，再按原片时间码把选中的本地分镜交给剪映或 Premiere Pro。",
+    "source": "docs/content/scenes/for-video-editors.md",
+    "reviewedAt": "2026-12-30"
+  },
+  {
+    "route": "guide/best-local-video-search-software-2026",
+    "englishUrl": "https://clipknife.net/best-local-video-search-software/",
+    "label": "七款本地视频搜索工具",
+    "title": "2026 本地视频素材搜索软件怎么选？7 款横评（Windows/Mac）",
+    "description": "以导演口述的画面和采访原话为例，按本地处理、素材索引、剪辑交接和价格比较七款 Windows 与 Mac 视频搜索工具，逐项列出适用条件和短板。",
+    "source": "docs/content/guide/best-local-video-search-software-2026.md",
     "reviewedAt": "2026-12-30"
   }
 ]

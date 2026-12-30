@@ -5,6 +5,8 @@ const { createHash } = require('node:crypto');
 const { readFacts, pricingForEdition } = require('./site-facts.cjs');
 const { renderEnglish } = require('./render-language.cjs');
 const { readEnglishMarkdown } = require('./document-language.cjs');
+const { template, normalizeAssets } = require('./build-site.cjs');
+const { renderDocument } = require('./prerender-docs.cjs');
 
 const root = path.resolve(__dirname, '..');
 const profiles = Object.freeze({
@@ -102,6 +104,42 @@ function transformText(text, relative, edition, facts, download, projectRoot) {
   return edition === 'global' ? renderEnglish(text, relative, projectRoot) : text;
 }
 
+function writeEnglishPages(projectRoot, output, facts, download, aliases) {
+  const locale = path.join(projectRoot, 'locales/en');
+  const pages = JSON.parse(fs.readFileSync(path.join(locale, 'pages.json'), 'utf8'));
+  const dimensions = JSON.parse(fs.readFileSync(path.join(output, 'assets/image-dimensions.json'), 'utf8'));
+  const origin = profiles.global.origin;
+  const globalFacts = { ...facts, siteUrl: origin, repositoryUrl: 'https://github.com/qianqianhaiou/ClipKnifeGlobal' };
+  const entries = [];
+  const validRoute = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
+  for (const page of pages) {
+    if (!validRoute.test(page.route) || !/^content\/(?:guide|use-cases)\/[a-z0-9-]+\.md$/.test(page.source)
+      || (page.domesticRoute && !validRoute.test(page.domesticRoute))) throw new Error('Invalid international page path');
+    const file = `${page.route}/index.html`;
+    const target = path.join(output, file);
+    if (fs.existsSync(target)) throw new Error(`Duplicate international route: ${page.route}`);
+    const url = `${origin}/${page.route}/`;
+    const document = { ...page, source: 'docs/' + page.source };
+    if (page.domesticRoute) {
+      document.chineseUrl = `${profiles.cn.origin}/${page.domesticRoute}/`;
+      document.englishUrl = url;
+      const mirror = path.join(output, page.domesticRoute, 'index.html');
+      const destination = `/${page.route}/`;
+      fs.writeFileSync(mirror, noticePage('global', page.domesticRoute, page.label, `<p><a href="${destination}">${escape(page.label)}</a></p>`, destination));
+      aliases.push(`${origin}/${page.domesticRoute}/`);
+    }
+    const markdown = fs.readFileSync(path.join(locale, page.source), 'utf8');
+    fs.mkdirSync(path.dirname(path.join(output, page.source)), { recursive: true });
+    fs.writeFileSync(path.join(output, page.source), markdown);
+    const shell = template(document, globalFacts, markdown, { english: true });
+    const rendered = renderDocument(shell, markdown, url, { language: 'en' });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, transformText(normalizeAssets(rendered, 'docs/' + file, dimensions), file, 'global', facts, download, projectRoot));
+    entries.push(`  <url><loc>${url}</loc><lastmod>${page.reviewedAt}</lastmod></url>`);
+  }
+  return entries.join('\n') + '\n';
+}
+
 function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = false } = {}) {
   if (!Object.hasOwn(profiles, edition)) throw new Error('Edition must be cn or global');
   if (upload && edition !== 'global') throw new Error('Upload output is only available for the global edition');
@@ -146,8 +184,9 @@ function buildRegion(edition, { projectRoot = root, globalDownloadUrl, upload = 
     aliases.push(`${profiles[edition].origin}/${route}/`);
   }
   const sitemap = path.join(output, 'sitemap.xml');
+  const englishEntries = edition === 'global' ? writeEnglishPages(projectRoot, output, facts, download, aliases) : '';
   fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf8').replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g,
-    (entry, url) => aliases.includes(url) ? '' : entry));
+    (entry, url) => aliases.includes(url) ? '' : entry).replace('</urlset>', englishEntries + '</urlset>'));
   if (edition === 'global') {
     const content = download
       ? `<p>Windows x64 · Version ${facts.version}</p><p>Use this edition with licenses purchased on clipknife.net.</p><a class="button-primary" href="${escape(download)}">Download ClipKnife Global</a>`

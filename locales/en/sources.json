@@ -3,7 +3,7 @@
   "content/faq.md": "db5f12baa2422435f091881ced392503343ed9ce8ff85b839f08cf06a513b186",
   "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "f8c7d41cc9e5888ac2fb56679e7830beac5099f2c58a67add8c109477d49b627",
-  "content/scenes/index.md": "a4e9caf53fa5e6b240de3f451167f5ecae42bdc0f6859d5f7a8252fb1cd97a57",
+  "content/scenes/index.md": "66d918f125a39a8f9f5fae972a54fa65dc1d3f02e0e7e7f68e9a320781f38571",
   "content/scenes/manage-multiple-drives.md": "f200810c4baf1b0e0df1e31828af447c76cbaef97abe98f21f1e3d1c476871b7",
   "content/scenes/organize-media-by-person.md": "116083731f06e84e03d5b784147e4ac836478794a6b07d6d9650e3d9c3b041c3",
   "content/scenes/search-broll-footage.md": "6d60c51c220fe8574a7a431d1f0951b3c42b1e8e673c36d1a8835797fc92da53",
@@ -47,7 +47,7 @@
   "content/guide/video-asset-management.md": "3e8bf65038661674feea35afb1ae39898029bb7b39dc21c470bfd1936149add7",
   "content/blog/index-without-moving-files.md": "5b556c289c5b91cfd9d9ede4d01ad9a799b51c3853f0d8a33f315741f0cb5949",
   "content/changelog/v2.12.4.md": "5f090f74390c761b677996bb7650d0e2619122776238aa8802e2c1f04e422a6b",
-  "content/compare/index.md": "872a83e27035d3f2cafa288524a70186599859d56c7a74f8617764d3511084ef",
+  "content/compare/index.md": "ec77827a1ebcd4f0623ccd0153b3e6c3bf8a3df5c10a3bc943570e309febac73",
   "content/blog/multi-drive-video-library.md": "f90f2af5279f7256e11874eac360c96b72ece4f6d1e08e2f3fdac8810e05815f",
   "content/blog/find-person-in-videos.md": "ed8fcfc43a4c53fc12fabc2766b7d3e9c6fc82d337ffd7c7630a2a0eed037cd8",
   "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60",
@@ -59,5 +59,8 @@
   "content/changelog/v2.12.10.md": "2d26f8864eabca8c3d098c7d0861879955fae225a2809695321f6d97a69334ca",
   "content/scenes/search-video-by-description.md": "0d41fc062a24598abf00285e7bfaba1667ae5c825a5ccb5f978d686458cd36da",
   "content/guide/organize-video-archive.md": "d4921eee1592920507790bc2ea45520cf96fd7d4bc60abbe8bc3e9dc9482ec85",
-  "content/changelog/v2.12.12.md": "d490e198f3ecf13bfbea6568bf186fa00d8bd9c11845b7f8577d1c46da2755ba"
+  "content/changelog/v2.12.12.md": "d490e198f3ecf13bfbea6568bf186fa00d8bd9c11845b7f8577d1c46da2755ba",
+  "content/scenes/for-self-media.md": "bebe605292f4e12b4ddc73dfb7ba9706703ad85e6f933d7b39aa11f98f400653",
+  "content/scenes/for-video-editors.md": "c1684e74c5866ad27c0978adc7edd681060b5a95244c082a09c643aab8ceec92",
+  "content/guide/best-local-video-search-software-2026.md": "68181dad7c0f945af9a43ac31ec2fa01acf3aa100ae68857944426845c79ed32"
 }

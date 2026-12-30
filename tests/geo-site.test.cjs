@@ -16,7 +16,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('all canonical pages, including bilingual policies, are reachable and their local links, anchors and schema resolve', () => {
   const result = check();
-  const nonReleasePages = 42;
+  const nonReleasePages = 49;
   const publishedReleases = Object.keys(require('./fixtures/release-dates.json'));
   assert.equal(result.pages, nonReleasePages + publishedReleases.length);
   assert.equal(result.reachable, result.pages);
@@ -156,6 +156,32 @@ for (const [slug, relatedScenes] of [
     for (const target of relatedScenes.map(scene => '../' + scene + '/')) {
       assert.ok(html.includes('href="' + target + '"'), target);
     }
+  }
+});
+
+test('both audience workflows keep the product in one section and the guide compares seven identified tools', () => {
+  const { faqEntities } = require('../scripts/build-site.cjs');
+  const tools = ['ClipKnife', 'ClipCatalog', 'FrameQuery', 'Fast Video Cataloger', 'Frame-Find', 'ClipSeek', 'VideoSeek'];
+  for (const prefix of ['docs/content/', 'locales/en/content/']) {
+    const price = prefix.startsWith('docs/') ? '66 元' : 'USD 20.00';
+    for (const slug of ['for-self-media', 'for-video-editors']) {
+      const markdown = read(prefix + 'scenes/' + slug + '.md');
+      const branded = markdown.split(/^## /m).filter(section => section.includes('ClipKnife'));
+      assert.equal(branded.length, 1, slug);
+      assert.ok(branded[0].includes(price), slug);
+      assert.equal(faqEntities(markdown, { sectionOnly: true }).length, 3);
+      assert.match(renderMarkdown(markdown).html, /<table\b/);
+    }
+    const guide = read(prefix + 'guide/best-local-video-search-software-2026.md');
+    const sections = guide.split(/^## FAQ$/m)[0].split(/^### /m).slice(1);
+    assert.equal(sections.length, tools.length);
+    for (const name of tools) {
+      const section = sections.find(body => body.split('\n', 1)[0].includes(name));
+      assert.ok(section, name);
+      if (name === 'ClipKnife') assert.ok(section.includes(price));
+      else assert.match(section, /\]\(https:\/\//);
+    }
+    assert.equal(faqEntities(guide, { sectionOnly: true }).length, 3);
   }
 });
 

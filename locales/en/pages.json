@@ -1,0 +1,28 @@
+[
+  {
+    "route": "best-local-video-search-software",
+    "section": "guide",
+    "source": "content/guide/best-local-video-search-software-2026.md",
+    "domesticRoute": "guide/best-local-video-search-software-2026",
+    "label": "Seven local video search tools",
+    "title": "Best Local Video Search Software for Windows and Mac in 2026 | ClipKnife",
+    "description": "Compare seven Windows and Mac video search tools by local processing, indexing, editor handoff and pricing, with practical limits and vendor references.",
+    "reviewedAt": "2026-12-30"
+  },
+  {
+    "route": "use-cases/search-videos-by-spoken-words",
+    "source": "content/use-cases/search-videos-by-spoken-words.md",
+    "label": "Find a spoken line",
+    "title": "Search Videos by Spoken Words Without Subtitles | ClipKnife (2026)",
+    "description": "Find a remembered interview line in local footage, review the matching timecode and hand the approved quote to a Jianying or Premiere Pro edit.",
+    "reviewedAt": "2026-12-30"
+  },
+  {
+    "route": "use-cases/organize-footage-across-drives",
+    "source": "content/use-cases/organize-footage-across-drives.md",
+    "label": "Organize footage across drives",
+    "title": "Organize and Find Footage Across Drives | ClipKnife (2026)",
+    "description": "Register existing shoot folders, identify offline drives, reconnect the right original for editing and check that your footage archive can be restored.",
+    "reviewedAt": "2026-12-30"
+  }
+]

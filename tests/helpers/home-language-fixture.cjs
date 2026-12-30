@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'docs/assets/home-i18n.js'), 'utf8');
-const decode = value => value.replace(/&(?:amp|quot|apos|lt|gt|copy|nbsp);/g, entity => ({
-  '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>', '&copy;': '©', '&nbsp;': '\u00a0',
+const decode = value => value.replace(/&(?:amp|quot|apos|#39|lt|gt|copy|nbsp);/g, entity => ({
+  '&amp;': '&', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&lt;': '<', '&gt;': '>', '&copy;': '©', '&nbsp;': '\u00a0',
 })[entity]);
 
 // A small DOM double for the APIs used by home-i18n, populated from the actual HTML.

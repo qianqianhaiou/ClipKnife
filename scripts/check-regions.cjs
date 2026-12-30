@@ -7,6 +7,7 @@ const { profiles, transformText } = require('./build-regions.cjs');
 const { renderEnglish } = require('./render-language.cjs');
 const { isDocumentSource } = require('./document-language.cjs');
 const root = path.resolve(__dirname, '..');
+const englishPages = require('../locales/en/pages.json');
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length && args[0] !== '--upload')) throw new Error('Usage: node scripts/check-regions.cjs [--upload]');
 const targets = args[0] === '--upload'
@@ -21,6 +22,11 @@ for (const [edition, directory] of targets) {
   const facts = { ...sourceFacts, siteUrl: profiles[edition].origin, pricing: pricingForEdition(sourceFacts, edition) };
   console.log(directory, check(root, { docs, facts }));
   if (edition === 'global') {
+    for (const page of englishPages) {
+      const markdown = fs.readFileSync(path.join(root, 'locales/en', page.source), 'utf8');
+      const html = fs.readFileSync(path.join(docs, page.route, 'index.html'), 'utf8');
+      if (fs.readFileSync(path.join(docs, page.source), 'utf8') !== markdown || !html.includes(`<title>${page.title}</title>`)) throw new Error(`Stale international page: ${page.route}`);
+    }
     for (const name of fs.readdirSync(path.join(root, 'docs/content'), { recursive: true })
       .map(name => 'content/' + name.replace(/\\/g, '/')).filter(isDocumentSource)) {
       const expected = transformText(fs.readFileSync(path.join(root, 'docs', name), 'utf8'), name, edition, facts, facts.globalDownloadUrl);
@@ -39,7 +45,8 @@ for (const [edition, directory] of targets) {
     if (/data-(?:home|purchase)-language|aria-label="Language \/ 语言"/.test(html)) throw new Error(`Retired language switch: ${name}`);
     const other = profiles[edition].other;
     const switches = [...html.matchAll(/<a\b[^>]*\bdata-site-switch\b[^>]*>/g)];
-    const sourceHasSwitch = fs.readFileSync(path.join(root, 'docs', name), 'utf8').includes('data-site-switch');
+    const nativeEnglish = edition === 'global' && englishPages.some(page => `${page.route}/index.html` === name.replace(/\\/g, '/'));
+    const sourceHasSwitch = !nativeEnglish && fs.readFileSync(path.join(root, 'docs', name), 'utf8').includes('data-site-switch');
     const requiresSwitch = edition === 'cn' || sourceHasSwitch;
     if ((requiresSwitch && !switches.length) || switches.some(([tag]) => !tag.includes(`href="${profiles[other].origin}/?edition=${other}"`))) throw new Error(`Incorrect site destination: ${name}`);
     if (edition === 'global' && html.includes('class="region-notice"')) throw new Error(`International notice banner must not be rendered: ${name}`);

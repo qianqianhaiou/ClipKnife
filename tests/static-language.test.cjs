@@ -75,6 +75,40 @@ for (const [edition, profile] of Object.entries(profiles)) {
       }
     }
   });
+
+  test(`${edition}: the four vendor comparisons cite each table cell and publish the visible answers as FAQ data`, () => {
+    const page = route => fixture({
+      htmlSource: transformText(read('docs/' + route + 'index.html'), route + 'index.html', edition, facts, facts.globalDownloadUrl),
+      runScripts: false,
+    }).document;
+    const home = page('');
+    const hub = page('compare/');
+    for (const slug of ['framequery', 'fast-video-cataloger', 'kyno', 'daminion']) {
+      const route = 'compare/' + slug + '/';
+      assert.ok(home.querySelector(`a[href="${route}"]`), route);
+      assert.ok(hub.querySelector(`a[href="${slug}/"]`), route);
+      const doc = page(route);
+      const url = profile.origin + '/' + route;
+      assert.equal(doc.querySelector('link[rel="canonical"]').getAttribute('href'), url);
+      assert.match(doc.querySelector('title').textContent, /2026/);
+      assert.equal(doc.querySelectorAll('table').length, 1);
+      assert.equal(doc.querySelectorAll('th[scope="row"]').length, 6);
+      const cells = doc.querySelectorAll('td');
+      assert.equal(cells.length, 12);
+      for (const cell of cells) {
+        const reference = cell.childNodes.find(node => node.tagName === 'a').getAttribute('href');
+        assert.match(reference, /^#source-\d+$/);
+        assert.ok(doc.getElementById(reference.slice(1)).querySelector('a').getAttribute('href'));
+      }
+      const questions = doc.querySelectorAll('details').map(detail => ['summary', 'p'].map(tag =>
+        detail.childNodes.find(node => node.tagName === tag).textContent));
+      const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+      const faq = graph.find(item => item['@type'] === 'FAQPage');
+      assert.equal(faq['@id'], url + '#faq');
+      assert.equal(questions.length, 3);
+      assert.deepEqual(faq.mainEntity.map(item => [item.name, item.acceptedAnswer.text]), questions);
+    }
+  });
 }
 
 for (const route of routes) {
@@ -141,6 +175,7 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'clipknife-static-language-'));
   t.after(() => fs.rmSync(project, { recursive: true, force: true }));
   const files = ['manual/site-facts.json', 'docs/sitemap.xml', 'docs/llms.txt', 'locales/en/llms.txt', ...routes.map(route => 'docs/' + route),
+    'locales/en/pages.json', ...require('../locales/en/pages.json').map(page => 'locales/en/' + page.source),
     ...documentSources.flatMap(source => ['docs/' + source, 'locales/en/' + source]), 'locales/en/sources.json',
     'docs/assets/docs.js', 'docs/assets/image-dimensions.json',
     'docs/assets/site-region.js', 'docs/assets/home-i18n.js', 'docs/assets/purchase-i18n.js', 'docs/assets/purchase.js', 'docs/assets/purchase-core.js', 'docs/assets/demo/entry.js',
@@ -187,6 +222,34 @@ test('actual regional builds deliver fixed-language HTML with content-versioned 
       } else assert.equal(markdown, read('docs/' + source), 'Domestic content remains unchanged');
     }
     const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+    const sitemap = fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
+    const guideRoute = 'guide/best-local-video-search-software-2026/';
+    const rankedRoute = 'best-local-video-search-software/';
+    const nativeRoutes = [rankedRoute, 'use-cases/search-videos-by-spoken-words/', 'use-cases/organize-footage-across-drives/'];
+    const profileUrl = route => profiles[edition].origin + '/' + route;
+    for (const route of nativeRoutes) {
+      const file = path.join(output, route, 'index.html');
+      assert.equal(fs.existsSync(file), edition === 'global', route);
+      const url = profileUrl(route);
+      assert.equal(sitemap.includes('<loc>' + url + '</loc>'), edition === 'global', route);
+      if (edition === 'cn') continue;
+      const doc = fixture({ htmlSource: fs.readFileSync(file, 'utf8'), runScripts: false }).document;
+      assert.equal(doc.querySelector('link[rel="canonical"]').getAttribute('href'), url);
+      const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+      const faq = graph.find(item => item['@type'] === 'FAQPage');
+      assert.equal(faq['@id'], url + '#faq');
+      assert.equal(faq.mainEntity.length, 3);
+      assert.equal(faq.inLanguage, 'en');
+    }
+    assert.equal(sitemap.includes('<loc>' + profileUrl(guideRoute) + '</loc>'), edition === 'cn');
+    const guide = fs.readFileSync(path.join(output, guideRoute, 'index.html'), 'utf8');
+    if (edition === 'global') {
+      assert.ok(guide.includes(`content="0;url=/${rankedRoute}"`));
+      assert.ok(home.includes(`href="/${rankedRoute}"`));
+    } else {
+      assert.ok(guide.includes(`hreflang="en" href="${profiles.global.origin}/${rankedRoute}"`));
+      assert.ok(home.includes(`href="${guideRoute}"`));
+    }
     assert.match(home, new RegExp(`data-home-contact="${edition}"`));
     assert.doesNotMatch(home, edition === 'global' ? /wechat|微信/ : /discord\.gg|x\.com\/qianqianhaiou/);
     for (const [, asset] of home.matchAll(/(?:src|href)="(assets\/screenshots\/[^"\s]+)"/g)) {

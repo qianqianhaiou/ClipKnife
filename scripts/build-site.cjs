@@ -28,23 +28,25 @@ function faqEntities(markdown, { sectionOnly = false } = {}) {
       '@type': 'Answer', text: plain(match[2]).replace(/\s+/g, ' ').trim(),
     } }));
 }
-function template(page, facts, markdown) {
+function template(page, facts, markdown, { english = false } = {}) {
   const prefix = '../'.repeat(page.route.split('/').length);
   const url = `${facts.siteUrl}/${page.route}/`;
   const policy = page.route.match(/^(terms|refund|privacy|acceptable-use)(?:\/en)?$/)?.[1];
   const englishAlternate = policy ? `${facts.siteUrl}/${policy}/en/` : page.englishUrl;
-  const en = Boolean(policy && page.route.endsWith('/en'));
+  const en = english || Boolean(policy && page.route.endsWith('/en'));
   const language = en ? 'en' : 'zh-CN';
   const labels = { '首页': 'Home', '使用场景': 'Use cases', '使用手册': 'User manual', '常见问题': 'FAQ', '更新日志': 'Changelog', '下载': 'Download' };
   const label = (text) => en ? labels[text] : text;
   const title = renderMarkdown(markdown).toc.find((entry) => entry.level === 1)?.text;
   if (!title) throw new Error(`Missing title: ${page.source}`);
-  const isScene = page.route.startsWith('scenes/');
+  const isScene = page.route.startsWith('scenes/') || page.route.startsWith('use-cases/');
   const isBlog = page.route.startsWith('blog/');
   const isComparisonIndex = page.route === 'compare';
-  const isGuide = isBlog || isComparisonIndex || page.route.startsWith('guide/');
+  const isGuide = isBlog || isComparisonIndex || page.route.startsWith('guide/') || page.section === 'guide';
   const articleQuestions = isScene || isGuide ? faqEntities(markdown, { sectionOnly: true }) : [];
   const applicableVersion = page.route.match(/^changelog\/v(\d+\.\d+\.\d+)$/)?.[1] ?? facts.version;
+  const reviewLabel = isGuide || isScene || page.route === 'scenes' ? (en ? 'Updated' : '更新于')
+    : policy ? (en ? 'Updated' : '更新日期') : `适用版本 ${applicableVersion} · 核对日期`;
   const type = page.route === 'about' ? 'AboutPage' : page.route === 'faq' ? 'FAQPage' : isScene || isGuide || page.route.startsWith('changelog/') ? 'Article' : 'WebPage';
   const schema = {
     '@context': 'https://schema.org', '@graph': [
@@ -59,7 +61,7 @@ function template(page, facts, markdown) {
       ...(articleQuestions.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: language, mainEntity: articleQuestions }] : []),
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: label('首页'), item: `${facts.siteUrl}/` },
-        ...(isScene ? [{ '@type': 'ListItem', position: 2, name: '使用场景', item: `${facts.siteUrl}/scenes/` }] : []),
+        ...(isScene ? [{ '@type': 'ListItem', position: 2, name: label('使用场景'), item: `${facts.siteUrl}/scenes/` }] : []),
         { '@type': 'ListItem', position: isScene ? 3 : 2, name: page.label, item: url },
       ] },
       ...(page.route === 'download' ? [applicationSchema(facts)] : []),
@@ -76,7 +78,7 @@ function template(page, facts, markdown) {
   <meta name="description" content="${escape(page.description)}" />
   <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="${url}" />
-${englishAlternate ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.siteUrl}/${policy || page.route}/" />\n  <link rel="alternate" hreflang="en" href="${escape(englishAlternate)}" />\n` : ''}\
+${englishAlternate ? `  <link rel="alternate" hreflang="zh-CN" href="${escape(page.chineseUrl ?? `${facts.siteUrl}/${policy || page.route}/`)}" />\n  <link rel="alternate" hreflang="en" href="${escape(englishAlternate)}" />\n` : ''}\
   <link rel="icon" type="image/png" href="${prefix}assets/icon.png" />
   <link rel="stylesheet" href="${prefix}assets/utilities.css" />
   <link rel="stylesheet" href="${prefix}assets/styles.css" />
@@ -96,8 +98,8 @@ ${englishAlternate ? `  <link rel="alternate" hreflang="zh-CN" href="${facts.sit
   <main id="main-content" class="doc-shell">
     <aside class="doc-sidebar" aria-label="${en ? 'Page contents' : '页面目录'}"><p class="doc-sidebar-title">${en ? 'Contents' : '目录'}</p><nav id="docToc"></nav></aside>
     <article class="doc-article">
-      <p class="doc-kicker"><a href="${prefix}">${label('首页')}</a> / ${isScene ? `<a href="${prefix}scenes/">使用场景</a> / ` : ''}${escape(page.label)}</p>
-      <p class="doc-review">${policy || isBlog || isComparisonIndex ? (en ? 'Updated' : '更新日期') : isGuide ? '资料核对' : `适用版本 ${applicableVersion} · 核对日期`} <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
+      <p class="doc-kicker"><a href="${prefix}">${label('首页')}</a> / ${isScene ? `<a href="${prefix}scenes/">${label('使用场景')}</a> / ` : ''}${escape(page.label)}</p>
+      <p class="doc-review">${reviewLabel} <time datetime="${page.reviewedAt}">${page.reviewedAt}</time> · <a href="${prefix}about/">${escape(facts.author)}</a></p>
 ${policy ? `      <nav class="doc-nav" aria-label="${en ? 'Switch site' : '站点跳转'}"><a data-site-switch href="https://clipknife.${en ? 'cn/?edition=cn' : 'net/?edition=global'}" hreflang="${en ? 'zh-CN' : 'en'}" aria-label="${en ? 'Go to the 国内站' : '前往国际站'}">${en ? '国内站' : '国际站'}</a></nav>\n` : ''}\
       <div id="docStatus" class="doc-status" hidden>${en ? 'Loading document' : '正在加载文档'}</div>
       <div class="doc-content" data-doc-src="${prefix}${page.source.slice('docs/'.length)}"></div>
@@ -199,7 +201,7 @@ function run(mode, root = path.resolve(__dirname, '..')) {
   }
   return { pages: output.size - 1, changed: changed.length };
 }
-module.exports = { run, faqEntities, normalizeAssets };
+module.exports = { run, template, faqEntities, normalizeAssets };
 if (require.main === module) {
   try {
     if (process.argv.length !== 3) throw new Error('Use --write or --check');

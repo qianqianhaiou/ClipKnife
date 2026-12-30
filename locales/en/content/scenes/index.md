@@ -2,6 +2,11 @@
 
 ClipKnife is for creators who already have local images, videos and audio. Start with the clues you have, prepare the relevant indexes, then check each result against the original file.
 
+## Choose a workflow for your job
+
+- Take one shoot from naming and B-roll selects through platform delivery with the [solo creator workflow](for-self-media/).
+- Find an interview line, a matching movement or an aerial pass with the [editor's footage retrieval workflow](for-video-editors/).
+
 ## I remember the image
 
 [Search local footage by describing the scene](search-video-by-description/). Try a single shoot folder and play the results at their start and end timecodes. The [blue truck example](search-video-content/) shows two different matches in one source file.
@@ -14,11 +19,15 @@ ClipKnife is for creators who already have local images, videos and audio. Start
 
 ## I remember a person or something they said
 
+If you remember just a few words, follow the [spoken-words interview workflow](/use-cases/search-videos-by-spoken-words/).
+
 [Find video and audio by dialogue](search-video-dialogue/): enable the relevant transcription first, then search for spoken content and locate its time range.
 
 [Organize media by person](organize-media-by-person/): enable person indexing, review suggested groups and correct them manually.
 
 ## My media is in different places
+
+For a shoot spread across old disks, follow the [cross-drive organization and retrieval workflow](/use-cases/organize-footage-across-drives/).
 
 [Manage multiple drives and folders](manage-multiple-drives/): bring media sources together on one computer and understand the relationship between original files, indexes and disconnected drives.
 

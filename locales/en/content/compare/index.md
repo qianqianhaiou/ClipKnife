@@ -35,6 +35,15 @@ Prices were checked on December 7, 2026. Check the vendor’s checkout for the c
 | Several people reviewing work on a NAS | Feiniu Seek | Have a reviewer comment at a specific time and open that feedback on the edit workstation. |
 | Camera originals on a Mac and a rough cut to hand over | Focus | Check playback of your codec, then test a Pro sequence export if you need project interchange. |
 
+## More comparisons by editing task
+
+- For Mac and Windows shot search and the data used in cloud indexing, see [ClipKnife and FrameQuery](framequery/).
+- For offline drives, catalog fields and visual search, see [ClipKnife and Fast Video Cataloger](fast-video-cataloger/).
+- For camera-card backup, logging, transcoding and handing footage to another editor, see [ClipKnife and Kyno](kyno/).
+- For a central library with access controls and asset versions, see [ClipKnife and Daminion](daminion/).
+
+To shortlist tools by platform, processing location and export format, start with [seven local video search tools compared](/best-local-video-search-software/).
+
 ## Three things to test before buying
 
 1. **Find a moment inside a file.** Pick a clip whose filename gives nothing away. Describe a scene and see whether the result jumps to the right time. A sampled frame can miss a brief appearance.
