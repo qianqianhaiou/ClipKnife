@@ -2,8 +2,8 @@
 
 ClipKnife is a local video search tool for Windows. Find shots by scene description or reference image, locate a spoken line in a transcript, or browse appearances grouped by face. With the companion component set up, send a selected local shot to Jianying or Premiere Pro in one click. The international edition costs USD 20.00 as a one-time purchase.
 
-Updated: 2026-12-29
-Applies to: Windows x64, v2.12.10. Features requiring companion components follow this version's release manifest.
+Updated: 2026-12-30
+Applies to: Windows x64, v2.12.12. Features requiring companion components follow this version's release manifest.
 
 ## How can I find a scene in my local videos by describing it?
 
@@ -47,9 +47,9 @@ You may request a refund from [support@clipknife.vip](mailto:support@clipknife.v
 
 ## Does ClipKnife need an internet connection?
 
-Core media processing is local. Scanning, indexing, search, shot detection, representative-frame extraction, speech transcription and toolbox content processing run on your computer.
+Core media processing is local. Scanning, indexing, library search, shot detection, representative-frame extraction and speech transcription run on your computer.
 
-Online activation, online license verification, update checks, notifications and component downloads need internet access. The toolbox also retrieves a tool catalog. With required components installed and a valid license, core local search does not depend on cloud inference. LAN sharing transfers data between devices. External vision models and external media search contact their respective services when enabled. Installed transcription and word alignment run locally.
+Online activation, online license verification, update checks, notifications and component downloads need internet access. The toolbox also retrieves a tool catalog. With required components installed and a valid license, core local search does not depend on cloud inference. LAN sharing transfers data between devices. Online media search sends your keywords to the providers you select. External vision models contact the service you configure. Installed transcription and word alignment run locally.
 
 ## Will my media be uploaded?
 
@@ -341,7 +341,7 @@ A completed download means the installer is ready, not that installation has fin
 
 ### Which tools are available, and why are some installed separately?
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, and Batch Video Shot Splitting. Use Dialogue Montage to join clips from transcribed videos into a single video. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, [Online media search](../manual/#全网素材搜索), and Batch Video Shot Splitting. Use Dialogue Montage to join clips from transcribed videos into a single video. Video understanding needs a local vision model. Batch shot splitting uses the bundled component. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, and Subtitle Eraser as needed. Check installation failures in Task Center and retry. See the [toolbox manual](../manual/#11.-工具箱).
 
 ### How does batch shot splitting differ from automatic library shot detection?
 

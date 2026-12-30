@@ -1640,7 +1640,7 @@ test('a referral displays only the payable price and pays the server-owned disco
   await f.settle();
   assert.equal(f.nodes.get('price').textContent, '39');
   assert.equal(f.nodes.get('exclusive-price').hidden, false);
-  assert.equal(f.nodes.get('exclusive-price').textContent, '专属价格');
+  assert.equal(f.nodes.get('exclusive-price').textContent, '活动价格');
   assert.equal(f.nodes.get('author-price').hidden, true);
   assert.equal(f.nodes.get('checkout-product-amount').textContent, 'CNY 39.00');
   assert.doesNotMatch(f.nodes.get('price-note').textContent, /优惠|代理|分销/);
@@ -1649,6 +1649,7 @@ test('a referral displays only the payable price and pays the server-owned disco
   assert.equal(f.window.location.href, promoUrl);
   await f.click('create-order');
   assert.equal(f.nodes.get('order-exclusive-price').hidden, false);
+  assert.equal(f.nodes.get('order-exclusive-price').textContent, '活动价格');
   const creation = f.calls.find(c => c.path.endsWith('/orders'));
   assert.deepEqual(JSON.parse(creation.options.body), { productId: 'clipknife-perpetual', buyerEmail: 'creator@example.com', ref: refCode, quoteVersion: 1 });
   assert.notEqual(creation.options.headers.authorization, old.calls.find(c => c.path.endsWith('/orders')).options.headers.authorization);
@@ -1666,6 +1667,7 @@ test('a referral displays only the payable price and pays the server-owned disco
   assert.equal(restored.nodes.get('price').textContent, '39');
   assert.equal(restored.nodes.get('exclusive-price').hidden, false);
   assert.equal(restored.nodes.get('order-exclusive-price').hidden, false);
+  assert.equal(restored.nodes.get('order-exclusive-price').textContent, '活动价格');
   restored.order.state = 'closed';
   await restored.click('refresh-order');
   await restored.click('new-order');

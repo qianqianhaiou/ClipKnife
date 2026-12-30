@@ -17,6 +17,7 @@ The index on your PC can still identify the drive, file path and previously inde
 | Action | Where the data goes |
 | --- | --- |
 | Index a local folder, search it, detect shots or transcribe speech | Processing runs on your computer. These operations keep original media off ClipKnife’s public servers. |
+| [Online media search](../manual/#全网素材搜索) | The providers you select receive your search keywords. Previews and downloads also require an internet connection. |
 | Activate or validate an online license, check updates and notices, send status reports or download components | The app contacts the relevant online service. An imported perpetual offline license works on its bound device without periodic online checks. |
 | Share a library on a LAN | Sharing is read-only and off by default. After pairing, searches send text or a selected query image to the host. Authorized devices can receive previews and download source files on demand. Transfers use unencrypted HTTP on a trusted LAN. Cloud sync and collaborative editing are outside this feature’s scope. |
 | Use an external vision model | Once enabled, the configured provider can receive a selected image, one frame at a chosen time or up to three sample frames from a shot, without another prompt. The visual input is limited to those stills. A failed local analysis stays local. |

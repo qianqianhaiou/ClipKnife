@@ -1,7 +1,7 @@
 # ClipKnife User Manual
 
-Updated: 2026-12-15
-Applies to: Windows x64, v2.12.10. Features that require companion components follow this version's release manifest.
+Updated: 2026-12-30
+Applies to: Windows x64, v2.12.12. Features that require companion components follow this version's release manifest.
 
 ClipKnife is a tool for local media management, intelligent search and creative work. Add images, videos and audio scattered across folders, drives and external disks to your library, then find content with natural language. Creative tools include video understanding and highlights, text-to-speech, image upscaling, video enhancement and batch video shot splitting.
 
@@ -280,7 +280,7 @@ Removing members or deleting a group affects group records only, keeping origina
 
 ## 11. Toolbox
 
-Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, or Subtitle Eraser from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
+Creative tools include Video Understanding and Highlights, Text-to-Speech, Image Upscaling, Video Enhancement, Remove intros and outros, Subtitle Eraser, Dialogue Montage, Find people in videos, Online media search, and Batch Video Shot Splitting. Install text-to-speech, image upscaling, video enhancement, intro and outro removal, or Subtitle Eraser from its card as needed, then choose "Open tool". Follow installation and update progress in Task Center. Batch splitting uses the shot component bundled with ClipKnife; repair missing components under "Settings → Component Management".
 
 If no installable version is available, refresh later or contact support. Do not copy executables from unknown sources into tool directories.
 
@@ -332,6 +332,12 @@ Open “Creative Tools → Find people in videos” and add a clear, front-facin
 
 To export clips of two guests in the same frame, select both guests in the results and choose “Together”. Preview the footage, check the faces and cut points, then confirm and select the clips you want. Choose “Export MP4” to save each clip separately. For HDR videos, only search and preview are available.
 
+### Online media search
+
+Open “Creative Tools → Online media search”. Choose videos, images or audio, select the providers to search and enter your keywords. Preview the results, then save downloadable items to a folder or add them directly to your library.
+
+Your search sends the keywords to the providers you select. Previews and downloads also require an internet connection. Check the license and attribution requirements on the source page before using an item.
+
 ### Batch video shot splitting
 
 This tool detects every shot locally and exports clips with frame-accurate boundaries. Before importing, open "Export settings" at the top right of the tool and choose the video's parent directory or a specified folder. The setting is saved locally and affects future imports only; queued tasks retain their existing destination.
@@ -347,7 +353,7 @@ Clearing history deletes task and analysis records only, keeping source videos a
 
 Image upscaling, video enhancement and batch splitting do not overwrite input files. Enhanced images and videos go to the ClipKnife toolbox directory; split shots go into a source-named subfolder beside the video or in the chosen destination. Cancellation or failure cleans unfinished output; combined video processing also clears intermediate files. Both enhancement tools require a Vulkan-capable GPU. Video processing can take substantial time, VRAM and disk space. Shot splitting uses the bundled component and does not require Video Enhancement installation.
 
-Toolbox images, videos and text are processed locally, without sending that content or local input paths to ClipKnife's remote service. Text-to-speech input text is not stored in task records.
+The toolbox processes local images, videos and voiceover text on your computer, without sending that content or local input paths to ClipKnife's remote service. Text-to-speech input text is not stored in task records.
 
 ## 12. Task Center
 
@@ -456,7 +462,7 @@ About shows the application version and open-source acknowledgments.
 
 ## 16. Privacy and local file boundaries
 
-ClipKnife is local-first. Media scanning, indexing, search, shot detection, transcription, and toolbox text-to-speech, image upscaling, video enhancement and shot splitting run on your computer.
+ClipKnife is local-first. Media scanning, indexing, library search, shot detection, transcription, and toolbox text-to-speech, image upscaling, video enhancement and shot splitting run on your computer.
 
 Keep these boundaries in mind:
 

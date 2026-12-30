@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const english = {
-    '专属价格': 'Exclusive price',
+    '活动价格': 'Promotional price',
     '授权说明核对于': 'License information reviewed on',
     '此金额超出当前支付宝单笔 50 元的收款上限。': 'This amount exceeds the current CNY 50 limit per Alipay payment.',
     '如购买时遇到问题，请联系作者。': 'If you have trouble completing your purchase, contact the author.',

@@ -46,7 +46,10 @@ test('canonical origin and executable links are regional; manual links only cont
     if (edition === 'global') {
       assert.ok(!result.includes(facts.downloadUrl));
       assert.ok(!result.includes('"downloadUrl"'));
-    } else assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.promotionalPrice} 元</p>`));
+    } else {
+      assert.ok(result.includes(`<p class="home-pricing-price">${facts.pricing.currentPrice} 元</p>`));
+      assert.ok(result.includes(`<strong>${facts.pricing.promotionalPrice} 元开通永久授权</strong>`));
+    }
     const other = profiles[edition].other;
     assert.ok(result.includes(`${profiles[other].origin}/?edition=${other}`));
     assert.ok(!result.includes(`${profiles[edition].origin}/?edition=${edition}`));
@@ -76,7 +79,7 @@ test('regional product facts keep the domestic offer out of international pricin
   const domestic = transformText(html, 'index.html', 'cn', facts, facts.globalDownloadUrl);
   const global = transformText(html, 'index.html', 'global', facts, facts.globalDownloadUrl);
   const domesticPricing = fixture({ htmlSource: domestic, runScripts: false }).document.getElementById('pricing');
-  assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '66 元');
+  assert.equal(domesticPricing.querySelector('[class="home-pricing-price"]').textContent, '88 元');
   assert.equal(domesticPricing.querySelector('s'), null);
   assert.match(domesticPricing.querySelector('[data-cn-offer]').textContent, /66 元开通永久授权/);
   assert.match(domestic, /data-wechat-widget/);
@@ -87,16 +90,17 @@ test('regional product facts keep the domestic offer out of international pricin
   assert.equal(globalPricing.querySelector('s'), null);
   assert.match(global, /"price": "20\.00"/);
   assert.match(global, /"priceCurrency": "USD"/);
-  assert.doesNotMatch(global, /data-cn-offer|data-wechat-widget|66 元|CNY|原价|优惠价|限时优惠|limited-time offer/i);
+  assert.doesNotMatch(global, /data-cn-offer|data-wechat-widget|66 元|88 元|CNY|原价|优惠价|限时优惠|limited-time offer/i);
   assert.equal(profiles.cn.payments, 'alipay');
   assert.equal(profiles.global.payments, 'creem');
   const checkout = fs.readFileSync('docs/purchase/index.html', 'utf8');
   const cnCheckout = transformText(checkout, 'purchase/index.html', 'cn', facts, null);
   const globalCheckout = transformText(checkout, 'purchase/index.html', 'global', facts, null);
   assert.match(cnCheckout, /<strong id="price">88<\/strong>/);
-  assert.match(cnCheckout, /id="exclusive-price"[^>]*hidden>专属价格/);
+  assert.match(cnCheckout, /id="exclusive-price"[^>]*hidden>活动价格/);
+  assert.match(cnCheckout, /id="order-exclusive-price"[^>]*hidden>活动价格/);
   assert.doesNotMatch(cnCheckout, /分销|代理|佣金/);
-  assert.doesNotMatch(globalCheckout, /专属价格|alipay-limit-notice|data-open-wechat/);
+  assert.doesNotMatch(globalCheckout, /活动价格|Promotional price|exclusive-price|alipay-limit-notice|data-open-wechat/);
 });
 
 test('Nginx geography is confined to an uncached exact homepage location', () => {

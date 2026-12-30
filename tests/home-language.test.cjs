@@ -89,17 +89,17 @@ test('blocked storage and old preferences cannot override the site language', ()
   }
 });
 
-test('each edition keeps its price and currency while preserving the seven-day trial', () => {
-  for (const [url, amount, freeLabel] of [
-    ['https://clipknife.cn/', '66 元', '7 天免费试用'],
-    ['https://clipknife.net/', 'USD 20.00', '7-day free trial'],
+test('each edition keeps its listed price, advertised offer and seven-day trial', () => {
+  for (const [url, listedPrice, offerPrice, freeLabel] of [
+    ['https://clipknife.cn/', '88 元', '66 元', '7 天免费试用'],
+    ['https://clipknife.net/', 'USD 20.00', 'USD 20.00', '7-day free trial'],
   ]) {
     const f = fixture({ url });
     const domestic = url.includes('.cn');
     const pricing = f.document.getElementById('pricing');
-    assert.equal(pricing.querySelector('[class="home-pricing-price"]').textContent, amount);
-    assert.ok(f.document.querySelector('[class="hero-description"]').textContent.includes(amount));
-    assert.ok(f.document.getElementById('faq').textContent.includes(amount));
+    assert.equal(pricing.querySelector('[class="home-pricing-price"]').textContent, listedPrice);
+    assert.ok(f.document.querySelector('[class="hero-description"]').textContent.includes(offerPrice));
+    assert.ok(f.document.getElementById('faq').textContent.includes(offerPrice));
     for (const selector of ['[class="hero-pricing"]', '[id="pricing"]', '[class="home-release-note"]']) {
       const summary = f.document.querySelector(selector).textContent.replace(/\s+/g, ' ');
       assert.ok(summary.includes(freeLabel), `Missing trial in ${selector}`);
@@ -118,7 +118,7 @@ test('each edition keeps its price and currency while preserving the seven-day t
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
       const description = f.document.querySelector(selector).getAttribute('content');
       assert.equal(description, schema.description);
-      assert.ok(description.replace(/\s+/g, '').includes(amount.replace(/\s+/g, '')));
+      assert.ok(description.replace(/\s+/g, '').includes(offerPrice.replace(/\s+/g, '')));
     }
   }
 });

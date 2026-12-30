@@ -1,9 +1,9 @@
 {
-  "content/manual.md": "fe2deb31dc12f67bc5365bb30029266f2bee25faaa7e7895cbd30f0b9d723e3b",
-  "content/faq.md": "9edf2451b855a1b75aa3e229a00407fbbee9e7d375bc30791382e125a0f484eb",
+  "content/manual.md": "ae859f84fc8f8c2b36d9db488c5955fb871dbc849144d788a3027d3d27e17893",
+  "content/faq.md": "db5f12baa2422435f091881ced392503343ed9ce8ff85b839f08cf06a513b186",
   "content/scenes/aerial-footage.md": "b078e1b60bb3522634cdc5fd7bf22aa128376fa11808f31b1ab169a1a8f37de3",
   "content/scenes/find-similar-images.md": "f8c7d41cc9e5888ac2fb56679e7830beac5099f2c58a67add8c109477d49b627",
-  "content/scenes/index.md": "8908a7c9d7a88d31aa36eb44bba2cd57ccb6d0954c7b410c5726b3deea95c786",
+  "content/scenes/index.md": "a4e9caf53fa5e6b240de3f451167f5ecae42bdc0f6859d5f7a8252fb1cd97a57",
   "content/scenes/manage-multiple-drives.md": "f200810c4baf1b0e0df1e31828af447c76cbaef97abe98f21f1e3d1c476871b7",
   "content/scenes/organize-media-by-person.md": "116083731f06e84e03d5b784147e4ac836478794a6b07d6d9650e3d9c3b041c3",
   "content/scenes/search-broll-footage.md": "6d60c51c220fe8574a7a431d1f0951b3c42b1e8e673c36d1a8835797fc92da53",
@@ -52,11 +52,12 @@
   "content/blog/find-person-in-videos.md": "ed8fcfc43a4c53fc12fabc2766b7d3e9c6fc82d337ffd7c7630a2a0eed037cd8",
   "content/changelog/v2.12.6.md": "7681676a3bc3a76583e6801b650d23033ddce6e81a67b4e07fcbf82525410a60",
   "content/features.md": "7e0e44de8a413dbb43a68ee0d1acda6532befb5b17973093555ce78118c11c5c",
-  "content/limitations.md": "db55e95cb086aeb88259f25ed754829c90cc927fb2b5a04740ead8dfa143477d",
-  "content/about.md": "2b49453a851f01d2a433e297e9ed118df41a80c7522525bdc5e13705c882b5ab",
-  "content/requirements.md": "69ac5336d6a0d9a4a2d14f9b64cc4277a2ac9bb8ddc1e2f4a13f947703389a23",
+  "content/limitations.md": "c52c96aa79ce283714287962206023ad803c3043a6a5f1135456215277c481c6",
+  "content/about.md": "d2f2d4ab74b0521a13143e15cd3be5dc7cbd927599880e19ec8174f001f3ad10",
+  "content/requirements.md": "1b8a8dc1f1c47ba5379a7c3a2fc37fa221cac299fa008db103997654d11e641b",
   "content/changelog/v2.12.8.md": "ab3df0e4f4c4fc68d7a89bc076094f0720b8721457f43441640b9c68be9ff3af",
   "content/changelog/v2.12.10.md": "2d26f8864eabca8c3d098c7d0861879955fae225a2809695321f6d97a69334ca",
   "content/scenes/search-video-by-description.md": "0d41fc062a24598abf00285e7bfaba1667ae5c825a5ccb5f978d686458cd36da",
-  "content/guide/organize-video-archive.md": "d4921eee1592920507790bc2ea45520cf96fd7d4bc60abbe8bc3e9dc9482ec85"
+  "content/guide/organize-video-archive.md": "d4921eee1592920507790bc2ea45520cf96fd7d4bc60abbe8bc3e9dc9482ec85",
+  "content/changelog/v2.12.12.md": "d490e198f3ecf13bfbea6568bf186fa00d8bd9c11845b7f8577d1c46da2755ba"
 }
